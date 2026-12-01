@@ -12,6 +12,7 @@
 | 목표 · 단계 · 진행 현황은? | [docs/PLAN.md](docs/PLAN.md) |
 | 무엇을 만들고 안 만드나? 외부 데이터(환율 · 웹 푸시 · 메일) 조건은? 구현 전에 따라가 볼 경우는? | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) |
 | 왜 이 스택 · 이 방식으로 정했어? 칸별 버전은? | [docs/decisions/](docs/decisions/README.md) |
+| 끝난 단계에서 무슨 일이 있었어? | [docs/archive/](docs/archive/README.md) (단계별 DEVLOG) |
 
 ## 문서 규칙
 
