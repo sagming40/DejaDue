@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>설정 · 폰 와이어</title><link rel="stylesheet" href="shared.css"></head>
+<body>
+<div class="phone" data-tab="set">
+  <div class="topbar">설정</div>
+  <main>
+    <div class="sec"><span>알림</span></div>
+    <div class="card">
+      <div class="row"><span class="grow">이 기기에서 푸시 받기<div class="sub">권한 허용됨 · Android Chrome</div></span><span class="toggle on"></span></div>
+      <div class="row"><span class="grow">메일 받기<div class="sub">me@example.com</div></span><span class="toggle on"></span></div>
+      <div class="row"><span class="grow">며칠 전에</span><span>3일 전 · 당일 ▾</span></div>
+      <div class="row"><span class="grow">보내는 시각</span><span>오전 9시 ▾</span></div>
+      <div class="row"><span class="grow">푸시 받는 기기 2<div class="sub">이 폰 · 사무실 PC Edge</div></span><span>›</span></div>
+      <div class="memo">빈 곳 1 — F-13에 알림 채널이 없었다. 푸시는 기기(브라우저)마다 따로 켠다: 토글을 켜는 순간 권한 요청이 뜬다(사용자 동작에서만 띄울 수 있음, REQUIREMENTS 5장). 권한 거부 상태면 "브라우저 설정에서 허용해 주세요" 안내로 바뀐다.</div>
+    </div>
+
+    <div class="sec"><span>보기</span></div>
+    <div class="card">
+      <div class="row"><span class="grow">테마</span><div class="seg" style="width:180px"><span class="on">시스템</span><span>밝게</span><span>어둡게</span></div></div>
+      <div class="row"><span class="grow">기준 통화</span><span>KRW ▾</span></div>
+      <div class="row"><span class="grow">시간대</span><span>Asia/Seoul ▾</span></div>
+    </div>
+
+    <div class="sec"><span>목록</span></div>
+    <div class="card">
+      <a class="row" href="Categories.mobile.html"><span class="grow">카테고리<div class="sub">5개</div></span><span>›</span></a>
+      <a class="row" href="PaymentMethods.mobile.html"><span class="grow">결제수단<div class="sub">3개</div></span><span>›</span></a>
+    </div>
+
+    <div class="sec"><span>데이터</span></div>
+    <div class="card">
+      <a class="row" href="Backup.mobile.html"><span class="grow">백업 · 가져오기</span><span>›</span></a>
+    </div>
+
+    <div class="sec"><span>계정</span></div>
+    <div class="card">
+      <a class="row" href="?sheet=password" data-write><span class="grow">비밀번호 바꾸기</span><span>›</span></a>
+      <div class="row"><span class="grow" style="color:#a33">로그아웃</span></div>
+    </div>
+    <div class="muted" style="text-align:center;margin-top:12px">DejaDue · 버전 0.1.0</div>
+  </main>
+  <div class="scrim"></div>
+  <section class="sheet" data-sheet="password">
+    <h3>비밀번호 바꾸기</h3>
+    <div class="field"><label>지금 비밀번호</label><div class="input ph">••••••••</div></div>
+    <div class="field"><label>새 비밀번호</label><div class="input ph">12자 이상</div></div>
+    <div class="btns"><span class="btn">취소</span><span class="btn primary">바꾸기</span></div>
+    <div class="memo">빈 곳 5. 바꾸면 다른 기기 로그인은 끊는다 *(판단 — 0005 쿠키 인증에서 확인)*.</div>
+  </section>
+</div>
+<script src="shared.js"></script>
+</body></html>

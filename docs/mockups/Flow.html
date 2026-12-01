@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>화면 흐름 보드 · DejaDue 와이어</title>
+<style>
+  body { margin: 0; padding: 24px 32px 60px; font: 14px/1.5 system-ui, "Segoe UI", "Malgun Gothic", sans-serif; background: #f3f3f3; color: #222; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 32px 0 10px; }
+  .lead { color: #666; margin: 0 0 8px; }
+  .lane { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .arrow { align-self: center; color: #888; font-size: 12px; text-align: center; width: 70px; }
+  .arrow b { display: block; font-size: 22px; color: #555; }
+  figure { margin: 0; }
+  figcaption { font-size: 12px; margin-top: 6px; }
+  figcaption a { font-weight: 700; color: #222; }
+  figcaption span { color: #888; display: block; }
+  .frame { width: 195px; height: 422px; overflow: hidden; border-radius: 14px; border: 1px solid #bbb; background: #fff; }
+  .frame iframe { width: 390px; height: 844px; border: 0; transform: scale(.5); transform-origin: 0 0; }
+  .frame.desk { width: 480px; height: 300px; }
+  .frame.desk iframe { width: 1280px; height: 800px; transform: scale(.375); }
+  table { border-collapse: collapse; background: #fff; font-size: 13px; }
+  td, th { border: 1px solid #ddd; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+</style></head>
+<body>
+<h1>DejaDue 화면 흐름 · 거친 와이어</h1>
+<p class="lead">색 · 글꼴은 아직 없다(DESIGN 단계에서). 노란 메모는 "왜 이렇게 놓았는지"이고 화면에는 나오지 않는다 — 파라미터 <code>?memo=0</code>로 숨긴다. 각 이름을 누르면 그 화면을 따로 연다.</p>
+
+<h2>1 · 아래쪽 탭 4개 (폰)</h2>
+<div class="lane">
+  <figure><div class="frame"><iframe src="Home.mobile.html" loading="lazy"></iframe></div><figcaption><a href="Home.mobile.html">홈</a><span>F-08 · ?state=empty</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="Payments.mobile.html" loading="lazy"></iframe></div><figcaption><a href="Payments.mobile.html">결제</a><span>F-06 회차</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="Subscriptions.mobile.html" loading="lazy"></iframe></div><figcaption><a href="Subscriptions.mobile.html">구독</a><span>F-02 · F-04</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="Settings.mobile.html" loading="lazy"></iframe></div><figcaption><a href="Settings.mobile.html">설정</a><span>F-13 + 알림 채널</span></figcaption></figure>
+</div>
+
+<h2>2 · 결제 확인 — 알림을 누르면 바로 여기</h2>
+<div class="lane">
+  <figure><div class="frame"><iframe src="Home.mobile.html" loading="lazy"></iframe></div><figcaption><a href="Home.mobile.html">홈 · 확인 안 한 결제</a></figcaption></figure>
+  <div class="arrow"><b>→</b>"확인" 또는<br>알림 누름</div>
+  <figure><div class="frame"><iframe src="Payments.mobile.html?sheet=confirm" loading="lazy"></iframe></div><figcaption><a href="Payments.mobile.html?sheet=confirm">원화 확인 시트</a><span>?sheet=confirm</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="Payments.mobile.html?sheet=confirm-fx" loading="lazy"></iframe></div><figcaption><a href="Payments.mobile.html?sheet=confirm-fx">외화 확인 시트</a><span>?sheet=confirm-fx</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="Payments.mobile.html?sheet=edit" loading="lazy"></iframe></div><figcaption><a href="Payments.mobile.html?sheet=edit">지난 회차 고치기</a><span>?sheet=edit · 빈 곳 3</span></figcaption></figure>
+</div>
+
+<h2>3 · 구독 — 목록 → 상세 → 가격 변경 · 상태 · 수정</h2>
+<div class="lane">
+  <figure><div class="frame"><iframe src="Subscriptions.mobile.html" loading="lazy"></iframe></div><figcaption><a href="Subscriptions.mobile.html">목록</a></figcaption></figure>
+  <div class="arrow"><b>→</b>줄 누름</div>
+  <figure><div class="frame"><iframe src="SubscriptionDetail.mobile.html" loading="lazy"></iframe></div><figcaption><a href="SubscriptionDetail.mobile.html">상세</a></figcaption></figure>
+  <figure><div class="frame"><iframe src="SubscriptionDetail.mobile.html?sheet=price" loading="lazy"></iframe></div><figcaption><a href="SubscriptionDetail.mobile.html?sheet=price">가격 변경</a><span>F-05 · ?sheet=price</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="SubscriptionDetail.mobile.html?sheet=status" loading="lazy"></iframe></div><figcaption><a href="SubscriptionDetail.mobile.html?sheet=status">상태 바꾸기</a><span>F-04 · ?sheet=status</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="SubscriptionForm.mobile.html" loading="lazy"></iframe></div><figcaption><a href="SubscriptionForm.mobile.html">추가 폼</a><span>+ 버튼 · ?edit=1 수정</span></figcaption></figure>
+</div>
+
+<h2>4 · 설정 아래</h2>
+<div class="lane">
+  <figure><div class="frame"><iframe src="Categories.mobile.html" loading="lazy"></iframe></div><figcaption><a href="Categories.mobile.html">카테고리</a><span>?sheet=add · ?sheet=delete</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="PaymentMethods.mobile.html" loading="lazy"></iframe></div><figcaption><a href="PaymentMethods.mobile.html">결제수단</a></figcaption></figure>
+  <figure><div class="frame"><iframe src="Backup.mobile.html" loading="lazy"></iframe></div><figcaption><a href="Backup.mobile.html">백업</a></figcaption></figure>
+  <figure><div class="frame"><iframe src="Settings.mobile.html?sheet=password" loading="lazy"></iframe></div><figcaption><a href="Settings.mobile.html?sheet=password">비밀번호 바꾸기</a><span>빈 곳 5</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="Login.mobile.html" loading="lazy"></iframe></div><figcaption><a href="Login.mobile.html">로그인</a><span>F-01</span></figcaption></figure>
+</div>
+
+<h2>5 · 상태 — 오프라인 · 빈 상태</h2>
+<div class="lane">
+  <figure><div class="frame"><iframe src="Home.mobile.html?offline=1" loading="lazy"></iframe></div><figcaption><a href="Home.mobile.html?offline=1">오프라인</a><span>?offline=1 — 쓰기 버튼 흐림</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="Home.mobile.html?state=empty" loading="lazy"></iframe></div><figcaption><a href="Home.mobile.html?state=empty">구독 0건</a><span>?state=empty</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="Payments.mobile.html?state=empty" loading="lazy"></iframe></div><figcaption><a href="Payments.mobile.html?state=empty">확인할 것 0건</a></figcaption></figure>
+</div>
+
+<h2>6 · PC — 사이드바 + 넓게</h2>
+<div class="lane">
+  <figure><div class="frame desk"><iframe src="Home.desktop.html" loading="lazy"></iframe></div><figcaption><a href="Home.desktop.html">홈</a></figcaption></figure>
+  <figure><div class="frame desk"><iframe src="Subscriptions.desktop.html" loading="lazy"></iframe></div><figcaption><a href="Subscriptions.desktop.html">구독 — 목록 · 상세 두 칸</a></figcaption></figure>
+  <figure><div class="frame desk"><iframe src="Payments.desktop.html" loading="lazy"></iframe></div><figcaption><a href="Payments.desktop.html">결제 — 표</a><span>?sheet=confirm-fx 대화상자</span></figcaption></figure>
+</div>
+
+<h2>이동 규칙</h2>
+<table>
+  <tr><th>무엇</th><th>폰</th><th>PC</th></tr>
+  <tr><td>큰 이동</td><td>아래쪽 탭 4개</td><td>왼쪽 사이드바 4개</td></tr>
+  <tr><td>목록 → 상세</td><td>화면을 넘겨서 연다(‹ 뒤로)</td><td>같은 화면 오른쪽 칸</td></tr>
+  <tr><td>짧은 입력(확인 · 가격 변경 · 상태)</td><td>아래에서 올라오는 시트</td><td>가운데 대화상자</td></tr>
+  <tr><td>추가 · 수정 폼</td><td>화면 전체(✕ 닫기)</td><td>오른쪽 칸이 폼으로</td></tr>
+  <tr><td>알림 누름</td><td colspan="2">그 회차의 확인 시트 · 대화상자를 연 채로 결제 화면</td></tr>
+  <tr><td>설정</td><td colspan="2">PC도 폰과 같은 한 줄 목록(가운데 좁게) — PC 와이어는 따로 그리지 않음</td></tr>
+</table>
+</body></html>

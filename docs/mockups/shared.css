@@ -1,0 +1,115 @@
+/* 거친 와이어 공용 스타일 — 회색 상자만. 색 · 글꼴 · 간격은 DESIGN 단계에서 정한다. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  color: #222; background: #e9e9e9;
+}
+a { color: inherit; text-decoration: none; }
+
+/* 폰 화면: 390 너비로 가운데 */
+.phone {
+  width: 100%; max-width: 390px; min-height: 100vh; margin: 0 auto; background: #fff;
+  position: relative; display: flex; flex-direction: column;
+}
+.phone main { flex: 1; padding: 12px 16px 84px; }
+.topbar {
+  height: 52px; display: flex; align-items: center; gap: 8px;
+  padding: 0 16px; border-bottom: 1px solid #ddd; font-weight: 600; font-size: 16px;
+}
+.topbar .back { font-size: 20px; width: 24px; }
+.topbar .spacer { flex: 1; }
+.topbar .act { font-weight: 400; font-size: 14px; color: #555; }
+
+/* 아래쪽 탭 4개 */
+.tabbar {
+  position: fixed; bottom: 0; width: 100%; max-width: 390px; height: 64px; background: #fafafa;
+  border-top: 1px solid #ccc; display: flex;
+}
+.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: #777; }
+.tabbar a::before { content: ""; width: 22px; height: 22px; border-radius: 6px; background: #ccc; margin-bottom: 3px; }
+.tabbar a.on { color: #111; font-weight: 700; }
+.tabbar a.on::before { background: #555; }
+
+/* 오프라인 띠 (?offline=1) */
+.offline { display: none; background: #444; color: #fff; font-size: 12px; text-align: center; padding: 6px; }
+.is-offline .offline { display: block; }
+.is-offline [data-write] { opacity: .35; pointer-events: none; }
+
+/* 부품 */
+.sec { margin: 16px 0 8px; font-size: 12px; font-weight: 700; color: #666; display: flex; justify-content: space-between; }
+.card { border: 1px solid #ccc; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
+.card.dim { background: #f4f4f4; }
+.row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; }
+.row:last-child { border-bottom: 0; }
+.row .grow { flex: 1; min-width: 0; }
+.row .sub { font-size: 12px; color: #777; }
+.row .amt { text-align: right; font-variant-numeric: tabular-nums; }
+.dot { width: 28px; height: 28px; border-radius: 8px; background: #ccc; flex: none; }
+.chip { display: inline-block; white-space: nowrap; font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid #aaa; color: #555; }
+.chip.solid { background: #555; color: #fff; border-color: #555; }
+.big { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.muted { color: #888; font-size: 12px; }
+.bar { height: 10px; border-radius: 5px; background: #eee; overflow: hidden; display: flex; }
+.bar i { display: block; background: #999; }
+.bar i:nth-child(2) { background: #bbb; } .bar i:nth-child(3) { background: #777; } .bar i:nth-child(4) { background: #ddd; }
+.btn { display: inline-flex; justify-content: center; align-items: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #888; background: #fff; font: inherit; cursor: pointer; }
+.btn.primary { background: #333; color: #fff; border-color: #333; }
+.btn.block { display: flex; width: 100%; }
+.btn.small { height: 30px; font-size: 12px; padding: 0 10px; }
+.btns { display: flex; gap: 8px; }
+.btns .btn { flex: 1; }
+.fab { position: fixed; bottom: 80px; left: calc(50% + min(195px, 50%) - 68px); width: 52px; height: 52px; border-radius: 16px; background: #333; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.filters { display: flex; gap: 6px; overflow-x: auto; margin: 4px 0 8px; }
+.filters .chip { padding: 4px 10px; font-size: 12px; }
+
+/* 폼 */
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; }
+.input { height: 40px; border: 1px solid #bbb; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; color: #333; background: #fff; }
+.input.ph { color: #aaa; }
+.seg { display: flex; border: 1px solid #bbb; border-radius: 8px; overflow: hidden; }
+.seg span { flex: 1; text-align: center; padding: 9px 0; font-size: 13px; border-right: 1px solid #ddd; }
+.seg span:last-child { border-right: 0; }
+.seg span.on { background: #555; color: #fff; }
+.two { display: flex; gap: 8px; } .two > * { flex: 1; }
+.note { background: #f2f2f2; border-radius: 8px; padding: 10px; font-size: 12px; color: #555; }
+.toggle { width: 40px; height: 24px; border-radius: 12px; background: #ccc; position: relative; flex: none; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.toggle.on { background: #555; } .toggle.on::after { left: 19px; }
+
+/* 아래에서 올라오는 시트 (?sheet=이름) */
+.scrim { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35); }
+.sheet { display: none; position: fixed; bottom: 0; width: 100%; max-width: 390px; background: #fff; border-radius: 16px 16px 0 0; padding: 10px 16px 20px; max-height: 88vh; overflow: auto; }
+.sheet::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #ccc; margin: 0 auto 12px; }
+.sheet h3 { font-size: 16px; margin-bottom: 10px; }
+.sheet.open, .scrim.open { display: block; }
+
+/* 빈 상태 (?state=empty) */
+[data-empty] { display: none; }
+.is-empty [data-empty] { display: block; }
+.is-empty [data-full] { display: none; }
+.empty { text-align: center; color: #888; padding: 32px 12px; border: 1px dashed #bbb; border-radius: 10px; }
+
+/* 와이어 설명 메모 — 디자인이 아니라 "왜 이렇게 놓았는지" */
+.memo { border-left: 3px solid #999; background: #fffbe6; color: #665; font-size: 11px; padding: 6px 8px; margin: 8px 0; }
+.hide-memo .memo { display: none; }
+
+/* PC 화면 */
+.desk { display: flex; min-height: 100vh; background: #fff; }
+.side { width: 200px; border-right: 1px solid #ddd; padding: 16px 12px; background: #fafafa; flex: none; }
+.side .logo { font-weight: 700; margin-bottom: 20px; }
+.side a { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; color: #666; margin-bottom: 2px; }
+.side a::before { content: ""; width: 16px; height: 16px; border-radius: 4px; background: #ccc; }
+.side a.on { background: #e4e4e4; color: #111; font-weight: 700; }
+.side a.on::before { background: #555; }
+.desk .content { flex: 1; padding: 20px 28px; min-width: 0; }
+.desk .content h1 { font-size: 20px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+.desk .content h1 .spacer { flex: 1; }
+.grid { display: grid; gap: 14px; }
+.split { display: flex; flex: 1; min-width: 0; }
+.split .list { width: 380px; border-right: 1px solid #ddd; padding: 20px 16px; flex: none; }
+.split .detail { flex: 1; padding: 20px 28px; min-width: 0; }
+.row.sel { background: #efefef; border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+.dialog { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 420px; background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.dialog h3 { font-size: 16px; margin-bottom: 12px; }
+.dialog.open { display: block; }

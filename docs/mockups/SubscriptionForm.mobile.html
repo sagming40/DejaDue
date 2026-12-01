@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>구독 추가 · 수정 · 폰 와이어</title><link rel="stylesheet" href="shared.css"></head>
+<body>
+<div class="phone">
+  <div class="topbar"><a class="back" href="Subscriptions.mobile.html">✕</a><span id="t">구독 추가</span><span class="spacer"></span><span class="act" style="font-weight:700;color:#111">저장</span></div>
+  <main>
+    <div class="field"><label>이름</label><div class="input">코드도우미 AI</div></div>
+    <div class="two">
+      <div class="field" style="flex:2"><label>금액</label><div class="input">20.00</div></div>
+      <div class="field"><label>통화</label><div class="input">USD ▾</div></div>
+    </div>
+    <div class="muted" style="margin:-6px 0 12px">≈ 29,120원 (12/1 기준)</div>
+
+    <div class="field"><label>주기</label>
+      <div class="seg"><span>매주</span><span class="on">매달</span><span>매년</span><span>N개월</span></div></div>
+    <div class="field"><label>첫 결제일</label><div class="input">2026-01-31</div></div>
+    <div class="note">다음 결제일 미리보기 · 12/31 → 1/31 → 2/28 → 3/31<br>말일에 시작해서 짧은 달은 그달 말일로 맞춰요</div>
+    <div class="memo">주기 · 첫 결제일을 바꾸는 즉시 미리보기 3회가 바뀐다 — 말일 · 윤년 규칙을 사용자가 저장 전에 눈으로 확인하게. "N개월"을 고르면 숫자 칸(2 ~ 12)이 붙는다. 매주는 첫 결제일의 요일.</div>
+
+    <div class="field" style="margin-top:12px"><label>상태</label>
+      <div class="seg"><span class="on">사용 중</span><span>체험</span></div></div>
+    <div class="memo">추가할 때는 사용 중 · 체험만. 체험이면 "체험 끝나는 날" 칸이 붙고, 첫 결제일 기본값이 그 다음 날.</div>
+    <div class="two">
+      <div class="field"><label>카테고리</label><div class="input">업무 ▾</div></div>
+      <div class="field"><label>결제수단</label><div class="input">신한 해외 ▾</div></div>
+    </div>
+    <div class="muted" style="margin:-6px 0 12px">목록 끝에 "+ 새로 만들기" — 폼을 떠나지 않고 추가</div>
+    <div class="field"><label>메모</label><div class="input ph">선택</div></div>
+    <div id="editonly" style="display:none">
+      <div class="note">첫 결제일 · 주기를 바꾸면 아직 안 온 회차만 다시 계산해요. 확인한 회차는 그대로예요.</div>
+      <div class="memo">금액은 수정 폼에서 막고 "가격 변경"으로 보낸다 — 지난 회차 예정 금액이 바뀌지 않게(F-05) *(판단)*.</div>
+    </div>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>if (new URLSearchParams(location.search).get('edit')) { document.getElementById('t').textContent = '구독 수정'; document.getElementById('editonly').style.display = 'block'; }</script>
+</body></html>
