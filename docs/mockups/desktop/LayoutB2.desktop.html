@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>PC 배치 B2 · 타임라인 + 문장 한 줄</title><link rel="stylesheet" href="../shared.css">
+<style>
+  body { background: #fff; }
+  .head { display: flex; align-items: center; gap: 14px; padding: 18px 32px; }
+  .head .month { font-size: 26px; font-weight: 800; }
+  .head .arrow { color: #999; font-size: 20px; }
+  .head .spacer { flex: 1; }
+  .pill { border-radius: 99px; padding: 6px 12px; border: 1px solid #888; font-size: 13px; }
+  .pill.alert { background: #333; color: #fff; border-color: #333; }
+  .kbd { font-size: 12px; color: #777; border: 1px solid #ccc; border-radius: 6px; padding: 3px 7px; }
+  .hero { padding: 0 32px; }
+  .hero .big { font-size: 34px; }
+  .hero .line { font-size: 15px; color: #666; margin-top: 2px; }
+  .hero .line b { color: #222; }
+  .tl { margin: 18px 32px 0; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; display: grid; grid-template-columns: repeat(31, 1fr); height: 280px; }
+  .day { border-right: 1px solid #f0f0f0; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 24px; align-items: center; }
+  .day.we { background: #fafafa; }
+  .day .n { position: absolute; bottom: 4px; font-size: 11px; color: #999; }
+  .day.today { box-shadow: inset 2px 0 0 #111; }
+  .day.today .n { color: #111; font-weight: 800; }
+  .pay { width: 88%; border-radius: 6px; position: relative; }
+  .pay.paid { background: #444; }
+  .pay.wait { background: #fff; border: 2px dashed #333; }
+  .pay.left { background: #ccc; }
+  .pay label { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; text-align: center; line-height: 1.25; color: #666; }
+  .pay label b { display: block; font-size: 12px; color: #222; }
+  .day.first .pay label { left: 0; transform: none; text-align: left; }
+  .day.last .pay label { left: auto; right: 0; transform: none; text-align: right; }
+  .below { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 14px 32px 10px; }
+</style></head>
+<body>
+<header class="head">
+  <span class="arrow">‹</span><span class="month">2026년 12월</span><span class="arrow">›</span>
+  <span class="spacer"></span>
+  <span class="pill alert">확인할 결제 2</span><span class="pill">구독 8</span><span class="pill">설정</span><span class="kbd">Ctrl K</span>
+</header>
+<div class="hero">
+  <div class="big">186,350원</div>
+  <div class="line"><b>32,300원 냈고 65,050원 남았어요</b> · 확인 필요 89,000원 · 환율 12/16 기준</div>
+</div>
+
+<div class="tl" id="tl"></div>
+
+<div class="below">
+  <div>
+    <div class="sec"><span>확인 대기 2</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">온라인 강의 패스<div class="sub">12월 10일 · 89,000원 · 6일 지남</div></span><span class="btn small">확인</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">11월 30일 · $20.00 · 지난달</div></span><span class="btn small">확인</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="sec"><span>다음 결제</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">클라우드 200GB<div class="sub">12월 20일 (일) · D-4</div></span><span class="amt">3,300원</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">사진보관함<div class="sub">12월 24일 (목) · D-8</div></span><span class="amt">32,630원</span></div>
+    </div>
+  </div>
+</div>
+<div class="memo" style="margin:4px 32px 30px">B2 — B 그대로에 A의 "얼마 냈고 얼마 남았나"를 큰 숫자 아래 한 줄 문장으로만 빌렸다. 큰 숫자는 하나, 누적 띠 · 범례는 없다. 막대는 냈음 진하게 · 확인 필요 점선 · 남음 연하게 — 색이 들어가면(DESIGN) 점선도 색으로 바꾼다. "오늘"은 B+와 같이 12월 16일.</div>
+
+<script src="../shared.js"></script>
+<script>
+  const pays = { 1: ['스트림플러스', '13,500원', 13500, 'paid'], 5: ['뮤직박스', '10,900원', 10900, 'paid'], 7: ['뉴스레터', '7,900원', 7900, 'paid'],
+    10: ['온라인 강의', '89,000원', 89000, 'wait'], 20: ['클라우드', '3,300원', 3300, 'left'], 24: ['사진보관함', '32,630원', 32630, 'left'], 31: ['코드도우미', '$20', 29120, 'left'] };
+  const today = 16, tl = document.getElementById('tl');
+  for (let d = 1; d <= 31; d++) {
+    const dow = (d + 1) % 7; // 2026-12-01은 화요일, 0 = 일
+    const el = document.createElement('div');
+    el.className = 'day' + (dow === 0 || dow === 6 ? ' we' : '') + (d === today ? ' today' : '') + (d <= 2 ? ' first' : d >= 30 ? ' last' : '');
+    el.innerHTML = `<span class="n">${d}</span>`;
+    const p = pays[d];
+    if (p) el.insertAdjacentHTML('afterbegin', `<div class="pay ${p[3]}" style="height:${Math.max(14, Math.round(Math.sqrt(p[2]) * 0.6))}px"><label><b>${p[1]}</b>${p[0]}</label></div>`);
+    tl.appendChild(el);
+  }
+</script>
+</body></html>
