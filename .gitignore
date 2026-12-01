@@ -1,0 +1,6 @@
+# 비밀값 · 로컬 데이터는 저장소에 두지 않는다 (REQUIREMENTS 3장)
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
