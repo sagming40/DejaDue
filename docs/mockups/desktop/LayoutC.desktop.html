@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>PC 배치 C · 카드 그리드</title><link rel="stylesheet" href="../shared.css">
+<style>
+  body { background: #f4f4f4; }
+  .nav { height: 56px; display: flex; align-items: center; gap: 22px; padding: 0 32px; background: #fff; border-bottom: 1px solid #ddd; }
+  .nav .logo { font-weight: 800; margin-right: 8px; }
+  .nav a { color: #777; } .nav a.on { color: #111; font-weight: 700; }
+  .nav .spacer { flex: 1; }
+  .wrap { padding: 24px 32px 50px; max-width: 1280px; margin: 0 auto; }
+  .sum { display: flex; gap: 28px; align-items: baseline; margin-bottom: 18px; }
+  .sum .big { font-size: 30px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .tile { background: #fff; border: 1px solid #ccc; border-radius: 16px; padding: 16px; min-height: 170px; display: flex; flex-direction: column; position: relative; }
+  .tile .top { display: flex; align-items: center; gap: 10px; }
+  .tile .dot { width: 36px; height: 36px; border-radius: 10px; }
+  .tile .dd { font-size: 34px; font-weight: 800; margin-top: auto; line-height: 1; }
+  .tile .dd small { font-size: 13px; font-weight: 400; color: #888; margin-left: 4px; }
+  .tile .ring { position: absolute; right: 14px; bottom: 14px; width: 46px; height: 46px; border-radius: 50%; background: conic-gradient(#555 var(--p), #e4e4e4 0); }
+  .tile .ring::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
+  .tile.wait { border: 2px dashed #333; }
+  .tile.off { opacity: .55; }
+  .grp { font-size: 13px; font-weight: 700; color: #666; margin: 22px 0 10px; }
+  .grp:first-of-type { margin-top: 0; }
+  [data-view] { display: none; }
+</style></head>
+<body>
+<header class="nav">
+  <span class="logo">DejaDue</span>
+  <a href="?view=home" id="n-home">홈</a><a href="#">결제</a><a href="?view=subs" id="n-subs">구독</a><a href="#">설정</a>
+  <span class="spacer"></span><span class="btn small primary">+ 구독 추가</span>
+</header>
+
+<div class="wrap" data-view="home">
+  <div class="sum">
+    <div><div class="muted">12월 예정</div><span class="big">186,350원</span></div>
+    <div><div class="muted">낸 것</div><span class="big" style="font-size:22px">41,120원</span></div>
+    <div><div class="muted">확인할 결제</div><span class="big" style="font-size:22px">2건</span></div>
+  </div>
+  <div class="grp">확인 기다리는 중</div>
+  <div class="tiles">
+    <div class="tile wait"><div class="top"><span class="dot"></span><span class="grow"><b>코드도우미 AI</b><div class="muted">$20.00 · 11월 30일</div></span></div><div style="margin-top:auto" class="btns"><span class="btn">건너뜀</span><span class="btn primary">냈음</span></div></div>
+    <div class="tile wait"><div class="top"><span class="dot"></span><span class="grow"><b>스트림플러스</b><div class="muted">13,500원 · 오늘</div></span></div><div style="margin-top:auto" class="btns"><span class="btn">건너뜀</span><span class="btn primary">냈음</span></div></div>
+  </div>
+  <div class="grp">곧 나가요</div>
+  <div class="tiles">
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>뮤직박스</b><div class="muted">10,900원</div></span></div><div class="dd">D-4<small>12/5</small></div><span class="ring" style="--p:87%"></span></div>
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>뉴스레터 프로</b> <span class="chip">체험</span><div class="muted">7,900원</div></span></div><div class="dd">D-6<small>체험 끝</small></div><span class="ring" style="--p:80%"></span></div>
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>온라인 강의 패스</b><div class="muted">89,000원</div></span></div><div class="dd">D-9<small>12/10</small></div><span class="ring" style="--p:70%"></span></div>
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>클라우드 200GB</b><div class="muted">3,300원</div></span></div><div class="dd">D-19<small>12/20</small></div><span class="ring" style="--p:37%"></span></div>
+  </div>
+  <div class="memo" style="margin-top:18px">C — 구독 하나 = 카드 하나. 줄 대신 타일을 깔고, 카드마다 "D-4"를 크게, 오른쪽 아래 고리는 이번 주기에서 얼마나 지났는지. 확인 대기 카드는 점선 테두리에 버튼을 바로 달아 시트를 열지 않고 확인한다. 넓은 화면은 카드 줄 수로 쓴다 — 폰에서는 같은 카드가 한 줄에 2개.</div>
+</div>
+
+<div class="wrap" data-view="subs">
+  <div class="sum"><div><div class="muted">구독 8개</div><span class="big">월 168,400원</span></div><div class="filters" style="align-self:end"><span class="chip solid">전체</span><span class="chip">카테고리별</span><span class="chip">결제수단별</span></div></div>
+  <div class="grp">사용 중 5</div>
+  <div class="tiles">
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>뮤직박스</b><div class="muted">매달 5일</div></span></div><div class="dd">10,900<small>원 / 달</small></div></div>
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>온라인 강의 패스</b><div class="muted">매달 10일</div></span></div><div class="dd">89,000<small>원 / 달</small></div></div>
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>클라우드 200GB</b><div class="muted">매달 20일</div></span></div><div class="dd">3,300<small>원 / 달</small></div></div>
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>코드도우미 AI</b><div class="muted">매달 말일</div></span></div><div class="dd">$20<small>/ 달 ≈ 29,120원</small></div></div>
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>디자인툴</b><div class="muted">매년 3월 2일</div></span></div><div class="dd">$120<small>/ 년</small></div></div>
+  </div>
+  <div class="grp">체험 · 해지 예정</div>
+  <div class="tiles">
+    <div class="tile"><div class="top"><span class="dot"></span><span><b>뉴스레터 프로</b> <span class="chip">체험</span><div class="muted">12/7 끝</div></span></div><div class="dd">7,900<small>원 / 달</small></div></div>
+    <div class="tile off"><div class="top"><span class="dot"></span><span><b>게임패스</b> <span class="chip">해지 예정</span><div class="muted">12/15까지</div></span></div><div class="dd">—</div></div>
+  </div>
+  <div class="memo" style="margin-top:18px">카드를 누르면 가운데 대화상자로 상세(가격 이력 · 회차). 상태별로 묶어 해지 예정은 흐리게.</div>
+</div>
+<script src="../shared.js"></script>
+<script>
+  const v = new URLSearchParams(location.search).get('view') || 'home';
+  document.querySelector(`[data-view="${v}"]`).style.display = 'block';
+  document.getElementById('n-' + v).classList.add('on');
+</script>
+</body></html>

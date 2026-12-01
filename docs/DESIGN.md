@@ -26,6 +26,8 @@ M 기능만. 와이어는 [mockups/Flow.html](mockups/Flow.html)에서 한눈에
 
 ## 2. 이동
 
+> **PC 배치는 다시 고르는 중이다** — 아래 표의 사이드바 안이 SubLog 같고 딱딱하다는 사용자 의견(2026-12-01)으로 A 위쪽 메뉴 · B 타임라인 · C 카드를 그려 [mockups/PcLayouts.html](mockups/PcLayouts.html)에서 비교한다. 고르면 이 표를 고친다.
+
 | 무엇 | 폰 | PC |
 |---|---|---|
 | 큰 이동 | 아래쪽 탭 4개(홈 · 결제 · 구독 · 설정) | 왼쪽 사이드바 같은 4개 |

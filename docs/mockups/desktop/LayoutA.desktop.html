@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>PC 배치 A · 위쪽 메뉴 + 가운데 한 칼럼</title><link rel="stylesheet" href="../shared.css">
+<style>
+  body { background: #fff; }
+  .nav { height: 60px; border-bottom: 1px solid #ddd; display: flex; align-items: center; gap: 28px; padding: 0 max(24px, calc(50% - 480px)); }
+  .nav .logo { font-weight: 800; font-size: 17px; margin-right: 12px; }
+  .nav a { color: #777; height: 60px; display: flex; align-items: center; border-bottom: 3px solid transparent; }
+  .nav a.on { color: #111; font-weight: 700; border-bottom-color: #333; }
+  .nav .spacer { flex: 1; }
+  .col { max-width: 960px; margin: 0 auto; padding: 28px 24px 60px; }
+  .hello { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 8px; }
+  .crumb { color: #888; font-size: 13px; margin-bottom: 8px; }
+  [data-view] { display: none; }
+</style></head>
+<body>
+<header class="nav">
+  <span class="logo">DejaDue</span>
+  <a href="?view=home" id="n-home">홈</a><a href="#">결제</a><a href="?view=subs" id="n-subs">구독</a><a href="#">설정</a>
+  <span class="spacer"></span><span class="btn small primary">+ 구독 추가</span>
+</header>
+
+<div class="col" data-view="home">
+  <div class="hello">12월에 186,350원이 나가요</div>
+  <div class="muted">지금까지 41,120원 냈고, 확인할 결제가 2건 있어요 · 환율 12/1 기준</div>
+  <div class="three">
+    <div class="card"><div class="muted">이번 달 예정</div><div class="big">186,350원</div></div>
+    <div class="card"><div class="muted">실제로 낸 것</div><div class="big">41,120원</div></div>
+    <div class="card"><div class="muted">남은 예정</div><div class="big">145,230원</div></div>
+  </div>
+  <div class="sec"><span>확인 안 한 결제 2</span></div>
+  <div class="card">
+    <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">11월 30일 · 예정 $20.00 (≈ 29,120원)</div></span><span class="btn small">확인</span></div>
+    <div class="row"><span class="dot"></span><span class="grow">스트림플러스<div class="sub">12월 1일 · 예정 13,500원</div></span><span class="btn small">확인</span></div>
+  </div>
+  <div class="sec"><span>7일 안에 결제</span></div>
+  <div class="card">
+    <div class="row"><span class="dot"></span><span class="grow">뮤직박스<div class="sub">12월 5일 (토) · D-4</div></span><span class="amt">10,900원</span></div>
+    <div class="row"><span class="dot"></span><span class="grow">뉴스레터 프로 <span class="chip">체험</span><div class="sub">12월 7일 체험 끝 → 첫 결제</div></span><span class="amt">7,900원</span></div>
+  </div>
+  <div class="sec"><span>카테고리</span></div>
+  <div class="card"><div class="bar" style="height:14px"><i style="width:46%"></i><i style="width:24%"></i><i style="width:18%"></i><i style="width:12%"></i></div></div>
+  <div class="memo">A — 사이드바를 없애고 메뉴를 위쪽 한 줄로. 내용은 가운데 960px 한 칼럼이라 폰 화면을 그대로 넓힌 모양이다(폰 ↔ PC 구조가 같아 만들기 쉽다). 맨 위에 숫자를 문장으로 한 번 말해 준다 — 표보다 덜 딱딱하게.</div>
+</div>
+
+<div class="col" data-view="subs">
+  <div class="crumb">구독</div>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="hello" style="margin:0">구독 8개</div><span class="muted">월 환산 168,400원</span></div>
+  <div class="filters"><span class="chip solid">전체</span><span class="chip">사용 중 5</span><span class="chip">체험 1</span><span class="chip">해지 예정 1</span></div>
+  <div class="card">
+    <div class="row"><span class="dot"></span><span class="grow">뮤직박스<div class="sub">매달 5일 · 다음 12/5 (D-4)</div></span><span class="amt">10,900원</span></div>
+    <div class="row"><span class="dot"></span><span class="grow">뉴스레터 프로 <span class="chip">체험</span><div class="sub">체험 12/7 끝</div></span><span class="amt">7,900원</span></div>
+    <div class="row"><span class="dot"></span><span class="grow">게임패스 <span class="chip">해지 예정</span><div class="sub">12/15까지</div></span><span class="amt muted">—</span></div>
+    <div class="row"><span class="dot"></span><span class="grow">클라우드 200GB<div class="sub">매달 20일</div></span><span class="amt">3,300원</span></div>
+    <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">매달 말일</div></span><span class="amt">$20.00</span></div>
+    <div class="row"><span class="dot"></span><span class="grow">헬스장 3개월<div class="sub">3개월마다 3일</div></span><span class="amt">150,000원</span></div>
+    <div class="row"><span class="dot"></span><span class="grow">디자인툴<div class="sub">매년 3월 2일</div></span><span class="amt">$120.00</span></div>
+  </div>
+  <div class="memo">A의 상세는 두 칸이 아니라 페이지 이동(구독 › 코드도우미 AI) — 폰과 똑같다. 넓은 화면을 덜 쓰는 대신 단순하다.</div>
+</div>
+<script src="../shared.js"></script>
+<script>
+  const v = new URLSearchParams(location.search).get('view') || 'home';
+  document.querySelector(`[data-view="${v}"]`).style.display = 'block';
+  document.getElementById('n-' + v).classList.add('on');
+</script>
+</body></html>

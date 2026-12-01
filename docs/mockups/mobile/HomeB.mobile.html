@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>홈 B안(타임라인) · 폰 와이어</title><link rel="stylesheet" href="../shared.css">
+<style>
+  .strip { display: flex; gap: 8px; overflow-x: auto; margin: 8px -16px 4px; padding: 4px 16px 8px; }
+  .dcard { flex: none; width: 92px; border: 1px solid #ccc; border-radius: 12px; padding: 8px; }
+  .dcard .d { font-size: 12px; color: #888; }
+  .dcard .d b { font-size: 20px; color: #222; display: block; }
+  .dcard .bar2 { height: 6px; border-radius: 3px; background: #bbb; margin: 6px 0 4px; }
+  .dcard.today { border: 2px solid #333; }
+  .dcard.wait .bar2 { background: #fff; border: 1.5px dashed #333; }
+  .dcard .nm { font-size: 11px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini { display: grid; grid-template-columns: repeat(31, 1fr); align-items: end; height: 60px; gap: 2px; margin-top: 10px; }
+  .mini i { background: #ddd; border-radius: 2px; min-height: 3px; }
+  .mini i.p { background: #888; } .mini i.t { background: #333; }
+</style></head>
+<body>
+<div class="phone" data-tab="home">
+  <div class="topbar">‹ 12월 ›<span class="spacer"></span><span class="act">환율 12/1 기준</span></div>
+  <main>
+    <div class="big" style="font-size:28px">186,350원</div>
+    <div class="muted">이번 달 예정 · 41,120원 냄 · 145,230원 남음</div>
+    <div class="mini" id="mini"></div>
+    <div class="muted" style="display:flex;justify-content:space-between"><span>1일</span><span>31일</span></div>
+
+    <div class="sec"><span>다가오는 결제</span><span>옆으로 넘김 →</span></div>
+    <div class="strip">
+      <div class="dcard today wait"><div class="d">오늘 화<b>1</b></div><div class="bar2"></div><div class="nm">스트림플러스</div><div>13,500원</div></div>
+      <div class="dcard"><div class="d">토<b>5</b></div><div class="bar2"></div><div class="nm">뮤직박스</div><div>10,900원</div></div>
+      <div class="dcard"><div class="d">월<b>7</b></div><div class="bar2"></div><div class="nm">뉴스레터 프로</div><div>7,900원</div></div>
+      <div class="dcard"><div class="d">목<b>10</b></div><div class="bar2"></div><div class="nm">온라인 강의</div><div>89,000원</div></div>
+      <div class="dcard"><div class="d">일<b>20</b></div><div class="bar2"></div><div class="nm">클라우드</div><div>3,300원</div></div>
+    </div>
+
+    <div class="sec"><span>확인 안 한 결제 2</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">11월 30일 · $20.00</div></span><span class="btn small">확인</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">스트림플러스<div class="sub">12월 1일 · 13,500원</div></span><span class="btn small">확인</span></div>
+    </div>
+    <div class="memo">B안을 폰에 옮긴 것 — 위에 한 달 미니 막대(오늘 진하게), 그 아래 날짜 카드를 옆으로 넘긴다. "7일 안에 결제" 목록과 카테고리 비율 자리를 이 둘이 차지한다(카테고리는 통계 F-15로 미룰 수 있음). 탭 4개는 그대로.</div>
+  </main>
+</div>
+<script src="../shared.js"></script>
+<script>
+  const amt = { 1: 13500, 5: 10900, 7: 7900, 10: 89000, 20: 3300, 24: 32630, 31: 29120 };
+  const m = document.getElementById('mini');
+  for (let d = 1; d <= 31; d++) m.insertAdjacentHTML('beforeend', `<i class="${d === 1 ? 't' : amt[d] ? 'p' : ''}" style="height:${amt[d] ? Math.max(8, Math.sqrt(amt[d]) * 0.18) : 3}px"></i>`);
+</script>
+</body></html>

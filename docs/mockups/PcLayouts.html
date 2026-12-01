@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>PC 배치 비교 · DejaDue 와이어</title>
+<style>
+  body { margin: 0; padding: 24px 32px 60px; font: 14px/1.5 system-ui, "Segoe UI", "Malgun Gothic", sans-serif; background: #f3f3f3; color: #222; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 36px 0 4px; }
+  .lead { color: #666; margin: 0 0 6px; max-width: 980px; }
+  .lane { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-top: 10px; }
+  figure { margin: 0; }
+  figcaption { font-size: 12px; margin-top: 6px; }
+  figcaption a { font-weight: 700; color: #222; }
+  .frame { width: 560px; height: 350px; overflow: hidden; border-radius: 10px; border: 1px solid #bbb; background: #fff; }
+  .frame iframe { width: 1280px; height: 800px; border: 0; transform: scale(.4375); transform-origin: 0 0; }
+  .frame.ph { width: 195px; height: 350px; }
+  .frame.ph iframe { width: 390px; height: 700px; transform: scale(.5); }
+  table { border-collapse: collapse; background: #fff; font-size: 13px; margin-top: 10px; }
+  td, th { border: 1px solid #ddd; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+</style></head>
+<body>
+<h1>PC 배치 비교 — 지금 안 · A · B · C</h1>
+<p class="lead">색 없는 와이어끼리 비교한다. "딱딱함"은 색 · 글꼴로도 풀리지만, 여기서 고르는 건 <b>정보를 어떤 모양으로 놓느냐</b>다 — 목록 · 시간 흐름 · 카드. 이름을 누르면 그 화면을 따로 연다. 모든 금액 · 이름은 지어낸 것이다.</p>
+
+<h2>지금 안 · 왼쪽 사이드바 + 목록 · 상세 두 칸</h2>
+<p class="lead">데스크톱 관리 프로그램(옛 SubLog WPF)의 문법. 정보는 다 있지만 줄과 표의 반복이다.</p>
+<div class="lane">
+  <figure><div class="frame"><iframe src="desktop/Home.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/Home.desktop.html">홈</a></figcaption></figure>
+  <figure><div class="frame"><iframe src="desktop/Subscriptions.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/Subscriptions.desktop.html">구독</a></figcaption></figure>
+</div>
+
+<h2>A · 위쪽 가로 메뉴 + 가운데 한 칼럼</h2>
+<p class="lead">폰 화면을 그대로 넓힌 모양. 맨 위에서 숫자를 문장으로 한 번 말해 준다.</p>
+<div class="lane">
+  <figure><div class="frame"><iframe src="desktop/LayoutA.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutA.desktop.html">홈</a></figcaption></figure>
+  <figure><div class="frame"><iframe src="desktop/LayoutA.desktop.html?view=subs" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutA.desktop.html?view=subs">구독</a> · 상세는 페이지 이동</figcaption></figure>
+</div>
+
+<h2>B · 타임라인 중심</h2>
+<p class="lead">이번 달이 가로로 흐르고 결제가 그날 자리에 금액만큼 선다. 메뉴 없음 — 구독은 서랍, 그 밖은 Ctrl K. 폰 홈도 바뀐다(오른쪽).</p>
+<div class="lane">
+  <figure><div class="frame"><iframe src="desktop/LayoutB.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutB.desktop.html">홈 = 앱</a></figcaption></figure>
+  <figure><div class="frame"><iframe src="desktop/LayoutB.desktop.html?view=subs" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutB.desktop.html?view=subs">구독 서랍</a></figcaption></figure>
+  <figure><div class="frame ph"><iframe src="mobile/HomeB.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/HomeB.mobile.html">폰 홈 B</a></figcaption></figure>
+</div>
+
+<h2>C · 카드 그리드</h2>
+<p class="lead">구독 하나 = 카드 하나. D-day를 크게, 주기 진행은 고리로. 확인은 카드 위 버튼으로 바로.</p>
+<div class="lane">
+  <figure><div class="frame"><iframe src="desktop/LayoutC.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutC.desktop.html">홈</a></figcaption></figure>
+  <figure><div class="frame"><iframe src="desktop/LayoutC.desktop.html?view=subs" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutC.desktop.html?view=subs">구독</a></figcaption></figure>
+</div>
+
+<h2>나란히 놓고 보면 <span style="font-weight:400;color:#888">(판단)</span></h2>
+<table>
+  <tr><th></th><th>지금 안 (사이드바)</th><th>A · 위쪽 메뉴</th><th>B · 타임라인</th><th>C · 카드</th></tr>
+  <tr><td>한눈에 보이는 것</td><td>목록 · 숫자</td><td>숫자 문장 + 목록</td><td><b>언제 얼마 나가는지</b>의 모양</td><td>구독마다 남은 날</td></tr>
+  <tr><td>앱다운 느낌</td><td>관리 프로그램</td><td>깔끔한 웹앱</td><td>가장 독특</td><td>대시보드 · 위젯</td></tr>
+  <tr><td>폰과 구조</td><td>다름(두 칸)</td><td>거의 같음</td><td>홈이 바뀜(날짜 띠)</td><td>같음(카드 2열)</td></tr>
+  <tr><td>만들기 · 배우기</td><td>쉬움</td><td>가장 쉬움</td><td>어려움 — 타임라인을 직접 그림(차트 도구 · SVG), 막대 겹침 · 금액 차이 처리, 명령 창</td><td>보통 — 그리드 · 고리</td></tr>
+  <tr><td>약한 곳</td><td>SubLog 같음</td><td>넓은 화면을 덜 씀</td><td>구독이 많고 날짜가 몰리면 복잡, 메뉴가 숨어 있어 처음엔 찾기 어려움</td><td>구독 20개 넘으면 카드가 길게 늘어짐, 금액 비교는 목록보다 어려움</td></tr>
+</table>
+<p class="lead" style="margin-top:12px">섞을 수도 있다 — 예: 뼈대는 A(위쪽 메뉴), 홈 맨 위에만 B의 한 달 타임라인, 구독 화면은 C의 카드.</p>
+</body></html>

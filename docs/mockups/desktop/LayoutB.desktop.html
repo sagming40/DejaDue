@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>PC 배치 B · 타임라인 중심</title><link rel="stylesheet" href="../shared.css">
+<style>
+  body { background: #fff; }
+  .head { display: flex; align-items: center; gap: 14px; padding: 18px 32px; }
+  .head .month { font-size: 26px; font-weight: 800; }
+  .head .arrow { color: #999; font-size: 20px; }
+  .head .spacer { flex: 1; }
+  .pill { border-radius: 99px; padding: 6px 12px; border: 1px solid #888; font-size: 13px; }
+  .pill.alert { background: #333; color: #fff; border-color: #333; }
+  .kbd { font-size: 12px; color: #777; border: 1px solid #ccc; border-radius: 6px; padding: 3px 7px; }
+  .hero { padding: 0 32px 10px; display: flex; align-items: baseline; gap: 18px; }
+  .hero .big { font-size: 34px; }
+  .tl { margin: 10px 32px 0; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; display: grid; grid-template-columns: repeat(31, 1fr); height: 280px; }
+  .day { border-right: 1px solid #f0f0f0; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 24px; align-items: center; }
+  .day.we { background: #fafafa; }
+  .day .n { position: absolute; bottom: 4px; font-size: 11px; color: #999; }
+  .day.today { background: #eee; }
+  .day.today .n { color: #111; font-weight: 800; }
+  .pay { width: 88%; border-radius: 6px; background: #bbb; position: relative; }
+  .pay.wait { background: #fff; border: 2px dashed #333; }
+  .pay.sel { outline: 3px solid #111; outline-offset: 2px; }
+  .pay label { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; text-align: center; line-height: 1.25; }
+  .pay label b { display: block; font-size: 12px; }
+  .legend { margin: 8px 32px; display: flex; gap: 16px; font-size: 12px; color: #777; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; background: #bbb; }
+  .below { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 6px 32px 10px; }
+  .drawer { display: none; position: fixed; top: 0; right: 0; bottom: 0; width: 440px; background: #fff; box-shadow: -10px 0 40px rgba(0,0,0,.2); padding: 20px; overflow: auto; }
+  .view-subs .drawer, .view-subs .scrim { display: block; }
+</style></head>
+<body>
+<header class="head">
+  <span class="arrow">‹</span><span class="month">2026년 12월</span><span class="arrow">›</span>
+  <span class="spacer"></span>
+  <span class="pill alert">확인할 결제 2</span>
+  <a class="pill" href="?view=subs">구독 8</a>
+  <span class="pill">설정</span>
+  <span class="kbd">Ctrl K</span>
+</header>
+<div class="hero">
+  <span class="big">186,350원</span>
+  <span class="muted" style="font-size:14px">이번 달 예정 · 41,120원 냄 · 145,230원 남음 · 환율 12/1 기준</span>
+</div>
+
+<div class="tl" id="tl"></div>
+<div class="legend"><span><i style="background:#fff;border:2px dashed #333"></i>확인 대기</span><span><i></i>예정</span><span>막대 높이 = 금액</span><span>지난달로 넘기면 "냈음"이 진하게 찍힌다</span></div>
+
+<div class="below">
+  <div>
+    <div class="sec"><span>확인 대기 2</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">11월 30일 · 지난달에서 넘어옴</div></span><span class="btn small">확인</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">스트림플러스<div class="sub">12월 1일 · 오늘</div></span><span class="btn small">확인</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="sec"><span>12월 5일 (토) · 고른 날</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">뮤직박스<div class="sub">매달 5일 · 국민 체크 · D-4</div></span><span class="amt">10,900원</span></div>
+      <div class="muted" style="padding-top:6px">막대를 누르면 그날 결제가 여기 나온다 · 두 번 누르면 구독 상세</div>
+    </div>
+  </div>
+</div>
+<div class="memo" style="margin:0 32px 30px">B — 홈이 곧 앱이다. 이번 달이 왼쪽에서 오른쪽으로 흐르고, 결제가 그날 자리에 금액만큼 높은 막대로 선다. "언제 얼마"가 목록이 아니라 모양으로 보인다. 메뉴가 없고 구독 · 설정은 오른쪽 위 버튼과 Ctrl K(명령 창)로 연다. ‹ › 로 지난달(실제)과 다음 달(예정)을 넘기니 달력 보기(F-22)가 따로 필요 없어진다. 대신 하루에 결제가 여럿 겹치면 막대를 쌓아야 하고, 금액 차이가 크면(150,000원 대 3,300원) 작은 막대가 묻힌다 — 높이를 제곱근으로 줄였다.</div>
+
+<div class="scrim"></div>
+<aside class="drawer">
+  <div style="display:flex;align-items:center;margin-bottom:10px"><b style="font-size:18px">구독 8</b><span style="flex:1"></span><span class="btn small primary">+ 추가</span><a class="btn small" style="margin-left:6px" href="?">✕</a></div>
+  <div class="filters"><span class="chip solid">전체</span><span class="chip">사용 중</span><span class="chip">체험</span><span class="chip">해지 예정</span></div>
+  <div class="row"><span class="dot"></span><span class="grow">뮤직박스<div class="sub">다음 12/5</div></span><span class="amt">10,900원</span></div>
+  <div class="row"><span class="dot"></span><span class="grow">뉴스레터 프로 <span class="chip">체험</span><div class="sub">체험 12/7 끝</div></span><span class="amt">7,900원</span></div>
+  <div class="row"><span class="dot"></span><span class="grow">온라인 강의 패스<div class="sub">다음 12/10</div></span><span class="amt">89,000원</span></div>
+  <div class="row"><span class="dot"></span><span class="grow">게임패스 <span class="chip">해지 예정</span><div class="sub">12/15까지</div></span><span class="amt muted">—</span></div>
+  <div class="row"><span class="dot"></span><span class="grow">클라우드 200GB<div class="sub">다음 12/20</div></span><span class="amt">3,300원</span></div>
+  <div class="row"><span class="dot"></span><span class="grow">사진보관함<div class="sub">다음 12/24</div></span><span class="amt">32,630원</span></div>
+  <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">다음 12/31</div></span><span class="amt">$20.00</span></div>
+  <div class="row"><span class="dot"></span><span class="grow">디자인툴<div class="sub">다음 2027/3/2</div></span><span class="amt">$120.00</span></div>
+  <div class="memo">구독은 오른쪽에서 밀려 나오는 서랍. 줄을 누르면 서랍 안이 상세로 바뀌고, 타임라인은 뒤에 그대로 보인다.</div>
+</aside>
+
+<script src="../shared.js"></script>
+<script>
+  if (new URLSearchParams(location.search).get('view') === 'subs') document.body.classList.add('view-subs');
+  // 12월 결제(지어낸 예시) — 날짜: [이름, 표시 금액, 원화 환산, 상태]
+  const pays = { 1: ['스트림플러스', '13,500원', 13500, 'wait'], 5: ['뮤직박스', '10,900원', 10900, 'sel'], 7: ['뉴스레터', '7,900원', 7900, ''],
+    10: ['온라인 강의', '89,000원', 89000, ''], 20: ['클라우드', '3,300원', 3300, ''], 24: ['사진보관함', '32,630원', 32630, ''], 31: ['코드도우미', '$20', 29120, ''] };
+  const tl = document.getElementById('tl');
+  for (let d = 1; d <= 31; d++) {
+    const dow = (d + 1) % 7; // 2026-12-01은 화요일, 0 = 일
+    const el = document.createElement('div');
+    el.className = 'day' + (dow === 0 || dow === 6 ? ' we' : '') + (d === 1 ? ' today' : '');
+    el.innerHTML = `<span class="n">${d}</span>`;
+    const p = pays[d];
+    if (p) el.insertAdjacentHTML('afterbegin', `<div class="pay ${p[3]}" style="height:${Math.max(14, Math.round(Math.sqrt(p[2]) * 0.6))}px"><label><b>${p[1]}</b>${p[0]}</label></div>`);
+    tl.appendChild(el);
+  }
+</script>
+</body></html>

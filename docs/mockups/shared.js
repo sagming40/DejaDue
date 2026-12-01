@@ -28,7 +28,7 @@
     const tab = desk.dataset.tab;
     const tabs = [['home', '홈', 'Home'], ['pay', '결제', 'Payments'], ['subs', '구독', 'Subscriptions'], ['set', '설정', 'Settings']];
     desk.insertAdjacentHTML('afterbegin', '<aside class="side"><div class="logo">DejaDue</div>' +
-      tabs.map(([k, t, f]) => `<a href="${f}.${f === 'Settings' ? 'mobile' : 'desktop'}.html" class="${k === tab ? 'on' : ''}">${t}</a>`).join('') +
+      tabs.map(([k, t, f]) => `<a href="${f === 'Settings' ? '../mobile/Settings.mobile' : f + '.desktop'}.html" class="${k === tab ? 'on' : ''}">${t}</a>`).join('') +
       '<div class="offline" style="margin-top:16px;border-radius:6px">오프라인 · 보기만</div></aside>');
   }
 
