@@ -9,3 +9,4 @@
 | 번호 | 결정 | 상태 |
 |---|---|---|
 | [0001](0001-web-server-pwa.md) | SubLog를 로컬 데스크톱이 아니라 서버 + DB + 웹앱(PWA)으로 다시 만든다, 이름 DejaDue | 채택 |
+| [0002](0002-server-aspnet-core.md) | 서버는 ASP.NET Core(.NET 11, C#) + EF Core | 채택 |
