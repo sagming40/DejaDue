@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>홈 F안(원형 시계) · 폰 와이어</title><link rel="stylesheet" href="../shared.css">
+<style> svg text { font-family: inherit; } </style></head>
+<body>
+<div class="phone" data-tab="home">
+  <div class="topbar">‹ 12월 ›<span class="spacer"></span><span class="act">환율 12/16 기준</span></div>
+  <main>
+    <svg id="ring" viewBox="0 0 340 340" style="width:100%;display:block;margin:0 auto"></svg>
+    <div class="sec"><span>확인 안 한 결제 2</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">온라인 강의 패스<div class="sub">12월 10일 · 89,000원</div></span><span class="btn small">확인</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">11월 30일 · $20.00</div></span><span class="btn small">확인</span></div>
+    </div>
+    <div class="sec"><span>다음 결제</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">클라우드 200GB<div class="sub">12월 20일 · D-4</div></span><span class="amt">3,300원</span></div>
+    </div>
+    <div class="memo">폰은 시계가 화면 위를 거의 다 차지한다. 이름표는 빼고 동그라미만 — 동그라미를 누르면 아래 목록에서 그 결제가 강조된다.</div>
+  </main>
+</div>
+<script src="../shared.js"></script>
+<script src="../month.js"></script>
+<script>
+  const M = MONTH, svg = document.getElementById('ring'), C = 170, R = 128;
+  const ang = d => (-90 + (d - 1) / M.days * 360) * Math.PI / 180;
+  const pt = (d, r) => [C + r * Math.cos(ang(d)), C + r * Math.sin(ang(d))];
+  let h = `<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#e6e6e6" stroke-width="14"/>`;
+  const [sx, sy] = pt(1, R), [ex, ey] = pt(M.today, R);
+  h += `<path d="M${sx} ${sy} A${R} ${R} 0 ${(M.today - 1) / M.days > .5 ? 1 : 0} 1 ${ex} ${ey}" fill="none" stroke="#555" stroke-width="14" stroke-linecap="round"/>`;
+  [1, 8, 15, 22, 29].forEach(d => { const [tx, ty] = pt(d, R + 26); h += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="11" fill="#888">${d}</text>`; });
+  const [n1x, n1y] = pt(M.today, R - 24), [n2x, n2y] = pt(M.today, R + 10);
+  h += `<line x1="${n1x}" y1="${n1y}" x2="${n2x}" y2="${n2y}" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>`;
+  M.pays.forEach(p => {
+    const [x, y] = pt(p.d, R), r = Math.max(7, Math.sqrt(p.krw) * 0.065);
+    const style = p.state === 'paid' ? 'fill="#222" stroke="#fff" stroke-width="2"' : p.state === 'wait' ? 'fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="3 2"' : 'fill="#bbb" stroke="#fff" stroke-width="2"';
+    h += `<circle cx="${x}" cy="${y}" r="${r}" ${style}/>`;
+  });
+  h += `<text x="${C}" y="${C + 4}" text-anchor="middle" font-size="27" font-weight="800">186,350원</text>
+        <text x="${C}" y="${C + 24}" text-anchor="middle" font-size="12" font-weight="700">32,300원 냈고 65,050원 남음</text>
+        <text x="${C}" y="${C + 40}" text-anchor="middle" font-size="11" fill="#777">확인 필요 89,000원</text>`;
+  svg.innerHTML = h;
+</script>
+</body></html>

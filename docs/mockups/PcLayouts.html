@@ -65,6 +65,39 @@
   <figure><div class="frame"><iframe src="desktop/LayoutC.desktop.html?view=subs" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutC.desktop.html?view=subs">구독</a></figcaption></figure>
 </div>
 
+<h2 style="margin-top:48px;border-top:2px solid #ccc;padding-top:24px">한 달을 다른 모양으로 — D · E · F</h2>
+<p class="lead">사용자 요청(2026-12-01)으로 더 그린 세 안. B처럼 위쪽 버튼 · Ctrl K 뼈대는 같고, <b>한 달을 어떤 모양으로 보여 주나</b>만 다르다. 숫자 · "오늘 12월 16일"은 B2와 같게 맞췄다(공용 <code>month.js</code>).</p>
+<h2>D · 달력 칸</h2>
+<p class="lead">결제가 그날 칸 안에 이름 · 금액 딱지로. 누구나 읽는 모양, 금액 크기는 글자로만. 칸 위에 그 주 합. 달력 보기(F-22)가 곧 홈.</p>
+<div class="lane">
+  <figure><div class="frame"><iframe src="desktop/LayoutD.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutD.desktop.html">홈 D</a></figcaption></figure>
+  <figure><div class="frame ph"><iframe src="mobile/HomeD.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/HomeD.mobile.html">폰 홈 D</a></figcaption></figure>
+</div>
+<h2>E · 세로 피드</h2>
+<p class="lead">통장 내역처럼 위 → 아래로 날짜가 흐르고 굵은 "오늘" 선. 확인 대기는 그 자리에서 바로 냈음 · 건너뜀. 폰에서 가장 자연스럽고, 홈과 결제 탭이 거의 같아져 탭을 줄일 수 있다.</p>
+<div class="lane">
+  <figure><div class="frame"><iframe src="desktop/LayoutE.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutE.desktop.html">홈 E</a></figcaption></figure>
+  <figure><div class="frame ph"><iframe src="mobile/HomeE.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/HomeE.mobile.html">폰 홈 E</a></figcaption></figure>
+</div>
+<h2>F · 원형 시계</h2>
+<p class="lead">한 달 = 시계 한 바퀴, 진한 호 = 지나간 날, 동그라미 크기 = 금액. 가운데 숫자가 주인공. 가장 독특하지만 날짜를 정확히 읽기는 어렵다.</p>
+<div class="lane">
+  <figure><div class="frame"><iframe src="desktop/LayoutF.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/LayoutF.desktop.html">홈 F</a></figcaption></figure>
+  <figure><div class="frame ph"><iframe src="mobile/HomeF.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/HomeF.mobile.html">폰 홈 F</a></figcaption></figure>
+</div>
+
+<h2>B · D · E · F 나란히 <span style="font-weight:400;color:#888">(판단)</span></h2>
+<table>
+  <tr><th></th><th>B 타임라인</th><th>D 달력</th><th>E 세로 피드</th><th>F 원형 시계</th></tr>
+  <tr><td>"언제" 읽기</td><td>좋음(가로 날짜)</td><td><b>가장 쉬움</b>(요일까지)</td><td>좋음(날짜 숫자)</td><td>어려움(대략적 위치)</td></tr>
+  <tr><td>"얼마" 비교</td><td><b>막대 높이로 한눈에</b></td><td>글자로만</td><td>글자로만</td><td>동그라미 크기(대략)</td></tr>
+  <tr><td>할 일(확인) 처리</td><td>아래 목록</td><td>옆 목록</td><td><b>그 자리에서 바로</b></td><td>옆 목록</td></tr>
+  <tr><td>폰</td><td>날짜 띠를 옆으로</td><td>작은 달력 + 고른 날</td><td><b>그대로 스크롤</b></td><td>시계가 위를 다 차지</td></tr>
+  <tr><td>결제가 몰릴 때</td><td>막대가 쌓여 복잡</td><td>칸이 넘침(+2 같은 표시)</td><td>길어질 뿐 문제없음</td><td>동그라미가 겹침</td></tr>
+  <tr><td>만들기</td><td>어려움(직접 그림)</td><td>보통(달력 격자)</td><td><b>가장 쉬움</b>(목록)</td><td>어려움(SVG 각도 · 겹침)</td></tr>
+  <tr><td>느낌</td><td>독특 · 차트</td><td>익숙 · 일정 앱</td><td>차분 · 통장 앱</td><td>가장 독특 · 장난감 같음</td></tr>
+</table>
+
 <h2>나란히 놓고 보면 <span style="font-weight:400;color:#888">(판단)</span></h2>
 <table>
   <tr><th></th><th>지금 안 (사이드바)</th><th>A · 위쪽 메뉴</th><th>B · 타임라인</th><th>C · 카드</th></tr>

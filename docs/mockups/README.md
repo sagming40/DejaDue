@@ -7,7 +7,7 @@
 
 | 어디 | 무엇 |
 |---|---|
-| 바로 아래 | 보드(`Flow.html` · `PcLayouts.html`)와 공용 `shared.css` · `shared.js` |
+| 바로 아래 | 보드(`Flow.html` · `PcLayouts.html`)와 공용 `shared.css` · `shared.js` · `month.js`(한 달 배치 비교용 예시 데이터) |
 | `mobile/` | 폰 화면(390px) |
 | `desktop/` | PC 화면(1280px) |
 
@@ -39,6 +39,7 @@
 | [HomeB.mobile.html](mobile/HomeB.mobile.html) | 폰 홈 — B안을 옮긴 것 | | 2장 |
 | [LayoutBplus](desktop/LayoutBplus.desktop.html) · [HomeBplus.mobile.html](mobile/HomeBplus.mobile.html) | B+ — A의 숫자 세 개 + B의 타임라인 (PC · 폰 홈) | | 2장 |
 | [LayoutB2](desktop/LayoutB2.desktop.html) · [HomeB2.mobile.html](mobile/HomeB2.mobile.html) | B2 — B + 문장 한 줄 (PC · 폰 홈) | | 2장 |
+| [LayoutD](desktop/LayoutD.desktop.html) · [LayoutE](desktop/LayoutE.desktop.html) · [LayoutF](desktop/LayoutF.desktop.html) · 폰 [D](mobile/HomeD.mobile.html) · [E](mobile/HomeE.mobile.html) · [F](mobile/HomeF.mobile.html) | D 달력 칸 · E 세로 피드 · F 원형 시계 (같은 데이터 [month.js](month.js)) | | 2장 |
 | [Login.mobile.html](mobile/Login.mobile.html) | 로그인 | | 1장 |
 | [Home.mobile.html](mobile/Home.mobile.html) · [desktop](desktop/Home.desktop.html) | 홈(대시보드) | | 1장 |
 | [Payments.mobile.html](mobile/Payments.mobile.html) · [desktop](desktop/Payments.desktop.html) | 결제(회차) | `confirm` · `confirm-fx` · `edit` | 1장 |
@@ -55,5 +56,5 @@
 | 무엇 | 상태 |
 |---|---|
 | 거친 와이어 — 화면 목록 · 탭 4개 · 이동 | 사용자 검토 중 (2026-12-01 그림) |
-| PC 배치 — 지금 안(사이드바) · A · B · C · B+ | 비교 중 (2026-12-01 그림). 사용자: 사이드바가 SubLog를 따라가고 딱딱하다 → B가 가장 좋고 A의 숫자가 잘 읽힌다 → B+ → B+가 조잡하다(같은 정보 세 번) → B2 |
+| PC 배치 — 지금 안(사이드바) · A · B · C · B+ | 비교 중 (2026-12-01 그림). 사용자: 사이드바가 SubLog를 따라가고 딱딱하다 → B가 가장 좋고 A의 숫자가 잘 읽힌다 → B+ → B+가 조잡하다(같은 정보 세 번) → B2 → 사용자가 B로 기울었다가 D · E · F도 보자고 함 |
 | 디자인 시안 | 아직 없음 — M1 마지막 DESIGN 단계 |

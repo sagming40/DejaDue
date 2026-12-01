@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>PC 배치 D · 달력 칸</title><link rel="stylesheet" href="../shared.css">
+<style>
+  body { background: #fff; }
+  .wrap { display: grid; grid-template-columns: 1fr 330px; gap: 24px; padding: 0 32px 30px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #ccc; border-left: 1px solid #ccc; }
+  .cal .h { font-size: 12px; color: #888; padding: 6px 8px; border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; background: #fafafa; }
+  .cell { min-height: 104px; border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; padding: 6px; position: relative; }
+  .cell.out { background: #f7f7f7; }
+  .cell.past .n { color: #aaa; }
+  .cell .n { font-size: 13px; font-weight: 700; }
+  .cell.today { box-shadow: inset 0 0 0 2px #111; }
+  .cell.today .n::after { content: " 오늘"; font-size: 11px; }
+  .cell .ev { margin-top: 5px; border-radius: 6px; padding: 4px 6px; font-size: 12px; line-height: 1.3; }
+  .cell .ev b { display: block; font-size: 13px; }
+  .cell .week { position: absolute; right: 6px; top: 6px; font-size: 11px; color: #999; }
+</style></head>
+<body>
+<header class="mhead">
+  <span class="arrow">‹</span><span class="month">2026년 12월</span><span class="arrow">›</span>
+  <span class="spacer"></span>
+  <span class="pill alert">확인할 결제 2</span><span class="pill">구독 8</span><span class="pill">설정</span><span class="kbd">Ctrl K</span>
+</header>
+<div class="wrap">
+  <div>
+    <div class="cal" id="cal"></div>
+    <div class="memo">D — 한 달을 달력 칸으로. 결제가 그날 칸 안에 이름 · 금액 딱지로 들어가고, 지난 칸은 흐리게, 오늘은 굵은 테두리. 누구나 읽는 모양이라 설명이 필요 없다. 금액 크기는 모양으로 안 보이고(B의 막대 높이가 없다) 글자로만 읽힌다. 칸 오른쪽 위 숫자는 그 주에 나가는 합. 달력 보기(F-22)가 곧 홈이 된다.</div>
+  </div>
+  <aside>
+    <div class="big" style="font-size:32px;margin-top:2px">186,350원</div>
+    <div class="sumline"><b>32,300원 냈고 65,050원 남았어요</b><br>확인 필요 89,000원 · 환율 12/16 기준</div>
+    <div class="sec" style="margin-top:20px"><span>확인 대기 2</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">온라인 강의 패스<div class="sub">12월 10일 · 89,000원</div></span><span class="btn small">확인</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">11월 30일 · $20.00</div></span><span class="btn small">확인</span></div>
+    </div>
+    <div class="sec"><span>다음 결제</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">클라우드 200GB<div class="sub">12월 20일 · D-4</div></span><span class="amt">3,300원</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">사진보관함<div class="sub">12월 24일 · D-8</div></span><span class="amt">32,630원</span></div>
+    </div>
+  </aside>
+</div>
+<script src="../shared.js"></script>
+<script src="../month.js"></script>
+<script>
+  const cal = document.getElementById('cal'), M = MONTH;
+  M.dow.forEach(d => cal.insertAdjacentHTML('beforeend', `<div class="h">${d}</div>`));
+  for (let i = 0; i < M.firstDow; i++) cal.insertAdjacentHTML('beforeend', `<div class="cell out"><span class="n">${30 - M.firstDow + i + 1}</span></div>`);
+  for (let d = 1; d <= M.days; d++) {
+    const evs = M.pays.filter(p => p.d === d).map(p => `<div class="ev st-${p.state}"><b>${p.amt}</b>${p.name}</div>`).join('');
+    const cls = 'cell' + (d < M.today ? ' past' : '') + (d === M.today ? ' today' : '');
+    let week = '';
+    if (M.dowOf(d) === 0 || d === 1) { // 주의 첫 칸에 그 주 합
+      const end = d + (6 - M.dowOf(d)); const s = M.pays.filter(p => p.d >= d && p.d <= end).reduce((a, p) => a + p.krw, 0);
+      if (s) week = `<span class="week">이번 주 ${M.fmt(s)}</span>`;
+    }
+    cal.insertAdjacentHTML('beforeend', `<div class="${cls}"><span class="n">${d}</span>${week}${evs}</div>`);
+  }
+  const rest = (7 - (M.firstDow + M.days) % 7) % 7;
+  for (let i = 1; i <= rest; i++) cal.insertAdjacentHTML('beforeend', `<div class="cell out"><span class="n">${i}</span></div>`);
+</script>
+</body></html>

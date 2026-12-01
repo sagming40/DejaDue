@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>홈 D안(달력) · 폰 와이어</title><link rel="stylesheet" href="../shared.css">
+<style>
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 12px; text-align: center; }
+  .cal .h { font-size: 11px; color: #888; padding-bottom: 4px; }
+  .cell { height: 46px; border-radius: 8px; font-size: 13px; padding-top: 4px; position: relative; }
+  .cell.past { color: #aaa; }
+  .cell.today { box-shadow: inset 0 0 0 2px #111; font-weight: 800; color: #111; }
+  .cell.sel { background: #eee; }
+  .cell i { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); width: 18px; height: 6px; border-radius: 3px; }
+</style></head>
+<body>
+<div class="phone" data-tab="home">
+  <div class="topbar">‹ 12월 ›<span class="spacer"></span><span class="act">환율 12/16 기준</span></div>
+  <main>
+    <div class="big" style="font-size:30px">186,350원</div>
+    <div class="sumline"><b>32,300원 냈고 65,050원 남았어요</b><br>확인 필요 89,000원</div>
+    <div class="cal" id="cal"></div>
+    <div class="sec"><span>12월 20일 (일) · 고른 날</span></div>
+    <div class="card"><div class="row"><span class="dot"></span><span class="grow">클라우드 200GB<div class="sub">D-4</div></span><span class="amt">3,300원</span></div></div>
+    <div class="sec"><span>확인 안 한 결제 2</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">온라인 강의 패스<div class="sub">12월 10일 · 89,000원</div></span><span class="btn small">확인</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">11월 30일 · $20.00</div></span><span class="btn small">확인</span></div>
+    </div>
+    <div class="memo">폰에서는 칸이 좁아 이름을 못 넣고 막대 표시만. 날짜를 누르면 아래에 그날 결제. 달력 앱과 같은 손버릇.</div>
+  </main>
+</div>
+<script src="../shared.js"></script>
+<script src="../month.js"></script>
+<script>
+  const cal = document.getElementById('cal'), M = MONTH;
+  M.dow.forEach(d => cal.insertAdjacentHTML('beforeend', `<div class="h">${d}</div>`));
+  for (let i = 0; i < M.firstDow; i++) cal.insertAdjacentHTML('beforeend', '<div></div>');
+  for (let d = 1; d <= M.days; d++) {
+    const p = M.pays.find(p => p.d === d);
+    const cls = 'cell' + (d < M.today ? ' past' : '') + (d === M.today ? ' today' : '') + (d === 20 ? ' sel' : '');
+    cal.insertAdjacentHTML('beforeend', `<div class="${cls}">${d}${p ? `<i class="st-${p.state}"></i>` : ''}</div>`);
+  }
+</script>
+</body></html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>PC 배치 F · 원형 시계</title><link rel="stylesheet" href="../shared.css">
+<style>
+  body { background: #fff; }
+  .wrap { display: grid; grid-template-columns: 1fr 520px 1fr; gap: 24px; padding: 0 32px 30px; align-items: center; }
+  svg { overflow: visible; }
+  svg text { font-family: inherit; }
+</style></head>
+<body>
+<header class="mhead">
+  <span class="arrow">‹</span><span class="month">2026년 12월</span><span class="arrow">›</span>
+  <span class="spacer"></span>
+  <span class="pill alert">확인할 결제 2</span><span class="pill">구독 8</span><span class="pill">설정</span><span class="kbd">Ctrl K</span>
+</header>
+<div class="wrap">
+  <div>
+    <div class="sec"><span>확인 대기 2</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">온라인 강의 패스<div class="sub">12월 10일 · 89,000원</div></span><span class="btn small">확인</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">11월 30일 · $20.00</div></span><span class="btn small">확인</span></div>
+    </div>
+    <div class="sec"><span>냈음 3</span></div>
+    <div class="card">
+      <div class="row"><span class="grow">스트림플러스<div class="sub">12월 1일</div></span><span class="amt">13,500원</span></div>
+      <div class="row"><span class="grow">뮤직박스<div class="sub">12월 5일</div></span><span class="amt">10,900원</span></div>
+      <div class="row"><span class="grow">뉴스레터 프로<div class="sub">12월 7일</div></span><span class="amt">7,900원</span></div>
+    </div>
+  </div>
+  <svg id="ring" viewBox="0 0 520 520" width="520" height="520"></svg>
+  <div>
+    <div class="sec"><span>남음 3</span></div>
+    <div class="card">
+      <div class="row"><span class="grow">클라우드 200GB<div class="sub">12월 20일 · D-4</div></span><span class="amt">3,300원</span></div>
+      <div class="row"><span class="grow">사진보관함<div class="sub">12월 24일 · D-8</div></span><span class="amt">32,630원</span></div>
+      <div class="row"><span class="grow">코드도우미 AI<div class="sub">12월 31일 · D-15</div></span><span class="amt">$20.00</span></div>
+    </div>
+    <div class="memo">F — 한 달을 시계 한 바퀴로. 12시 방향이 1일, 시계 방향으로 31일까지. 진하게 칠한 호 = 지나간 날, 바늘 = 오늘. 결제는 그날 자리의 동그라미(크기 = 금액). 가운데 숫자가 주인공이고, 왼쪽은 지난 것(확인 대기 · 냈음), 오른쪽은 남은 것 — 시계 왼쪽 · 오른쪽과 맞춘다. 가장 독특하지만, 날짜를 정확히 읽기는 B · D보다 어렵다.</div>
+  </div>
+</div>
+<script src="../shared.js"></script>
+<script src="../month.js"></script>
+<script>
+  const M = MONTH, svg = document.getElementById('ring'), C = 260, R = 170;
+  const ang = d => (-90 + (d - 1) / M.days * 360) * Math.PI / 180;
+  const pt = (d, r) => [C + r * Math.cos(ang(d)), C + r * Math.sin(ang(d))];
+  let h = `<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#e6e6e6" stroke-width="18"/>`;
+  // 지나간 날 호
+  const [sx, sy] = pt(1, R), [ex, ey] = pt(M.today, R);
+  const large = (M.today - 1) / M.days > .5 ? 1 : 0;
+  h += `<path d="M${sx} ${sy} A${R} ${R} 0 ${large} 1 ${ex} ${ey}" fill="none" stroke="#555" stroke-width="18" stroke-linecap="round"/>`;
+  for (let d = 1; d <= M.days; d++) {
+    const [x1, y1] = pt(d, R - 12), [x2, y2] = pt(d, R - (d % 7 === 1 ? 20 : 16));
+    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#bbb"/>`;
+    if ([8, 15, 22, 29].includes(d)) { const [tx, ty] = pt(d, R - 30); h += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="12" fill="#888">${d}</text>`; }
+  }
+  // 오늘 바늘
+  const [n1x, n1y] = pt(M.today, R - 34), [n2x, n2y] = pt(M.today, R + 12);
+  h += `<line x1="${n1x}" y1="${n1y}" x2="${n2x}" y2="${n2y}" stroke="#111" stroke-width="4" stroke-linecap="round"/>`;
+  { const [tx, ty] = pt(M.today, R - 48); h += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="12" font-weight="800">오늘</text>`; }
+  // 결제 동그라미
+  M.pays.forEach(p => {
+    const [x, y] = pt(p.d, R), r = Math.max(9, Math.sqrt(p.krw) * 0.09);
+    const style = p.state === 'paid' ? 'fill="#222" stroke="#fff" stroke-width="2"' : p.state === 'wait' ? 'fill="#fff" stroke="#111" stroke-width="2.5" stroke-dasharray="4 3"' : 'fill="#bbb" stroke="#fff" stroke-width="2"';
+    h += `<circle cx="${x}" cy="${y}" r="${r}" ${style}/>`;
+    let [lx, ly] = pt(p.d, R + r + 16); const anchor = p.d === 1 ? 'start' : lx > C + 8 ? 'start' : lx < C - 8 ? 'end' : 'middle'; if (p.d === 1) lx += 6;
+    h += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="11" fill="#555"><tspan font-weight="700" fill="#222">${p.amt}</tspan><tspan x="${lx}" dy="13">${p.name}</tspan></text>`;
+  });
+  // 가운데
+  h += `<text x="${C}" y="${C + 8}" text-anchor="middle" font-size="34" font-weight="800">186,350원</text>
+        <text x="${C}" y="${C + 32}" text-anchor="middle" font-size="14" fill="#222" font-weight="700">32,300원 냈고 65,050원 남았어요</text>
+        <text x="${C}" y="${C + 52}" text-anchor="middle" font-size="13" fill="#777">확인 필요 89,000원 · 오늘 12월 16일</text>`;
+  svg.innerHTML = h;
+</script>
+</body></html>
