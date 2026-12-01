@@ -29,5 +29,5 @@
 - [x] 나머지 칸 고르기 — 프론트 Angular 22 [0003](decisions/0003-frontend-angular.md) · 백엔드 부품과 예약 작업 [0004](decisions/0004-backend-parts-jobs.md) · 인증 [0005](decisions/0005-auth-identity-cookie.md) · 알림 [0006](decisions/0006-notifications-push-mail.md) (2026-12-01). 화면 재료 · 차트 · 메일 업체는 뒤 단계로 미룸(각 결정에 적음)
 - [x] 외부 데이터 확인 — 환율 API · 웹 푸시(Android) · 메일 발송 조건을 공식 페이지로 (REQUIREMENTS 5장, 2026-12-01). Android에서 설치 안 한 사이트도 푸시를 받는지는 공식 문구를 못 찾아 M4 실제 폰 확인으로 넘김
 - [x] 명령 묶기 · CI/CD — C# 파일 스크립트 · GitHub Actions · 사람이 시작하는 배포, [decisions/0007](decisions/0007-commands-ci-cd.md) (2026-12-01) *(계획에 없던 작업 — 사용자가 빠진 칸으로 짚음)*
-- [ ] 작업 방식 정하기 — 코드를 Claude가 쓸지, 타이핑 학습 모드로 갈지(스택에 따라)
+- [x] 작업 방식 정하기 — 기본은 타이핑 학습 모드, 사용자가 요청할 때만 자동 작업. 루트 [CLAUDE.md](../CLAUDE.md) "작업 방식" (2026-12-01)
 - **완료 기준**: 칸별 선택이 decisions에 사용자 확정으로 남고, REQUIREMENTS 5장의 "확인 전"이 공식 출처 · 확인 날짜가 있는 표로 바뀐다.
