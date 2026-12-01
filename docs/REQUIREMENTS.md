@@ -79,4 +79,4 @@
 
 - 환율: 옛 SubLog는 한국수출입은행 Open API(`exchangeJSON`)를 썼다. 호출 한도 · 갱신 시각 · 약관은 확인 전.
 - 웹 푸시: Android Chrome은 PWA를 설치하지 않아도 웹 푸시를 받는다 *(판단)* — 공식 문서로 확인 전.
-- 메일 발송 서비스: `~/.claude/INFRA.md`에 있는 계정부터 본다. 무료 한도 · 발신 도메인 인증은 확인 전.
+- 메일 발송 서비스: `~/.claude/INFRA.md`에 있는 계정부터 본다. 무료 한도 · 발신 도메인 인증은 확인 전. 후보 Resend · Amazon SES([decisions/0006](decisions/0006-notifications-push-mail.md)).

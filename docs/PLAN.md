@@ -26,7 +26,7 @@
 ### M0 · 요구사항 · 스택 고르기
 - [x] 요구사항 다시 정하기 — [REQUIREMENTS.md](REQUIREMENTS.md), 왜 웹 + 서버인지 [decisions/0001](decisions/0001-web-server-pwa.md) (2026-12-01)
 - [x] 서버 고르기 — ASP.NET Core(.NET 11) + EF Core, [decisions/0002](decisions/0002-server-aspnet-core.md) (2026-12-01)
-- [ ] 나머지 칸 고르기 — stack-research 웹 층(major · mid · minor) · compare에서 후보를 뽑고, 칸(서버 언어 · 프레임워크 · DB · 프론트 · 화면 재료 · 스케줄러 · 웹 푸시 · 메일)별로 버전 · 활동을 다시 확인해 고른다
+- [x] 나머지 칸 고르기 — 프론트 Angular 22 [0003](decisions/0003-frontend-angular.md) · 백엔드 부품과 예약 작업 [0004](decisions/0004-backend-parts-jobs.md) · 인증 [0005](decisions/0005-auth-identity-cookie.md) · 알림 [0006](decisions/0006-notifications-push-mail.md) (2026-12-01). 화면 재료 · 차트 · 메일 업체는 뒤 단계로 미룸(각 결정에 적음)
 - [ ] 외부 데이터 확인 — 환율 API · 웹 푸시(Android) · 메일 발송 조건을 공식 페이지로 (REQUIREMENTS 5장)
 - [ ] 작업 방식 정하기 — 코드를 Claude가 쓸지, 타이핑 학습 모드로 갈지(스택에 따라)
 - **완료 기준**: 칸별 선택이 decisions에 사용자 확정으로 남고, REQUIREMENTS 5장의 "확인 전"이 공식 출처 · 확인 날짜가 있는 표로 바뀐다.

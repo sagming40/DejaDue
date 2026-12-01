@@ -10,3 +10,7 @@
 |---|---|---|
 | [0001](0001-web-server-pwa.md) | SubLog를 로컬 데스크톱이 아니라 서버 + DB + 웹앱(PWA)으로 다시 만든다, 이름 DejaDue | 채택 |
 | [0002](0002-server-aspnet-core.md) | 서버는 ASP.NET Core(.NET 11, C#) + EF Core | 채택 |
+| [0003](0003-frontend-angular.md) | 프론트는 Angular 22(TypeScript 6.0) SPA + PWA | 채택 |
+| [0004](0004-backend-parts-jobs.md) | 백엔드 부품 — PostgreSQL 18, 예약 작업은 BackgroundService + DB 표로 직접, NodaTime | 채택 |
+| [0005](0005-auth-identity-cookie.md) | 인증은 ASP.NET Core Identity + 쿠키, 같은 도메인 | 채택 |
+| [0006](0006-notifications-push-mail.md) | 알림은 웹 푸시(WebPush + SwPush)와 메일(MailKit SMTP), 업체는 M4 | 채택 |

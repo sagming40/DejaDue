@@ -7,11 +7,31 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M0 · 요구사항 · 스택 고르기 |
-| 진행 중 | 요구사항 확정 · 서버 ASP.NET Core(.NET 11) 확정(2026-12-01). 프론트 · 화면 재료 · 예약 작업 · 웹 푸시 · 메일은 아직 |
-| 다음에 할 일 | 나머지 칸 고르기 → 외부 데이터(환율 · 웹 푸시 · 메일) 공식 조건 확인 |
-| 기기별로 할 일 | 노트북 — .NET 11 SDK 설치(지금 9.0.313뿐, 사용자가 직접) |
+| 진행 중 | 스택 확정(2026-12-01): ASP.NET Core(.NET 11) · Angular 22(TS 6.0) · PostgreSQL 18 — decisions 0002 ~ 0006 |
+| 다음에 할 일 | 외부 데이터(환율 API · Android 웹 푸시 · 메일 업체) 공식 조건 확인 → 작업 방식(타이핑 학습 모드 여부) · 프로젝트 CLAUDE.md → M1 설계 |
+| 기기별로 할 일 | 노트북 — .NET 11 SDK 설치(지금 9.0.313뿐, 사용자가 직접). Angular CLI는 코드 시작할 때 |
 
 ---
+
+## 2026-12-01 (3) · 나머지 칸 — 프론트 Angular, 백엔드 부품 · 인증 · 알림 (노트북)
+
+### 한 일
+- 백엔드 칸은 사용자가 "잘 몰라서 추천대로, 개발하다 의문이 생기면 묻기"로 받았다 → [0004](decisions/0004-backend-parts-jobs.md) · [0005](decisions/0005-auth-identity-cookie.md) · [0006](decisions/0006-notifications-push-mail.md).
+- 프론트는 처음에 React + Vite + TS를 제안했는데, 사용자가 "React라 지겹다, shadcn · Magic UI · Aceternity는 나중에 써 봐도 된다"며 전제를 다시 보자고 했다. Angular · Vue · Svelte · Blazor WASM · Solid를 놓고 **Angular 22**를 골랐다 → [0003](decisions/0003-frontend-angular.md).
+- 사용자가 "UI 컴포넌트를 골라야 예쁘게 나온다"는 강박을 스스로 짚었다. 예쁨은 디자인 결정(색 · 글꼴 · 간격 · 위계 · 일관성)에서 오고, 라이브러리는 어려운 동작(접근성 · 키보드 · 포커스)을 사 오는 것이라고 정리했다 — 그래서 Angular CDK · `@angular/aria`(동작만) + 우리 DESIGN 값으로 간다.
+
+### [설계]
+- 버전은 NuGet · npm 레지스트리를 스크립트로 직접 조회했다(2026-12-01). 조회 중 찾은 것:
+  - Angular 22.3의 `@angular/compiler-cli` · `@angular/build` peer가 `typescript >=6.0 <6.1` → TS 7을 못 쓴다.
+  - openapi-typescript 7.13 peer가 `typescript ^5.x`, SvelteKit 3.4.1 peer가 `typescript ^6.0.0` — TS 7은 아직 주변 도구가 못 따라온다.
+  - Hangfire.PostgreSql은 2023-07 뒤 릴리스가 없다 → 예약 작업은 직접 짜고 Quartz를 대안으로.
+  - `@angular/service-worker` 22.3.0 타입 파일에 `SwPush`가 있다 → 웹 푸시 받는 쪽은 공식 패키지로.
+
+### 이번 세션 커밋
+- 이 블록과 같은 커밋(0003 ~ 0006)
+
+### 다음에 할 일
+- "현재 상태" 그대로.
 
 ## 2026-12-01 (2) · 서버 스택 확정 (노트북)
 
