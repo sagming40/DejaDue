@@ -31,7 +31,7 @@
 ### M1 · 설계
 - [x] 화면 목록 · 이동 · 거친 와이어 — [DESIGN.md](DESIGN.md) 1 ~ 3장, [mockups/Flow.html](mockups/Flow.html) (2026-12-01, 사용자 검토 전)
 - [x] 와이어에서 찾은 빈 곳을 REQUIREMENTS에 — F-01 · 06 · 07 · 10 · 12 · 13 보강, F-22(달력, S) 추가, 4장 질문 2개 (2026-12-01)
-- [ ] 와이어 사용자 검토 → 고칠 것 반영 — PC 배치 A · B · C 비교 그림 (2026-12-01), 고르기 전
+- [ ] 와이어 사용자 검토 → 고칠 것 반영 — 🔄 PC · 폰 홈 배치 8안(A · B · C · B+ · B2 · D · E · F)을 [mockups/PcLayouts.html](mockups/PcLayouts.html)에 그림 (2026-12-01), 사용자 결정 대기
 - [ ] DATA_MODEL — REQUIREMENTS 4장 질문에 답 정하기
 - [ ] ARCHITECTURE — 경로 · API 계약 · 인증 흐름 · Postgres 포트
 - [ ] DESIGN 방향 한 문장 · 시안 2 ~ 3개 비교 · 화면 재료 · 움직임 도구
