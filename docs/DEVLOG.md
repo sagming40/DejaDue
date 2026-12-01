@@ -13,6 +13,21 @@
 
 ---
 
+## 2026-12-01 (5) · 명령 묶기 · CI/CD (노트북)
+
+### 한 일
+- 사용자가 "CI/CD랑 명령 묶는 스택을 안 정했다"고 짚었다. just · Task · Babashka · Mix는 써 봐서 빼고 **C# 파일 스크립트 하나**(`dotnet scripts/x.cs`, .NET SDK 10.0.100부터), CI는 처음에 Azure Pipelines를 골랐다가 공식 문서를 본 뒤 **GitHub Actions**로 → [decisions/0007](decisions/0007-commands-ci-cd.md).
+
+### [설계]
+- mise를 빼도 되는 이유: 기기 간 버전 맞추기는 `global.json`(.NET SDK) · `engines` · `.nvmrc`(Node)로 거의 된다.
+- Azure Pipelines(Microsoft Learn 2026-12-01): 새 조직은 공개 프로젝트를 못 만든다("retired"). 비공개 무료 몫은 작업 1개 · 60분 · 월 1,800분이고 Azure 구독 연결 + 결제 설정이 필요하다. 이걸 보여 주고 사용자가 GitHub Actions로 바꿨다.
+- PlayLedger `ci.yml`에 없던 `contract` job을 더했다 — OpenAPI로 다시 만든 클라이언트가 커밋된 것과 다르면 실패.
+
+### 이번 세션 커밋
+- 이 블록과 같은 커밋
+
+---
+
 ## 2026-12-01 (4) · 외부 데이터 조건 확인 (노트북)
 
 ### 한 일
