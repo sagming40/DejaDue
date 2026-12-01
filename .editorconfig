@@ -1,0 +1,19 @@
+# 편집기마다 다른 습관(인코딩 · 줄바꿈 · 들여쓰기)을 이 파일 하나로 맞춘다
+# 줄바꿈은 .gitattributes와 같게 둔다. 언어별 들여쓰기는 스택을 고른 뒤 더한다
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Markdown은 줄 끝 공백 두 개가 "줄바꿈" 뜻일 수 있어서 지우지 않는다
+[*.md]
+trim_trailing_whitespace = false
+
+# .gitattributes와 같게 Windows 스크립트는 CRLF
+[*.{ps1,cmd,bat}]
+end_of_line = crlf
