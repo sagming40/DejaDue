@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>홈 B+안 · 폰 와이어</title><link rel="stylesheet" href="../shared.css">
+<style>
+  .say { font-size: 21px; font-weight: 800; margin: 4px 0 10px; }
+  .nums { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .nums .k { font-size: 11px; color: #777; display: flex; align-items: center; gap: 4px; }
+  .nums .v { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+  .sw.paid { background: #444; } .sw.wait { border: 1.5px dashed #333; } .sw.left { background: #c8c8c8; }
+  .segs { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 12px 0 0; }
+  .segs i { display: block; }
+  .segs .paid { background: #444; }
+  .segs .wait { background: repeating-linear-gradient(45deg, #fff 0 4px, #bbb 4px 6px); border: 1px solid #555; }
+  .segs .left { background: #c8c8c8; }
+  .mini { display: grid; grid-template-columns: repeat(31, 1fr); align-items: end; height: 56px; gap: 2px; margin-top: 14px; }
+  .mini i { border-radius: 2px; min-height: 3px; background: #eee; }
+  .mini i.paid { background: #444; } .mini i.wait { background: #fff; border: 1.5px dashed #333; } .mini i.left { background: #c8c8c8; }
+  .mini i.today { background: #111; width: 2px; justify-self: center; height: 100% !important; }
+  .strip { display: flex; gap: 8px; overflow-x: auto; margin: 8px -16px 4px; padding: 4px 16px 8px; }
+  .dcard { flex: none; width: 96px; border: 1px solid #ccc; border-radius: 12px; padding: 8px; }
+  .dcard .d { font-size: 12px; color: #888; }
+  .dcard .d b { font-size: 20px; color: #222; display: block; }
+  .dcard .nm { font-size: 11px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+</style></head>
+<body>
+<div class="phone" data-tab="home">
+  <div class="topbar">‹ 12월 ›<span class="spacer"></span><span class="act">환율 12/16 기준</span></div>
+  <main>
+    <div class="say">12월에 186,350원이 나가요</div>
+    <div class="nums">
+      <div><div class="k"><span class="sw paid"></span>냈어요</div><div class="v">32,300원</div></div>
+      <div><div class="k"><span class="sw wait"></span>확인 필요</div><div class="v">89,000원</div></div>
+      <div><div class="k"><span class="sw left"></span>남았어요</div><div class="v">65,050원</div></div>
+    </div>
+    <div class="segs"><i class="paid" style="width:17.3%"></i><i class="wait" style="width:47.8%"></i><i class="left" style="width:34.9%"></i></div>
+    <div class="mini" id="mini"></div>
+    <div class="muted" style="display:flex;justify-content:space-between"><span>1일</span><span>오늘 16일</span><span>31일</span></div>
+
+    <div class="sec"><span>확인 안 한 결제 2</span></div>
+    <div class="card">
+      <div class="row"><span class="dot"></span><span class="grow">온라인 강의 패스<div class="sub">12월 10일 · 89,000원</div></span><span class="btn small">확인</span></div>
+      <div class="row"><span class="dot"></span><span class="grow">코드도우미 AI<div class="sub">11월 30일 · $20.00</div></span><span class="btn small">확인</span></div>
+    </div>
+
+    <div class="sec"><span>다가오는 결제</span><span>옆으로 넘김 →</span></div>
+    <div class="strip">
+      <div class="dcard"><div class="d">일<b>20</b></div><div class="nm">클라우드 200GB</div><div>3,300원</div></div>
+      <div class="dcard"><div class="d">목<b>24</b></div><div class="nm">사진보관함</div><div>32,630원</div></div>
+      <div class="dcard"><div class="d">목<b>31</b></div><div class="nm">코드도우미 AI</div><div>$20.00</div></div>
+    </div>
+    <div class="memo">PC B+와 같은 순서: 문장 → 숫자 세 개 → 누적 띠 → 한 달 미니 막대 → 확인 대기 → 다가오는 결제. 진한 칠 · 점선 · 연한 칠 무늬가 숫자 · 띠 · 막대에서 같다. 확인 대기를 날짜 카드보다 위로 올렸다 — 할 일이 먼저.</div>
+  </main>
+</div>
+<script src="../shared.js"></script>
+<script>
+  const pays = { 1: [13500, 'paid'], 5: [10900, 'paid'], 7: [7900, 'paid'], 10: [89000, 'wait'], 20: [3300, 'left'], 24: [32630, 'left'], 31: [29120, 'left'] };
+  const m = document.getElementById('mini');
+  for (let d = 1; d <= 31; d++) {
+    const p = pays[d];
+    m.insertAdjacentHTML('beforeend', `<i class="${p ? p[1] : ''}${d === 16 ? ' today' : ''}" style="height:${p ? Math.max(8, Math.sqrt(p[0]) * 0.17) : 3}px"></i>`);
+  }
+</script>
+</body></html>

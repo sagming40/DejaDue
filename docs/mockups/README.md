@@ -37,6 +37,7 @@
 | [PcLayouts.html](PcLayouts.html) | 보드 — PC 배치 비교: 지금 안(사이드바) · A · B · C | | 2장 |
 | [LayoutA](desktop/LayoutA.desktop.html) · [LayoutB](desktop/LayoutB.desktop.html) · [LayoutC](desktop/LayoutC.desktop.html) | PC 배치 A 위쪽 메뉴 · B 타임라인 · C 카드 | `?view=subs` | 2장 |
 | [HomeB.mobile.html](mobile/HomeB.mobile.html) | 폰 홈 — B안을 옮긴 것 | | 2장 |
+| [LayoutBplus](desktop/LayoutBplus.desktop.html) · [HomeBplus.mobile.html](mobile/HomeBplus.mobile.html) | B+ — A의 숫자 세 개 + B의 타임라인 (PC · 폰 홈) | | 2장 |
 | [Login.mobile.html](mobile/Login.mobile.html) | 로그인 | | 1장 |
 | [Home.mobile.html](mobile/Home.mobile.html) · [desktop](desktop/Home.desktop.html) | 홈(대시보드) | | 1장 |
 | [Payments.mobile.html](mobile/Payments.mobile.html) · [desktop](desktop/Payments.desktop.html) | 결제(회차) | `confirm` · `confirm-fx` · `edit` | 1장 |
@@ -53,5 +54,5 @@
 | 무엇 | 상태 |
 |---|---|
 | 거친 와이어 — 화면 목록 · 탭 4개 · 이동 | 사용자 검토 중 (2026-12-01 그림) |
-| PC 배치 — 지금 안(사이드바) · A · B · C | 비교 중 (2026-12-01 그림). 사용자: 사이드바가 SubLog를 따라가고 딱딱하다 |
+| PC 배치 — 지금 안(사이드바) · A · B · C · B+ | 비교 중 (2026-12-01 그림). 사용자: 사이드바가 SubLog를 따라가고 딱딱하다 → B가 가장 좋고 A의 숫자가 잘 읽힌다 → B+ |
 | 디자인 시안 | 아직 없음 — M1 마지막 DESIGN 단계 |
