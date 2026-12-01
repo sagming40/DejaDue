@@ -1,0 +1,15 @@
+# 줄바꿈 규칙: 저장소에 붙어 다녀서 어느 PC에서든 똑같이 적용된다(PC별 core.autocrlf보다 우선)
+
+# 글자 파일은 저장소에서도 작업 폴더에서도 LF
+* text=auto eol=lf
+
+# Windows에서만 도는 스크립트는 CRLF여야 안전하다
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# 바이너리는 줄바꿈을 바꾸면 깨진다. text=auto가 보통 알아서 하지만 명시해 둔다
+*.png   binary
+*.jpg   binary
+*.ico   binary
+*.woff2 binary
