@@ -73,10 +73,19 @@
 - **남의 데이터**: 다른 사용자의 구독 · 회차 · 결제수단 ID를 넣어 요청하면 404.
 - **두 기기 동시 편집**: 폰과 PC에서 같은 구독을 고치면 나중 저장이 이긴다, 아니면 버전으로 막는다 — DATA_MODEL에서 정한다.
 
-## 5. 외부 데이터 — 확인 전
+## 5. 외부 데이터 (2026-12-01 공식 페이지 확인)
 
-스택을 고를 때 공급자 공식 페이지로 확인하고 여기에 표로 옮긴다. 아래는 아직 확인하지 않은 것이다.
+| 무엇 | 확인한 것 | 출처 |
+|---|---|---|
+| **환율 — 한국수출입은행 현재환율 API** | 요청 `https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON?authkey=…&searchdate=…&data=AP01`. 옛 도메인(www)은 2026-04-30에 끊겼다. **일일 1,000회**(넘으면 `result 4`, 데이터 없음). **"영업일 11시 전후로 업데이트"**, "비영업일의 데이터, 혹은 영업당일 11시 이전에 해당일의 데이터를 요청할 경우 null 값이 반환". 결과 코드 1 성공 · 2 DATA 코드 오류 · 3 인증코드 오류 · 4 일일 제한 마감. 값은 **문자열에 천 단위 쉼표**(`"1,286.91"`), 필드 `deal_bas_r`(매매 기준율) · `ttb` · `tts` 등, 단위가 100인 통화가 있다(`"ESP(100)"` 같은 `cur_unit`). **인증키는 개인정보 보유기간 2년이 지나면 파기**된다 — 파기 전 재동의 메일이 오고, 파기되면 `result 3`. 이용허락조건 칸은 비어 있다 | koreaexim.go.kr Open API "현재환율 API" 명세 페이지(수정일 2026-04-28) |
+| **웹 푸시 — Android Chrome** | 받는 쪽은 활성 서비스 워커가 있어야 하고(MDN), 권한 요청은 사용자 동작으로 띄운다 · Chrome은 VAPID 서명이 있어야 가장 쉽다(web.dev). 서비스 워커는 "사이트가 열려 있지 않거나 브라우저가 닫혀 있어도" 백그라운드에서 돌고, 오프라인이면 푸시 서비스가 쌓아 둔다(web.dev). Android에서는 알림을 페이지가 아니라 서비스 워커에서 만들어야 한다(Chrome 블로그). **PWA를 설치하지 않은 사이트도 받는지는 공식 문서에서 딱 잘라 적은 곳을 못 찾았다** — 받는다고 본다 *(판단)*. M4에서 실제 폰으로 확인한다 | web.dev "Push notifications overview" · MDN Push API · developer.chrome.com 블로그 "Push Notifications on the Open Web" · "Notifying you of Changes to Notifications" |
+| **웹 푸시 라이브러리 라이선스** | WebPush(web-push-csharp)는 **MPL-2.0**(파일 단위 공개 조건 — 고치지 않고 패키지로 쓰면 우리 코드에 걸리지 않는다 *(판단)*). 저장소 마지막 push 2026-04-28, 보관 아님 | GitHub `web-push-libs/web-push-csharp` LICENSE |
+| **메일 — Resend** | 무료: 월 3,000통 · **하루 100통** · 도메인 3개 · **SMTP 됨**(`smtp.resend.com`, 사용자 `resend`, 비밀번호는 API 키, 한도는 API와 같음) | resend.com/pricing · resend.com/docs/send-with-smtp |
+| **메일 — Amazon SES** | SES만의 무료 통수는 가격 페이지에 없다(AWS 프리 티어 크레딧 일반 문구만). À la carte $0.10 / 1,000통. **샌드박스**: 인증한 주소 · 도메인에만 · 24시간 200통 · 초당 1통, 리전별. 정식 사용은 콘솔에서 신청, 첫 답 96시간 안. SMTP 인터페이스 있음 | aws.amazon.com/ses/pricing · SES 개발자 가이드 "Request production access" |
+| 메일 — Brevo | 가격 페이지가 브라우저에서만 그려져 숫자를 못 읽었다 | brevo.com/pricing |
 
-- 환율: 옛 SubLog는 한국수출입은행 Open API(`exchangeJSON`)를 썼다. 호출 한도 · 갱신 시각 · 약관은 확인 전.
-- 웹 푸시: Android Chrome은 PWA를 설치하지 않아도 웹 푸시를 받는다 *(판단)* — 공식 문서로 확인 전.
-- 메일 발송 서비스: `~/.claude/INFRA.md`에 있는 계정부터 본다. 무료 한도 · 발신 도메인 인증은 확인 전. 후보 Resend · Amazon SES([decisions/0006](decisions/0006-notifications-push-mail.md)).
+여기서 나온 요구 *(판단 — M1 설계에서 확정)*:
+- 환율은 **하루 한 번, 영업일 11시 뒤**(여유를 두고 12시쯤) 받는다. null이면 직전 영업일 값을 쓰고 기준일을 같이 보여 준다(4장 "환율 없는 날"). 호출은 하루 몇 번이라 1,000회 한도에 닿지 않는다.
+- 쉼표 문자열과 100 단위 통화를 파싱하는 곳을 하나로 모으고 테스트한다.
+- 인증키 파기(2년)에 대비해 `result 3`이 오면 관리자(나)에게 메일로 알린다. 키는 서버 비밀값.
+- 메일 업체는 **Resend**가 유력하다 — 혼자 쓰면 하루 100통이면 충분하고 SMTP가 되며 sagming.com(Cloudflare DNS)으로 발신 도메인을 인증한다. SES는 샌드박스여도 "인증한 내 주소로만" 보내면 되지만 AWS B 계정이 시드니 고정이다(INFRA). 확정은 M4([decisions/0006](decisions/0006-notifications-push-mail.md)).
