@@ -30,6 +30,7 @@
 | `?edit=1` | 구독 폼을 수정 모드로 |
 | `?style=receipt` · `almanac` · `orbit` · `sticker` · `poster` · `notebook` | 디자인 시안 고르기(`HomeStyled`만, [styled.js](styled.js)) |
 | `?dark=1` | 어두운 테마(`HomeStyled`만) |
+| `?accent=mint` · `violet` | 포인트 색만 바꾸기(`HomeStyled`만) |
 
 ## 파일
 

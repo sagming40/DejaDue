@@ -6,6 +6,7 @@
   const q = new URLSearchParams(location.search), b = document.body, M = MONTH;
   b.dataset.style = q.get('style') || 'receipt';
   if (q.get('dark') === '1') b.dataset.dark = '1';
+  if (q.get('accent')) b.dataset.accent = q.get('accent');   // ?accent=mint | violet — 포인트 색만 바꾼다
   const desk = b.dataset.device === 'desk';
   const won = n => `<span class="num">${n.toLocaleString('ko-KR')}</span>원`;
 

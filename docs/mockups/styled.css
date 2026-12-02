@@ -273,3 +273,17 @@ body { font: 15px/1.5 var(--font); color: var(--ink); background: var(--bg); -we
 [data-style="notebook"] .btn { border: 1.5px solid var(--ink); border-radius: 8px; background: var(--surface); }
 [data-style="notebook"] .btn.pri { background: var(--ink); color: var(--surface); }
 [data-style="notebook"] .bar .logo { font-size: 24px; } [data-style="notebook"] .bar .mon { font-size: 24px; } [data-style="notebook"] .month { font-size: 30px; }
+
+/* ══ 포인트 색 바꿔 보기 — ?accent=mint | violet (2026-12-02, 사용자: 민트 · 보라가 좋다) ══
+   모양(style)은 그대로 두고 강조색만 덮는다. 맨 끝에 두어 방향별 값을 이긴다. */
+[data-style][data-accent="mint"] { --accent: #0B8276; --on-accent: #fff; }
+[data-style][data-dark="1"][data-accent="mint"] { --accent: #5EEAD4; --on-accent: #06231F; }
+[data-style][data-accent="violet"] { --accent: #6B4EE6; --on-accent: #fff; }
+[data-style][data-dark="1"][data-accent="violet"] { --accent: #A594FF; --on-accent: #15102B; }
+/* 게시판은 강조색을 넓은 판으로 깔고 검정 글자를 올리므로 밝은 값을 쓴다 */
+[data-style="poster"][data-accent="mint"], [data-style="poster"][data-dark="1"][data-accent="mint"] { --accent: #4FE3C1; --on-accent: #0A0A0A; }
+[data-style="poster"][data-accent="violet"], [data-style="poster"][data-dark="1"][data-accent="violet"] { --accent: #B9A7FF; --on-accent: #0A0A0A; }
+/* 궤도 · 가계부는 "확인 필요"도 강조색으로 맞춘다(호박색 · 형광펜 대신) */
+[data-style="orbit"][data-accent] { --warn: var(--accent); }
+[data-style="notebook"][data-accent="mint"] { --hl: #B8F2E3; } [data-style="notebook"][data-accent="violet"] { --hl: #DCD3FF; }
+[data-style="notebook"][data-dark="1"][data-accent="mint"] { --hl: #1F5E53; } [data-style="notebook"][data-dark="1"][data-accent="violet"] { --hl: #43357F; }
