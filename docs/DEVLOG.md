@@ -7,13 +7,13 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 3개 끝(루트 · `server/` · EF Core + Identity 표) |
-| 다음에 할 일 | 4단계 테스트 틀(xUnit v3 + Testcontainers + `WebApplicationFactory`, 설명부터) → 5단계 계정 API(가입 · 메일 확인부터) |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝(루트 · `server/` · EF Core + Identity 표 · 테스트 틀) |
+| 다음에 할 일 | 5단계 계정 API — 가입 · 메일 확인 · 다시 보내기부터(Identity 등록 · 메일 대기 줄 · MailKit), 엔드포인트마다 테스트 |
 | 기기별로 할 일 | 노트북 — `git pull` → .NET 11 SDK 설치 → `dotnet tool restore` → `.env` → `docker compose up -d` → `user-secrets set`(연결 문자열, init은 안 함) → `dotnet ef database update`<br>집 PC — 클론(`D:\_dev` 쪽, 정하면 CLAUDE.md 기기 표에) → 위와 같은 순서. .NET은 9.0.316뿐(DEVTOOLS 2026-11-23) |
 
 ---
 
-## 2026-12-02 (3) · M2 시작 — 설계 확정, 루트 · server/ · EF Core + Identity 표 (회사 PC)
+## 2026-12-02 (3) · M2 시작 — 설계 확정, 루트 · server/ · EF Core + Identity 표 · 테스트 틀 (회사 PC)
 
 ### 한 일
 - **.NET SDK 11.0.100 설치**(사용자, 공식 설치 파일) — release-metadata로 11.0 최신이 11.0.100(2026-11-10, STS, 지원 종료 2028-11-14)인 것을 보고 받음. `dotnet --list-sdks` 10.0.404 · 11.0.100. 전역 DEVTOOLS · CLAUDE.md(드라이브 사본 포함) 고침.
@@ -21,6 +21,7 @@
 - **1단계 루트**(사용자 타이핑) — `global.json`(11.0.100, `latestFeature`) · `compose.yaml`(Postgres 18.7 `127.0.0.1:5442` · Mailpit v1.34) · `.env.example`. 관찰: 루트 · `docs/`에서 `dotnet --version` 11.0.100, db · mail `healthy`, `select version()` 18.7, `uuidv7()` 동작, `data_directory` `/var/lib/postgresql/18/docker`, Mailpit 8025 → 200, `.env`는 ignore · `.env.example`은 통과.
 - **2단계 `server/`**(사용자 타이핑) — `dotnet new sln`(`.slnx`) · `webapi --no-https`, 포트 5210, OpenAPI + Scalar, Problem Details, `/api` 묶음. 관찰: 빌드 경고 0, `/api/health` 200, `/scalar/` 200, `/api/nope` · `/nope` 404 `application/problem+json`. 예외 → 500(내부 메시지 숨김)은 스크래치에서.
 - **3단계 EF Core + Identity**(사용자 타이핑) — `dotnet-ef` 로컬 도구, `IdentityUserContext<AppUser, Guid>`(역할 표 없음), snake_case, 표 `users` · `user_claims` · `user_logins` · `user_tokens`, 아이디 · 메일 유일 인덱스, DB 상태 검사, 연결 문자열은 user-secrets. 관찰: 이력 `20261202063939_Initial`, `users` 인덱스 pk · ux 둘, health 200. 스크래치에서 겪음: 사용자 키 `uuid_extract_version` = 7(Npgsql이 만듦), DB 컨테이너를 멈추면 health 503.
+- **4단계 테스트 틀**(사용자 타이핑) — `tests/DejaDue.Api.Tests`(손으로 쓴 `.csproj`, `xunit.v3.mtp-v2` 4.0.3 · Mvc.Testing 11.0.0 · Testcontainers.PostgreSql 4.17.0), `AssemblyFixture`로 팩토리 · 컨테이너 하나를 같이 씀, 환경 `Testing`(user-secrets 안 읽음). 관찰: `dotnet test` 합계 2 · 성공 2(약 9초), 테스트 컨테이너는 끝나면 지워짐. 스크래치에서 기대값을 틀리게 하면 1건 실패하는 것도 봄.
 - 단계마다 Claude가 스크래치(`dotnet new` 결과 · 패키지 조합)를 먼저 돌려 보고 명령 · 코드를 보여 줌. 시험 DB · 시크릿은 지움.
 
 ### [설계]
@@ -32,6 +33,8 @@
 ### 막힌 것
 - **연결 문자열에 꺾쇠가 들어감** — 증상: 저장된 값이 `Password=<…>`. 원인: 안내에 쓴 `<…>` 자리표시를 그대로 감쌈. 해결: 꺾쇠 빼고 `set` 다시(같은 키라 덮어씀). 배운 것: 사용자가 칠 값 자리는 `여기에비밀번호`처럼 기호 없이 쓴다. 값은 출력하지 않고 파일을 읽어 "자리표시 · `.env`와 같은지"만 비교했다.
 - **마이그레이션 폴더가 소문자** — 증상: `Data/migrations`, 네임스페이스 `DejaDue.Api.Data.migrations`. 원인: `--output-dir`을 소문자로 침. 해결: `database update 0` → `migrations remove` → 빈 폴더 지움(Windows는 대소문자를 안 가려 남은 폴더를 다시 씀) → `migrations add` 다시. 배운 것: 처음 마이그레이션은 DB가 비어 있을 때 바로잡는 게 싸다.
+- **`dotnet test`가 VSTest 오류로 빌드 실패** — 증상: "Testing with VSTest target is no longer supported by Microsoft.Testing.Platform on .NET 10 SDK and later". 원인: .NET 10 SDK부터 새 실행기는 `global.json` `test.runner`로 켜야 한다. 스크래치에서는 구경하려고 돌린 `dotnet new xunit3`이 이 줄을 몰래 넣어 통과했고, 안내에서 빠짐. 해결: 루트 `global.json`에 `"test": { "runner": "Microsoft.Testing.Platform" }`. 배운 것: 템플릿을 시험으로 돌린 뒤에는 바뀐 파일(`git status`)을 본다.
+- 겪음: xunit v3 템플릿(4.0.3)은 net10.0까지만 고를 수 있고 SDK 내장 `xunit`은 v2(2.9.3) → `.csproj`는 손으로. `dotnet sln add`는 참조 프로젝트까지 다시 넣으려다 "이미 있다"로 저장을 안 한다 → `--include-references false`.
 - `dotnet run`이 `ASPNETCORE_URLS`보다 `launchSettings.json`을 따라 5210에 떴다(스크래치 시험 중). 시험은 그 포트로 함.
 
 ### 이번 세션 커밋
@@ -41,9 +44,9 @@
 - `3ff9b6d` docs: PLAN M2 루트 파일 ✓ · DEVLOG 현재 상태
 - `a0d19b6` feat(server): 솔루션 · API 프로젝트 — 상태 확인, OpenAPI + Scalar, Problem Details
 - `2c162e8` feat(server): EF Core + Identity 표 · 첫 마이그레이션, DB 상태 검사
+- `92acfb8` · `3a4d9a0` · `4087b51` docs: DEVLOG 기록 · 기기별 순서
 
 ### 다음에 할 일
-- 4단계 테스트 틀 — Testcontainers · `WebApplicationFactory` 설명부터, 상태 확인 테스트 하나(Docker Desktop 켜 둘 것).
 - 5단계 계정 API — 가입 · 메일 확인 · 다시 보내기부터, 엔드포인트마다 테스트.
 - 노트북에서 이어갈 때: .NET 11 SDK 설치 → `dotnet tool restore` → `.env` · user-secrets.
 
