@@ -26,7 +26,7 @@
 
 **M1 순서** (2026-12-01 사용자와 정함): 화면을 먼저 그려야 요구사항 빈 곳과 데이터 모델이 보인다 — 화면 흐름 · 거친 목업(와이어)으로 REQUIREMENTS를 고친 뒤 DATA_MODEL, ARCHITECTURE, 마지막에 DESIGN 방향과 시안 2 ~ 3개를 와이어에 입혀 비교한다(부품 모음 · 움직임 도구도 이때).
 
-**뒤 단계로 미룬 칸** (M0 닫기 점검에서 모음 — 원본은 각 결정): Postgres 포트 · 화면 재료 · 움직임 도구(M1) · 계정 만드는 명령 · CSRF · 쿠키 속성(M2, 0005) · 차트(M3, 0003) · 메일 업체 · 오프라인 캐시 범위 · Android 설치 안 한 사이트 푸시 실기기 확인(M4, 0006 · 0003 · REQUIREMENTS 5장) · CSV 읽고 쓰기 도구(M4, F-14) · 배포 서버(M5, 0007) · SQLite 읽기(M6, F-17) · 설치 패키지 도구 · 서명(M6, F-21).
+**뒤 단계로 미룬 칸** (M0 닫기 점검에서 모음 — 원본은 각 결정): 화면 재료 · 움직임 도구(M1, Postgres 포트는 5442로 정함 — ARCHITECTURE 8장) · 계정 만드는 명령 · CSRF · 쿠키 속성(M2, 0005) · 차트(M3, 0003) · 메일 업체 · 오프라인 캐시 범위 · Android 설치 안 한 사이트 푸시 실기기 확인(M4, 0006 · 0003 · REQUIREMENTS 5장) · CSV 읽고 쓰기 도구(M4, F-14) · 배포 서버(M5, 0007) · SQLite 읽기(M6, F-17) · 설치 패키지 도구 · 서명(M6, F-21).
 
 ### M1 · 설계
 - [x] 화면 목록 · 이동 · 거친 와이어 — [DESIGN.md](DESIGN.md) 1 ~ 3장, [mockups/Flow.html](mockups/Flow.html) (2026-12-01, 사용자 검토 전)
@@ -34,7 +34,7 @@
 - [x] 홈 배치 고르기 — 8안([mockups/PcLayouts.html](mockups/PcLayouts.html)) 중 E 세로 피드 + 위쪽 메뉴 · 탭 3개, [decisions/0008](decisions/0008-home-feed-top-menu.md) · DESIGN 1 ~ 3장 (2026-12-02) *(계획에 없던 작업 — 사이드바 안이 딱딱하다는 의견에서 나옴)*
 - [ ] 와이어 사용자 검토 → 고칠 것 반영 — 🔄 홈 · PC 구독 · 흐름 보드를 0008 뼈대로 다시 그림(2026-12-02, 결제 화면은 홈에 합침). 사용자 검토 대기
 - [x] DATA_MODEL — [DATA_MODEL.md](DATA_MODEL.md): 표 10개, REQUIREMENTS 4장 질문 14개의 답 (2026-12-02 사용자 확정 — 개발하다 걸리면 다시 묻는다)
-- [ ] ARCHITECTURE — 경로 · API 계약 · 인증 흐름 · Postgres 포트
+- [ ] ARCHITECTURE — 경로 · API 계약 · 인증 흐름 · Postgres 포트 — 🔄 초안 [ARCHITECTURE.md](ARCHITECTURE.md) (2026-12-02), 사용자 확인 대기
 - [ ] DESIGN 방향 한 문장 · 시안 2 ~ 3개 비교 · 화면 재료 · 움직임 도구
 - **완료 기준**: (M1 끝날 때 채움 — 문서 4개가 사용자 확인을 받고, REQUIREMENTS 4장의 질문마다 답 또는 *(판단)*이 DATA_MODEL에 있다)
 

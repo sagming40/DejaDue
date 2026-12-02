@@ -13,6 +13,7 @@
 | 무엇을 만들고 안 만드나? 외부 데이터(환율 · 웹 푸시 · 메일) 조건은? 구현 전에 따라가 볼 경우는? | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) |
 | 어떤 화면이 있고 어떻게 오가? 화면별 규칙은? | [docs/DESIGN.md](docs/DESIGN.md) · 그림은 [docs/mockups/](docs/mockups/README.md) |
 | 무엇을 어디에 왜 저장해? 무엇은 계산해? 4장 질문의 답은? | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) |
+| 코드가 어떻게 나뉘어? 화면 경로 · API 규칙 · 인증 · 개발 포트는? | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | 왜 이 스택 · 이 방식으로 정했어? 칸별 버전은? | [docs/decisions/](docs/decisions/README.md) |
 | 끝난 단계에서 무슨 일이 있었어? | [docs/archive/](docs/archive/README.md) (단계별 DEVLOG) |
 
@@ -51,8 +52,8 @@
 
 ## 함정 (미리 알아 둘 것)
 
-- **Postgres 포트**: 노트북 · 집 PC는 5432에 PostgreSQL 18이 서비스로 돈다. PlayLedger 5434 · Itinerail 5440과도 겹치지 않는 포트를 M1에서 정한다. Postgres 18 이미지 볼륨은 `/var/lib/postgresql`(pc-buildcheck · cbt-journal에서 겪음).
-- **.NET SDK**: 노트북에는 9.0.313뿐이다(.NET 9는 2026-11-10 지원 종료). .NET 11 SDK를 사용자가 깐다.
+- **Postgres 포트**: 노트북 · 집 PC는 5432에 PostgreSQL 18이 서비스로 돈다. 이 프로젝트의 Docker Postgres는 **5442**다(PlayLedger 5434 · pc-buildcheck 5438 · Itinerail 5440과 겹치지 않게, ARCHITECTURE 8장). Postgres 18 이미지 볼륨은 `/var/lib/postgresql`(pc-buildcheck · cbt-journal에서 겪음).
+- **.NET SDK**: 노트북에는 9.0.313뿐이고(.NET 9는 2026-11-10 지원 종료), 회사 PC에는 10.0.404뿐이다(2026-12-02 `dotnet --list-sdks`). .NET 11 SDK를 사용자가 깐다. 회사 PC는 C: 남은 용량이 약 9GB라 깔기 전에 정리한다(전역 DEVTOOLS.md).
 - **TypeScript는 6.0**: Angular 22.3의 `@angular/compiler-cli` · `@angular/build` peer가 `>=6.0 <6.1`이다. TS 7을 넣지 않는다.
 - **Python은 PATH에 없다**(전역). 스크립트는 node 또는 C# 파일 스크립트로.
 - **수출입은행 사이트**: 쿠키 없이 부르면 리다이렉트를 계속 돈다(curl 50번). `curl -c jar -b jar`로 받는다. 환율 API 키는 2년 지나면 파기된다(REQUIREMENTS 5장).
