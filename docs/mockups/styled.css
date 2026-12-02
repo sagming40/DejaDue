@@ -274,6 +274,22 @@ body { font: 15px/1.5 var(--font); color: var(--ink); background: var(--bg); -we
 [data-style="notebook"] .btn.pri { background: var(--ink); color: var(--surface); }
 [data-style="notebook"] .bar .logo { font-size: 24px; } [data-style="notebook"] .bar .mon { font-size: 24px; } [data-style="notebook"] .month { font-size: 30px; }
 
+/* ══ G 궤도 + 큰 날짜 — ?style=orbit&day=serif | bold (2026-12-02) ══
+   C 궤도에 B 일력의 큰 날짜 칸을 세운다. 숫자 색은 가까울수록 민트, 지난 것은 꺼지고, 놓친 것은 호박색. */
+[data-style="orbit"][data-day="serif"] { --display: "Noto Serif KR", "Nanum Myeongjo", Batang, Georgia, serif; --dayw: 900; }
+[data-style="orbit"][data-day="bold"] { --dayw: 800; }
+[data-style="orbit"][data-day] .sum .total { font-weight: var(--dayw); font-size: 46px; letter-spacing: -.02em; }
+[data-style="orbit"][data-day] .month, [data-style="orbit"][data-day] .bar .logo { font-family: var(--display); font-weight: var(--dayw); }
+[data-style="orbit"][data-day] .row { padding: 0; gap: 0; align-items: stretch; }
+[data-style="orbit"][data-day] .row::before { top: 28px; }
+[data-style="orbit"][data-day] .day { width: 68px; text-align: center; padding: 12px 0 10px; border-right: 1px solid var(--line); }
+[data-style="orbit"][data-day] .day b { font-family: var(--display); font-weight: var(--dayw); font-size: 30px; line-height: 1.05; }
+[data-style="orbit"][data-day] .day span { font-weight: 700; color: inherit; opacity: .75; }
+[data-style="orbit"][data-day] .s-left .day { color: color-mix(in srgb, var(--accent) calc(var(--near, .3) * 100%), var(--muted)); }
+[data-style="orbit"][data-day] .s-wait .day { color: var(--warn); border-right-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+[data-style="orbit"][data-day] .ent { padding: 12px 14px; align-self: center; }
+[data-style="orbit"][data-day] .now { font-family: var(--display); font-weight: var(--dayw); font-size: 13px; }
+
 /* ══ 포인트 색 바꿔 보기 — ?accent=mint | violet (2026-12-02, 사용자: 민트 · 보라가 좋다) ══
    모양(style)은 그대로 두고 강조색만 덮는다. 맨 끝에 두어 방향별 값을 이긴다. */
 [data-style][data-accent="mint"] { --accent: #0B8276; --on-accent: #fff; }

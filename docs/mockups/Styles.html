@@ -21,7 +21,12 @@
 <p class="lead">같은 홈 화면(한 달 피드, decisions/0008)에 방향만 바꿔 입혔다. 배치 · 내용 · 문구는 셋이 똑같고 색 · 글꼴 · 모양 · 강조하는 것이 다르다. 이름을 누르면 그 화면을 따로 연다. 금액 · 이름은 지어낸 것이다. 글꼴은 인터넷에서 받아 오므로 오프라인이면 기본 글꼴로 보인다.</p>
 <p class="lead">방향은 주제에서 가져왔다 — DejaDue는 "돌아오는(déjà) 결제일(due)"이다. 돈이 나간 흔적(영수증), 날짜를 넘기는 물건(일력), 돌아오는 것(궤도).</p>
 
-<h2>포인트 색을 민트 · 보라로 — 모양만 비교하기</h2>
+<h2>G · 궤도 + 큰 날짜 <span style="font-weight:400;color:#888">— 민트로 정한 뒤의 후보</span></h2>
+<p class="dir"><b>돌아오는 날짜가 밤하늘에 크게 떠 있고, 가까울수록 민트로 밝아진다.</b></p>
+<p class="lead">사용자(2026-12-02): 색은 민트, 보라는 흔해서 뺀다. 민트가 제 색으로 보이는 바탕은 C 궤도인데, C 그대로는 흔한 어두운 금융 앱과 닮았다 → B 일력의 큰 날짜 칸을 세웠다. 날짜 숫자 색이 곧 상태다 — 다가올수록 민트, 지난 것은 꺼지고, 놓친 것은 호박색. 숫자 글꼴 두 가지: <b>G1 명조</b>(일력 느낌) · <b>G2 굵은 고딕</b>(또렷함).</p>
+<div class="lane" id="g"></div>
+
+<h2 style="margin-top:48px;border-top:2px solid #ccc;padding-top:24px">포인트 색을 민트 · 보라로 — 모양만 비교하기</h2>
 <p class="lead">사용자 의견(2026-12-02): 색감은 민트나 보라 같은 포인트 색이 좋다. → 강조색만 민트 · 보라로 덮어서 여섯 모양을 다시 놓았다. 색은 같으니 <b>모양 · 글꼴 · 강조하는 것</b>만 보면 된다. 주소 끝에 <code>&amp;dark=1</code>을 붙이면 어둡게 본다. 원래 색은 아래 A ~ F에 그대로 있다.</p>
 <p class="lead">궤도는 원래 "확인 필요"가 호박색인데 여기서는 강조색 하나로 맞췄다. 일력의 일요일 주홍도 강조색을 따라간다.</p>
 <div class="lane" id="accents"></div>
@@ -86,6 +91,13 @@
 
 <script>
   const fig = (file, cls, q, cap) => `<figure><div class="frame ${cls}"><iframe src="${file}?${q}" loading="lazy"></iframe></div><figcaption><a href="${file}?${q}">${cap}</a></figcaption></figure>`;
+  // G 궤도 + 큰 날짜: 명조 · 굵은 고딕, 폰은 어둡게 · 밝게, PC는 어둡게
+  const m = 'mobile/HomeStyled.mobile.html', d = 'desktop/HomeStyled.desktop.html';
+  document.getElementById('g').innerHTML =
+    fig(m, 'ph', 'style=orbit&day=serif&dark=1', 'G1 명조 · 폰 · 어둡게') + fig(m, 'ph', 'style=orbit&day=bold&dark=1', 'G2 굵은 고딕 · 폰 · 어둡게') +
+    fig(m, 'ph', 'style=orbit&dark=1', '비교 — 원래 C') +
+    fig(m, 'ph', 'style=orbit&day=serif', 'G1 · 폰 · 밝게') + fig(m, 'ph', 'style=orbit&day=bold', 'G2 · 폰 · 밝게') +
+    fig(d, '', 'style=orbit&day=serif&dark=1', 'G1 명조 · PC · 어둡게') + fig(d, '', 'style=orbit&day=bold&dark=1', 'G2 굵은 고딕 · PC · 어둡게');
   // 포인트 색 × 모양: 모양마다 민트 · 보라를 나란히(폰, 밝게). 궤도만 어두운 쪽이 기본
   const forms = [['receipt', 'A 영수증'], ['almanac', 'B 일력'], ['orbit', 'C 궤도'], ['sticker', 'D 딱지'], ['poster', 'E 게시판'], ['notebook', 'F 가계부']];
   document.getElementById('accents').innerHTML = forms.map(([s, n]) => [['mint', '민트'], ['violet', '보라']].map(([a, an]) =>
