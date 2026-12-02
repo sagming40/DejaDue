@@ -9,7 +9,7 @@
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
 | 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝(루트 · `server/` · EF Core + Identity 표 · 테스트 틀) |
 | 다음에 할 일 | 5단계 계정 API — 가입 · 메일 확인 · 다시 보내기부터(Identity 등록 · 메일 대기 줄 · MailKit), 엔드포인트마다 테스트 |
-| 기기별로 할 일 | 노트북 — `git pull` → .NET 11 SDK 설치 → `dotnet tool restore` → `.env` → `docker compose up -d` → `user-secrets set`(연결 문자열, init은 안 함) → `dotnet ef database update`<br>집 PC — 클론(`D:\_dev` 쪽, 정하면 CLAUDE.md 기기 표에) → 위와 같은 순서. .NET은 9.0.316뿐(DEVTOOLS 2026-11-23) |
+| 기기별로 할 일 | 노트북 — `git pull` → .NET 11 SDK 설치 → `dotnet tool restore` → `.env` → `docker compose up -d` → `user-secrets set`(연결 문자열, init은 안 함) → `dotnet ef database update`<br>집 PC — 클론(`D:\_dev` 쪽, 정하면 CLAUDE.md 기기 표에) → 위와 같은 순서. .NET은 9.0.316뿐(DEVTOOLS 2026-11-23). 두 기기 모두 VS Code가 권하는 확장 설치 |
 
 ---
 
@@ -22,6 +22,7 @@
 - **2단계 `server/`**(사용자 타이핑) — `dotnet new sln`(`.slnx`) · `webapi --no-https`, 포트 5210, OpenAPI + Scalar, Problem Details, `/api` 묶음. 관찰: 빌드 경고 0, `/api/health` 200, `/scalar/` 200, `/api/nope` · `/nope` 404 `application/problem+json`. 예외 → 500(내부 메시지 숨김)은 스크래치에서.
 - **3단계 EF Core + Identity**(사용자 타이핑) — `dotnet-ef` 로컬 도구, `IdentityUserContext<AppUser, Guid>`(역할 표 없음), snake_case, 표 `users` · `user_claims` · `user_logins` · `user_tokens`, 아이디 · 메일 유일 인덱스, DB 상태 검사, 연결 문자열은 user-secrets. 관찰: 이력 `20261202063939_Initial`, `users` 인덱스 pk · ux 둘, health 200. 스크래치에서 겪음: 사용자 키 `uuid_extract_version` = 7(Npgsql이 만듦), DB 컨테이너를 멈추면 health 503.
 - **4단계 테스트 틀**(사용자 타이핑) — `tests/DejaDue.Api.Tests`(손으로 쓴 `.csproj`, `xunit.v3.mtp-v2` 4.0.3 · Mvc.Testing 11.0.0 · Testcontainers.PostgreSql 4.17.0), `AssemblyFixture`로 팩토리 · 컨테이너 하나를 같이 씀, 환경 `Testing`(user-secrets 안 읽음). 관찰: `dotnet test` 합계 2 · 성공 2(약 9초), 테스트 컨테이너는 끝나면 지워짐. 스크래치에서 기대값을 틀리게 하면 1건 실패하는 것도 봄.
+- **VS Code 확장**(사용자 설치, 회사 PC) — Angular Language Service `Angular.ng-template` 22.2.0(6단계 템플릿 자동완성 · 타입 검사), PostgreSQL `ms-ossdata.vscode-pgsql` 1.34.1(개발 DB 5442 열어 보기 — 마켓플레이스 최신은 1.35.0인데 설치된 건 1.34.1, 이유는 안 봄). C# Dev Kit · Tailwind · Container Tools · GitHub Actions · EditorConfig는 이미 있었음. 저장소에 `.vscode/extensions.json`(추천 목록 7개)을 둬서 다른 기기에서 열면 VS Code가 설치를 권한다. ESLint · Vitest 확장은 6단계에서.
 - 단계마다 Claude가 스크래치(`dotnet new` 결과 · 패키지 조합)를 먼저 돌려 보고 명령 · 코드를 보여 줌. 시험 DB · 시크릿은 지움.
 
 ### [설계]
@@ -45,6 +46,7 @@
 - `a0d19b6` feat(server): 솔루션 · API 프로젝트 — 상태 확인, OpenAPI + Scalar, Problem Details
 - `2c162e8` feat(server): EF Core + Identity 표 · 첫 마이그레이션, DB 상태 검사
 - `92acfb8` · `3a4d9a0` · `4087b51` docs: DEVLOG 기록 · 기기별 순서
+- `1da8732` test(server): 테스트 틀 — xUnit v3(MTP) + Testcontainers + WebApplicationFactory
 
 ### 다음에 할 일
 - 5단계 계정 API — 가입 · 메일 확인 · 다시 보내기부터, 엔드포인트마다 테스트.
