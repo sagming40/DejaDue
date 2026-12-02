@@ -7,9 +7,36 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝(루트 · `server/` · EF Core + Identity 표 · 테스트 틀) |
-| 다음에 할 일 | 5단계 계정 API — 가입 · 메일 확인 · 다시 보내기부터(Identity 등록 · 메일 대기 줄 · MailKit), 엔드포인트마다 테스트 |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 5단계 계정 API의 가입 4조각 중 1(Identity 등록) 끝 |
+| 다음에 할 일 | 가입 2조각 메일 대기 줄 — `dotnet add package MailKit --version 5.0.0` → `Mail/` 파일 5개 + 등록(설계는 2026-12-02 (5) 블록) → 3 가입 엔드포인트 → 4 가입 테스트 |
 | 기기별로 할 일 | 노트북 — `git pull` → .NET 11 SDK 설치 → `dotnet tool restore` → `.env` → `docker compose up -d --wait` → `user-secrets set`(연결 문자열, init은 안 함) → `dotnet ef database update --project server/src/DejaDue.Api` → VS Code가 권하는 확장 설치. 회사 PC · 집 PC는 세팅 끝 |
+
+---
+
+## 2026-12-02 (5) · 계정 API 시작 — 가입 설계, Identity 등록 (집 PC)
+
+### 한 일
+- **가입 설계 · 순서** — 가입은 4조각: ① Identity 등록 ② 메일 대기 줄 ③ 가입 엔드포인트 ④ 가입 테스트, 그다음 메일 확인 → 다시 보내기.
+- **비밀번호 규칙**(사용자 결정): NIST 800-63B rev4(pages.nist.gov, 2026-12-02 읽음 — 단일 인증은 최소 15자, 조합 규칙 SHALL NOT, 최대 64자 이상 허용)대로 15자 + **ASCII 기호 1자는 꼭**(사용자가 넣고 싶어 함). Identity 기본 `RequireNonAlphanumeric`은 ASCII 영문 · 숫자가 아니면 다 세서(aspnetcore `PasswordValidator.cs` — 공백 · 한글도 통과) 끄고, `SpecialCharPasswordValidator`를 따로 붙임. ARCHITECTURE 5장 가입 줄에 적음.
+- **스크래치에서 겪음**(집 PC): .NET 11 내장 검증 `AddValidation()`은 패키지 없이 동작 — `[Required]` · `[RegularExpression]` · `[StringLength]` · `[EmailAddress]`에 한국어 문구, 400 `application/problem+json` 칸별 오류. 다만 칸 이름이 C# 이름(`UserName`) → `CustomizeProblemDetails`에서 camelCase로 바꾸니 내장 검증 · 직접 만든 `Results.ValidationProblem` 둘 다 `userName`(고치려던 aspnetcore PR #62036은 머지 안 되고 닫힘). MailKit 5.0.0 → Mailpit 발송 동작.
+- **①단계**(사용자 타이핑): `AddIdentityCore<AppUser>`(아이디 허용 글자 영문 소문자 · 숫자, 메일 유일, 비밀번호 15자 + 기호 검사기, 기본 토큰 공급자), `AddValidation` + camelCase, `AccountOptions`(`Accounts:SignupOpen` — `appsettings.json` false · Development true). 관찰: `dotnet build` 경고 0, `dotnet test` 2/2.
+- VS Code PostgreSQL 확장으로 개발 DB 연결(아래 막힌 것).
+
+### [설계]
+- **②메일 대기 줄**(코드는 보여 줬고 아직 안 침): `Mail/` 아래 `MailOptions`(Host · Port · FromAddress · FromName) · `MailQueue`(`OutgoingMail(To, Subject, Body)` record + `Channel.CreateUnbounded`) · `IMailSender`(테스트에서 가짜로 바꿀 자리) · `SmtpMailSender`(MailKit, `SecureSocketOptions.None` — 운영 메일 업체 TLS · 인증은 M5) · `MailSendingService`(`BackgroundService`, 한 통 실패는 로그만 — 받는 주소는 로그에 안 남김). 등록은 Singleton 둘 + `AddHostedService`. Development 설정 `Mail`: Host `127.0.0.1` · Port 1025 · FromAddress `no-reply@dejadue.test`.
+- **③가입 엔드포인트**: `GET /api/auth/signup` → `{ open }`, `POST /api/auth/signup` → 202 본문 없음, 닫히면 403. 아이디 `^[a-z0-9]{4,20}$`, 메일 모양, 비밀번호 15 ~ 128자. 이미 있는 아이디는 `CreateAsync`의 `DuplicateUserName` → `userName` 칸 "이미 쓰는 아이디예요", `PasswordRequiresSpecialChar` → `password` 칸. 확인 링크는 `App:WebBaseUrl`(개발 `http://localhost:4200`) + `/confirm-email`.
+- **사전 검증에서 발견**: 메일 중복 경로는 비밀번호 해시를 안 해서 응답이 빨라 가입 여부가 샌다 → 중복일 때도 더미 해시 한 번 *(판단)*. 0014의 "아이디 4 ~ 20자는 따로 만든 검사기" → 요청 검증 정규식으로(칸별 400이 한 곳에서 나온다), Identity 허용 글자는 뒷받침. 대문자 아이디는 서버가 거절하고 화면이 소문자로 바꿔 준다 *(판단)*. 같은 메일 동시 가입은 DB 유일 인덱스로 500 — 감수 *(판단)*.
+
+### 막힌 것
+- **MailKit 5.0에서 `SendAsync(MimeMessage)` 빌드 오류**(스크래치) — 증상: `MimeMessage`에서 `ISendRequest`로 변환할 수 없다. 원인: 5.0이 요청 객체 방식으로 바뀌고 옛 모양은 확장 메서드로 옮김(MailKit `PortingGuide.md` 2.1). 해결: `using MailKit;`. 배운 것: 메이저 버전을 처음 쓸 때는 포팅 안내서를 먼저 본다.
+- **VS Code PostgreSQL 확장이 안 붙음** — 증상: SERVER NAME `DejaDue`는 호스트를 못 찾음, `localhost`는 15초 시간 초과. 원인: SERVER NAME은 호스트 칸이고, 이 PC는 `localhost`가 `::1`로 먼저 풀리는데 compose는 `127.0.0.1`에만 연다(TCP로 찔러 봄: 127.0.0.1 붙음 · ::1 실패). 서버(Npgsql)는 다음 주소로 넘어가서 붙었던 것. 해결: SERVER NAME `127.0.0.1`, Port 5442. 배운 것: 로컬 Docker 포트는 `127.0.0.1`로 적는다.
+
+### 이번 세션 커밋
+- `9f17b28` docs: 집 PC 개발 환경 세팅
+- `80be5f8` feat(server): Identity 등록 — 아이디 · 비밀번호 규칙, 내장 검증 + camelCase 오류, 가입 열고 닫기 설정
+
+### 다음에 할 일
+- 회사 PC · 노트북에서: 가입 ②메일 대기 줄부터(위 [설계]대로 코드를 다시 보여 주고 사용자가 침) → ③ → ④.
 
 ---
 
