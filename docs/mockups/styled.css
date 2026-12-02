@@ -51,6 +51,8 @@ body { font: 15px/1.5 var(--font); color: var(--ink); background: var(--bg); -we
 .bar .mon { font-weight: 700; font-size: 17px; display: flex; gap: 10px; align-items: center; }
 .bar .mon i { color: var(--muted); font-style: normal; }
 .app.desk .bar { height: 60px; padding: 0 32px; gap: 28px; border-bottom: 1px solid var(--line); }
+/* G1(궤도)은 메뉴 아래 구분선을 드러내지 않는다 — 바탕과 같은 색으로 이어진다(DESIGN 4장, 사용자 2026-12-02). 다른 시안은 비교 기록이라 그대로 */
+[data-style="orbit"] .app.desk .bar { border-bottom-color: transparent; }
 .bar .logo { font-weight: 800; font-size: 17px; margin-right: 8px; }
 .bar .menu { display: flex; gap: 26px; height: 100%; }
 .bar .menu a { display: flex; align-items: center; color: var(--muted); border-bottom: 2px solid transparent; }
