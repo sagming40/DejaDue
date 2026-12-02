@@ -1,6 +1,9 @@
+using System.Text.Json;
+using DejaDue.Api.Accounts;
 using DejaDue.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,8 +11,32 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(o => o
     .UseNpgsql(builder.Configuration.GetConnectionString("Default"))  // 값은 user-secret에서
     .UseSnakeCaseNamingConvention());
-builder.Services.AddOpenApi();          // ENDPOINT를 읽어 OpenAPI 문서를 만든다
-builder.Services.AddProblemDetails();   // 4xx·5xx를 RFC 9457 한 모양으로
+builder.Services.AddOpenApi();                             // ENDPOINT를 읽어 OpenAPI 문서를 만든다
+builder.Services.AddValidation();                          // 요청 본문의 DataAnnotations를 검사해 400으로
+builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
+{
+    // 내장 검증은 칸 이름은 C# 이름(UserName)으로 준다 ─ JSON처럼 camelCase로 맞춘다
+    if (ctx.ProblemDetails is HttpValidationProblemDetails v)
+    {
+        var camel = v.Errors.ToDictionary(e => JsonNamingPolicy.CamelCase.ConvertName(e.Key), e => e.Value);
+        v.Errors.Clear();
+        foreach (var (key, messages) in camel) v.Errors[key] = messages;
+    }
+});
+builder.Services.AddIdentityCore<AppUser>(o =>
+{
+    o.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyz0123456789";
+    o.User.RequireUniqueEmail = true;                      // 가입 전에 따로 걸러도, 마지막 안전망
+    o.Password.RequiredLength = 15;                        // NIST 800-63B rev4: 15자 이상
+    o.Password.RequireDigit = false;
+    o.Password.RequireLowercase = false;
+    o.Password.RequireUppercase = false;
+    o.Password.RequireNonAlphanumeric = false;             // 공백 · 한글도 세는 기본 규칙 대신 아래 검사기로
+})
+    .AddEntityFrameworkStores<AppDbContext>()              // 사용자를 DbContext 표에 저장
+    .AddPasswordValidator<SpecialCharPasswordValidator>()  // 기본 검사기(길이)에 더해 기호
+    .AddDefaultTokenProviders();                           // 메일 확인 · 재설정 토큰을 만드는 부품
+builder.Services.Configure<AccountOptions>(builder.Configuration.GetSection("Accounts"));
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db");  // DB가 꺼지면 503
 
 var app = builder.Build();
