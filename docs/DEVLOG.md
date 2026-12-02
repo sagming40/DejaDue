@@ -7,9 +7,88 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M1 · 설계 (M0 ✅ 2026-12-01) |
-| 진행 중 | M1 — DESIGN 4장까지 값 확정(방향 G1 0009, 재료 Spartan · 움직임 브라우저 기본 0010, 간격 · 글자 크기 · 팔레트 A · 색 대비). 와이어 사용자 검토가 남았다 |
-| 다음에 할 일 | 와이어(홈 · PC 구독 · 흐름 보드) 사용자 검토 → M1 완료 기준을 채우고 `/milestone-close` |
+| 진행 중 | M1 닫기 전 점검 끝(2026-12-02 (2)) — 사용자가 결과를 보고 닫을지 정한다 |
+| 다음에 할 일 | M1 ✅ · archive → M2(뼈대 + 계정): .NET 11 SDK 설치, 프로젝트 · DB 세우기, Identity 가입 · 로그인 · 비밀번호 찾기 · 탈퇴, Mailpit |
 | 기기별로 할 일 | 노트북 · 회사 PC — .NET 11 SDK 설치(사용자가 직접, M2 전에). 회사 PC는 지금 SDK 10.0.404뿐, C: 44.8GB 남음 |
+
+---
+
+## 2026-12-02 (2) · M1 화면 재료 · 값 · PC 홈 · 계정 기능, 닫기 전 점검 (회사 PC)
+
+### 한 일
+- **화면 재료 · 움직임** — stack-research `topics/`를 읽고 갑 CDK + aria · 을 Spartan · 병 Angular Material에 G1을 입혀 [mockups/Kit.html](mockups/Kit.html)에서 비교, 움직임 네 개는 브라우저 기본 ↔ Motion 스프링으로 실제로 돌려 봄 → **Spartan + 브라우저 기본**([decisions/0010](decisions/0010-ui-spartan-native-motion.md)). 폰 시트는 끌어 닫기가 있는 Drawer(사용자 질문 "끌어 닫기 필요하지 않아?"에서).
+- **DESIGN 4장 남은 값** — [mockups/Tokens.html](mockups/Tokens.html)이 색 대비를 직접 잰다. 밝게의 흐린 글자 4.39 · 민트 3.36 · 민트 위 흰 글자 3.80을 고치고 입력칸 테두리 색을 따로 둠. 간격 4px 8단계, 글자 크기 7단계(최소 12px), 카테고리 팔레트 A 차분한(사용자 선택).
+- **와이어 검토** — 건너뜀은 확인 대화상자 대신 되돌리기 알림(사용자), 외화 원화 칸 · 금액 막기 · 판단 6개는 그대로. PC 오른쪽 보조 칸이 "너무 클로드 같다" → 대안 P1 · P2 · P3 · P2 + P3를 [mockups/PcAux.html](mockups/PcAux.html)에 → **PC는 왼쪽 날짜 자 + 합계 옆 넘어온 것 카드 + 카테고리 띠, 폰은 얇은 막대**([decisions/0011](decisions/0011-pc-home-day-ruler.md)). 메뉴 아래 구분선 없앰 · 민트 밑줄을 글자 아래로(사용자 캡처 두 장).
+- **계정 기능을 정석대로** — 사용자: "나중을 위해 로그인 제대로". 가입 · 메일 확인 · 비밀번호 찾기 · 탈퇴를 MVP로, 가입은 서버 설정으로 켜고 끔, 2단계 · 패스키 S(F-23), 소셜 로그인(Google · 네이버 · GitHub · Discord) L(F-24) → [decisions/0012](decisions/0012-accounts-signup-reset.md). ARCHITECTURE 3 · 5 · 8장(계정 흐름 표, Mailpit), DATA_MODEL(탈퇴하면 모든 표 cascade), DESIGN 1 · 3장, 와이어 Signup · ForgotPassword · Account · Login 상태.
+- **단계 나누기** — M2를 "뼈대 + 계정"과 "구독 · 카테고리 · 결제수단"으로 나누고 뒤 번호를 하나씩 밈(M7까지). 결정 0003 ~ 0011의 M 번호는 고치지 않고 PLAN 2장에 대응을 적음.
+- 공식 확인(2026-12-02): npm(Angular 22.3.0 · Spartan brain 1.11.1 · PrimeNG 22.1.6 · Motion 14.14.0 등), Spartan 공식 문서(버전 지원 · Theming), Angular Material 테마 문서, PrimeNG LICENSE.md(22부터 라이선스 키), `@angular/animations` 폐기 표시, Spartan brain Drawer 소스(끌어 닫기), dotnet/aspnetcore `release/11.0` Identity 소스(MapIdentityApi 엔드포인트 · 패스키 형식), Mailpit README(포트 1025 · 8025), Tailwind 4.3.5 `theme.css`(`--spacing`).
+
+### M1 닫기 전 점검
+M1은 설계 단계라 코드가 없다. "문서 ↔ 코드"는 **요구사항 ↔ 화면 · 데이터 · 경로**로, "전체 검증"은 **문서 링크 · 목업 로딩**으로 바꿔 했다.
+
+**1. 요구사항 ↔ 설계 대조** (M 기능 F-01 ~ F-14)
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| F-01 계정 | 설계됨 | DESIGN 1 · 3장, ARCHITECTURE 3 · 5장, 와이어 Login · Signup · ForgotPassword · Account, 0012 |
+| F-02 · 03 구독 · 주기 | 설계됨 | SubscriptionForm(미리보기 3회), DATA_MODEL `subscriptions` · 5장 말일 · 윤년 |
+| F-04 상태 | 설계됨 | SubscriptionDetail `?sheet=status`, DATA_MODEL 3장(날짜 두 개에서 읽음) |
+| F-05 가격 변경 | 설계됨 | `?sheet=price`, `subscription_prices` |
+| F-06 결제 회차 | 설계됨 | Home 시트 `confirm` · `confirm-fx` · `edit` · `skip`, `occurrences` |
+| F-07 · F-12 결제수단 · 카테고리 | 설계됨 | 와이어 두 장, 팔레트 DESIGN 4장 |
+| F-08 대시보드 | 설계됨 | 홈 피드 · 카테고리 띠 · PC 날짜 자(0008 · 0011) |
+| F-09 환율 | 설계됨 | 홈 "환율 ○일 기준", `fx_rates`, ARCHITECTURE 6장 |
+| F-10 알림 | 설계됨 | 설정 · 구독 상세, `notifications` · `push_subscriptions` |
+| F-11 폰 · PC · 오프라인 | 설계됨 | `?offline=1`, ARCHITECTURE 7장 |
+| F-13 설정 | 설계됨 | Settings 와이어 · `user_settings` |
+| F-14 백업 | 설계됨 | Backup 와이어. JSON 모양은 M5로 미룸(DATA_MODEL 6장) |
+| REQUIREMENTS 4장 질문 | 14 / 14 답 | DATA_MODEL 5장 |
+| PC 설정 화면 | 일부러 미룸 → M2 | 폰과 같은 목록을 가운데 칼럼에(사용자 2026-12-02) |
+| G1을 홈 밖 화면에 | 일부러 미룸 → M2 | 실제 화면에 Spartan + DESIGN 값을 입히며 본다(0009 감수할 것) |
+
+요약: 설계됨 12 · 다름 0 · 빠짐 0 · 미룸 2
+
+**2. 전체 검증**
+
+| 검사 | 방법 | 관찰값 |
+|---|---|---|
+| 문서 · 목업 상대 링크 | node로 `docs/` · CLAUDE.md의 `](…)` · `href` · `src`를 모두 파일로 확인 | 393개 중 깨짐 2 — 둘 다 Styles.html 스크립트 안 `${file}` 템플릿이라 링크가 아님 |
+| 목업 로딩 | 정적 서버(5199)에서 35장을 iframe으로 차례로 열기 | 35장 모두 본문 있음 · 보드 안 iframe 97개(Flow 30 · PcLayouts 17 · Styles 43 · PcAux 7) 모두 200 · 스크립트 오류 0 |
+| 계정 와이어 상태 | `?state=` · `?sheet=`로 열어 보이는 덩어리 확인 | Signup default · closed · sent, ForgotPassword default · reset이 각각 하나씩만 보임. Account `?sheet=delete`는 대화상자 + 가림막 2개 열림 |
+| 테스트 · 빌드 · 운영 | — | 코드 · 운영 전 |
+
+**3. 문서끼리 맞추기** — 단계 번호(M3 ~ M6 → M4 ~ M7)를 ARCHITECTURE · DATA_MODEL · DESIGN · REQUIREMENTS · mockups README에서 맞추고, 구독 쪽 EF Core 설정은 새 M3로. 0005 · 0008 상태 줄에 대체한 결정(0012 · 0011). decisions/README에 0010 ~ 0012. 구독 상세 와이어의 "4장 질문의 답 후보" 메모를 DATA_MODEL 답으로, 카테고리 와이어 "8 ~ 10개"를 "8색 + 없음"으로. PLAN M1 완료 기준을 채움.
+
+**4. 안전 점검**
+- 비밀값: `git log -p --all`에서 키 · 비밀번호 · 개인 키 · AWS 키 · IP 모양 검색 0건, 추적 파일에 `.env` · `.db` · 키 파일 0건.
+- `.gitignore`에 `.claude/launch.json` · `.claude/settings.local.json`을 더함(기기별 미리보기 경로).
+- 의존성 경고: 의존성이 아직 없다(코드 전).
+- 남의 데이터 · 비로그인: 규칙은 ARCHITECTURE 4장 · DATA_MODEL 5장, 테스트는 M2 · M3에서 만든다(코드 전이라 "빠짐"으로 치지 않음).
+
+**5. 빠진 것 처리** — 이번에 끝냄: 계정 기능 설계 · 와이어, 판단 메모 두 곳. 미룸: PC 설정 화면 · G1 홈 밖 화면 · 첫 계정 만드는 방법 · Identity 기본값(→ M2, PLAN 3장 "뒤 단계로 미룬 칸").
+
+**확인하지 못한 것** — 실제 폰에서 목업(Chrome 개발 도구 폭으로만 봄), 글꼴 라이선스 · 용량, Drawer 끌기 손맛, `withViewTransitions()`가 `?month=` 이동에도 도는지, 목업 오류 감시는 iframe을 연 뒤에 붙여서 아주 이른 오류는 놓쳤을 수 있다.
+
+### [설계]
+- **같은 부품을 폭에 따라 다르게 놓는다**(0011): 폰과 PC 홈이 다른 건 복잡한 게 아니라 정상이다. 날짜 자만 PC 전용 부품.
+- **되돌릴 수 있으면 알림, 되돌릴 수 없으면 대화상자**: 건너뜀은 되돌리기 알림, 탈퇴 · 구독 삭제는 대화상자.
+- **같은 말을 두 번 하지 않는다**(12-01 B+의 교훈 다시): 넘어온 것은 카드에 이름, 날짜 자에는 "11월" 점만.
+- 사전 검증에서 발견(계정 설계): 비밀번호 찾기는 계정 유무와 상관없이 같은 응답이어야 한다 · 메일을 바꾸는 중에는 옛 주소 유지 · 로그인 메일과 알림 메일은 따로 · 탈퇴는 모든 표 cascade · `MapIdentityApi`에 탈퇴 · 로그아웃이 없다.
+
+### 막힌 것
+- **셸 문자열 안 백틱이 또 먹힘** — 증상: `node -e "…"` 안에 마크다운 코드(`` ` ``)를 넣었더니 bash가 명령 치환으로 읽어 DESIGN 팔레트 표 · mockups README 한 줄이 빈칸으로 들어감. 원인: 큰따옴표 안 백틱. 해결: 편집 도구로 다시 고치고, 그 뒤로는 스크립트를 파일로 써서 실행. 배운 것: 12-01 (8) · 12-02 (1)과 같은 함정 — 마크다운 내용은 셸 문자열로 넘기지 않는다.
+- **Browser pane이 숨겨져 rAF가 멈춤** — 움직임 데모 타이밍 확인이 엇나감(Motion 애니메이션이 끝나지 않음). 기능만 확인하고 손맛은 사용자에게 맡김.
+
+### 이번 세션 커밋
+- `7b76999` Kit 보드 / `046b179` 0010 Spartan + 브라우저 기본
+- `73ad9af` Tokens 보드 / `3b06145` DESIGN 4장 값
+- `60350bc` 되돌리기 알림 · 보조 칸 대안 / `7e2df09` PcAux 보드 / `4458f87` · `bd3831d` · `faa232d` · `f46f340` · `e6911ac` PC 홈 다듬기 / `9021a8a` 0011 / `654f054` 카테고리 메모
+- `1b12821` 메뉴 구분선 / `c49cc84` 민트 밑줄
+- (이 블록과 같이) 계정 기능 0012 · 단계 나누기 · M1 점검
+
+### 다음에 할 일
+- 사용자가 점검 결과를 보고 M1을 닫으면: PLAN M1 ✅, 12-01 (8) · 12-02 (1) · (2) 블록을 `archive/DEVLOG_M1.md`로.
+- M2: .NET 11 SDK 설치(사용자) → `dotnet new` · `ng new`(타이핑 학습 모드) → Identity 계정 흐름 → Mailpit.
 
 ---
 

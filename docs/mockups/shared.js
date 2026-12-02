@@ -11,6 +11,9 @@
   if (p.get('state') === 'empty') b.classList.add('is-empty');
   if (p.get('state') === 'quiet') b.classList.add('is-quiet');
   if (p.get('memo') === '0') b.classList.add('hide-memo');
+  // 화면 안 상태 바꾸기(계정 화면들): data-st="이름 …"인 덩어리는 ?state가 그 이름일 때만 보인다. 없으면 "default"
+  const st = p.get('state') || 'default';
+  document.querySelectorAll('[data-st]').forEach(el => { el.hidden = !el.dataset.st.split(' ').includes(st); });
   const offline = '<div class="offline">오프라인이라 보기만 돼요 · 마지막 동기화 12월 16일 08:12</div>';
   const tabs = [['home', '홈', 'Home'], ['subs', '구독', 'Subscriptions'], ['set', '설정', 'Settings']];
 

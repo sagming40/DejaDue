@@ -24,6 +24,7 @@
 | `?offline=1` | 오프라인 띠 + 쓰기 버튼 흐리게(F-11) |
 | `?state=empty` | 데이터 0건일 때 |
 | `?state=quiet` | 홈 — 구독은 있는데 그 달 결제가 0건일 때 |
+| `?state=이름` (계정 화면) | 한 파일 안의 다른 상태를 본다 — `data-st="이름"`인 덩어리만 보인다(아래 표의 화면별 이름) |
 | `?view=detail` | PC 구독 — 목록 대신 상세 페이지 |
 | `?sheet=이름` | 시트 · 대화상자 · 알림 열기 — 화면마다 이름이 다르다(아래 표) |
 | `?memo=0` | 노란 설명 메모 숨기기 |
@@ -53,11 +54,14 @@
 | [LayoutBplus](desktop/LayoutBplus.desktop.html) · [HomeBplus.mobile.html](mobile/HomeBplus.mobile.html) | B+ — A의 숫자 세 개 + B의 타임라인 (PC · 폰 홈) | | 2장 |
 | [LayoutB2](desktop/LayoutB2.desktop.html) · [HomeB2.mobile.html](mobile/HomeB2.mobile.html) | B2 — B + 문장 한 줄 (PC · 폰 홈) | | 2장 |
 | [LayoutD](desktop/LayoutD.desktop.html) · [LayoutF](desktop/LayoutF.desktop.html) · 폰 [D](mobile/HomeD.mobile.html) · [F](mobile/HomeF.mobile.html) | D 달력 칸 · F 원형 시계 (같은 데이터 [month.js](month.js)). E는 채택해 홈이 됐다 | | 2장 |
-| [Login.mobile.html](mobile/Login.mobile.html) | 로그인 | | 1장 |
+| [Login.mobile.html](mobile/Login.mobile.html) | 로그인 — 비밀번호 찾기 · 가입 링크. `?state=failed` · `unconfirmed` | | 1 · 3장 |
+| [Signup.mobile.html](mobile/Signup.mobile.html) | 회원가입. `?state=closed`(가입 닫힘) · `sent` · `confirmed` · `badlink` | | 1 · 3장 |
+| [ForgotPassword.mobile.html](mobile/ForgotPassword.mobile.html) | 비밀번호 찾기 · 재설정. `?state=sent` · `reset` · `expired` | | 1 · 3장 |
+| [Account.mobile.html](mobile/Account.mobile.html) | 계정 — 메일 · 비밀번호 바꾸기 · 다른 기기 로그아웃 · 로그아웃 · 탈퇴. `?state=pending` | `email` · `password` · `delete` | 1 · 3장 |
 | [Subscriptions.mobile.html](mobile/Subscriptions.mobile.html) · [desktop](desktop/Subscriptions.desktop.html) | 구독 목록(PC는 `?view=detail`로 상세 페이지) | | 1장 |
 | [SubscriptionDetail.mobile.html](mobile/SubscriptionDetail.mobile.html) | 구독 상세 | `price` · `status` | 1장 |
 | [SubscriptionForm.mobile.html](mobile/SubscriptionForm.mobile.html) | 구독 추가 · 수정 | | 1장 |
-| [Settings.mobile.html](mobile/Settings.mobile.html) | 설정 | `password` | 1장 |
+| [Settings.mobile.html](mobile/Settings.mobile.html) | 설정(계정 줄은 Account로) | | 1장 |
 | [Categories.mobile.html](mobile/Categories.mobile.html) | 카테고리 | `add` · `delete` | 1장 |
 | [PaymentMethods.mobile.html](mobile/PaymentMethods.mobile.html) | 결제수단 | | 1장 |
 | [Backup.mobile.html](mobile/Backup.mobile.html) | 백업 · 가져오기 | | 1장 |
