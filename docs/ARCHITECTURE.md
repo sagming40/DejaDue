@@ -90,7 +90,7 @@ DESIGN 2장의 이동을 주소로 옮긴 것이다. 폰 · PC가 같다.
 - **소유자**: 모든 조회 · 수정에 로그인한 사용자 조건이 걸린다. 남의 ID로 요청하면 있는지조차 알려 주지 않고 **404**다. 요청 본문에 든 카테고리 · 결제수단 ID가 남의 것이어도 404(DATA_MODEL 5장).
 - **검증 실패**: **400**, 어느 칸이 왜 틀렸는지 칸 이름별로 돌려준다. 프론트는 그 문구를 칸 아래에 붙인다.
 - **동시 편집**: 고칠 수 있는 자원은 응답에 `version`이 있고, 수정 요청은 읽었을 때의 `version`을 같이 보낸다. 그 사이 바뀌었으면 **409**(DATA_MODEL 4장).
-- **오류 모양**: 모든 4xx · 5xx는 Problem Details(RFC 9457) 한 가지 모양이다. ASP.NET Core 기본 기능을 쓴다 *(M2에서 공식 문서로 설정 확인)*. 5xx는 내부 메시지를 내보내지 않는다.
+- **오류 모양**: 모든 4xx · 5xx는 Problem Details(RFC 9457) 한 가지 모양이다. ASP.NET Core 기본 기능(`AddProblemDetails` · `UseExceptionHandler` · `UseStatusCodePages`)을 쓴다 — 없는 주소 404 · 예외 500이 `application/problem+json`으로 나오는 것을 M2에서 겪음. 5xx는 내부 메시지를 내보내지 않는다.
 - **같은 요청을 두 번 보내도 안전하게**: 회차 확인 · 건너뜀 · 되돌리기는 "이 상태로 만든다"는 뜻이라 두 번 눌러도 결과가 같다. 버전이 달라졌으면 409로 알린다.
 - **목록은 나누지 않는다.** 구독은 수십 개, 피드는 달 단위라 페이지가 필요 없다. 구독 상세의 결제 기록만 "더 보기"로 끊는다.
 
@@ -157,7 +157,7 @@ ASP.NET Core Identity + HttpOnly 쿠키(0005), 계정 기능은 [decisions/0012]
 
 - **5442인 이유**: 5432는 세 기기 모두 Windows 서비스 PostgreSQL이 쓴다. 다른 프로젝트가 PlayLedger 5434 · pc-buildcheck 5438 · Itinerail 5440이다(2026-12-02 회사 PC의 저장소들과 CLAUDE.md에서 확인. cbt-journal 포트는 이 기기에 저장소가 없어 못 봤다 — 겹치면 바꾼다).
 - 5210 · 4200 · 1025 · 8025는 2026-12-02 회사 PC에서 듣고 있는 프로세스가 없었다.
-- 개발용 비밀값(DB 비밀번호 · VAPID 키 · 환율 키 · SMTP)은 저장소 밖에 둔다. 어디에 둘지(`dotnet user-secrets` · `.env`)는 M2에서 정한다.
+- 개발용 비밀값은 저장소 밖에 둔다 — 서버가 읽는 것(연결 문자열 · VAPID 키 · 환율 키 · SMTP)은 `dotnet user-secrets`, Compose가 읽는 DB 비밀번호는 루트 `.env`(`.env.example`이 틀). 둘의 비밀번호는 같은 값이다.
 - 테스트는 Testcontainers가 PostgreSQL을 따로 띄워서 개발 DB를 건드리지 않는다(0004). Docker Desktop이 켜져 있어야 한다.
 - 자주 치는 명령은 `scripts/`의 C# 파일 스크립트로 묶는다(0007).
 
@@ -174,7 +174,7 @@ M6에서 정한다(0007). 지금 정해진 것만 적는다.
 
 | 무엇 | 언제 |
 |---|---|
-| Identity 키 형식 · 토큰 유효 시간, CSRF · 쿠키 속성, Problem Details 설정, 비밀값 두는 곳 | M2 |
+| 토큰 유효 시간, CSRF · 쿠키 속성 | M2 |
 | `user_settings` 표, NodaTime | M3 |
 | 복합 외래 키 · 행 버전의 EF Core 설정, NodaTime의 JSON · EF Core 설정 | M3 |
 | Orval 출력이 TypeScript 6.0 · Angular 22와 맞는지 | M2 |

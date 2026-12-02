@@ -7,8 +7,8 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — 설계 · 순서 확정(PLAN M2, decisions/0014), 2단계 `server/` 끝, 3단계 EF Core + Identity 표 · 첫 마이그레이션 차례 |
-| 다음에 할 일 | EF Core + Identity · 첫 마이그레이션 → 테스트 틀 · `ng new`(타이핑 학습 모드) → Identity 아이디 로그인 · 가입 · 찾기 · 탈퇴, Mailpit |
+| 진행 중 | M2 — 설계 · 순서 확정(PLAN M2, decisions/0014), 3단계 EF Core + Identity 표 끝, 4단계 테스트 틀 차례 |
+| 다음에 할 일 | 테스트 틀(xUnit v3 + Testcontainers) · `ng new`(타이핑 학습 모드) → Identity 아이디 로그인 · 가입 · 찾기 · 탈퇴, Mailpit |
 | 기기별로 할 일 | 노트북 — .NET 11 SDK 설치(사용자가 직접, M2 전에). 회사 PC는 11.0.100 설치함(2026-12-02) |
 
 ---

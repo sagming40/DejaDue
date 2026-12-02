@@ -1,11 +1,16 @@
+using DejaDue.Api.Data;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ── 부품 등록 (DI) ──
+builder.Services.AddDbContext<AppDbContext>(o => o
+    .UseNpgsql(builder.Configuration.GetConnectionString("Default"))  // 값은 user-secret에서
+    .UseSnakeCaseNamingConvention());
 builder.Services.AddOpenApi();          // ENDPOINT를 읽어 OpenAPI 문서를 만든다
 builder.Services.AddProblemDetails();   // 4xx·5xx를 RFC 9457 한 모양으로
-builder.Services.AddHealthChecks();     // 3단계에서 DB 검사를 여기에 더한다
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db");  // DB가 꺼지면 503
 
 var app = builder.Build();
 
