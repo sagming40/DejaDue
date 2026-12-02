@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>홈 · PC 보조 칸 대안 (G1)</title>
+<!-- ?aux=side(지금) | none(한 칼럼) | band(머리 띠) | ruler(왼쪽 날짜 자). 값은 DESIGN 4장 G1 어둡게. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+<link rel="stylesheet" href="../styled.css">
+<style>
+  /* 팔레트 A 어둡게(DESIGN 4장) — 카테고리 점 · 막대 */
+  :root { --c-violet: #B0A8E7; --c-blue: #7BB9E5; --c-indigo: #95B0EB; --c-coral: #E59B94; --c-green: #8DC18E; }
+  .dotc { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .catbar2 { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend b { color: var(--ink); font-weight: 600; }
+  .carry2 { display: flex; align-items: center; gap: 12px; border: 1px solid var(--warn); border-radius: 18px; padding: 10px 14px; background: color-mix(in srgb, var(--warn) 6%, var(--surface)); }
+  .carry2 .grow { flex: 1; min-width: 0; } .carry2 .k { font-size: 12px; color: var(--warn); font-weight: 700; }
+  .app.desk .body.one { grid-template-columns: 1fr 720px 1fr; }
+
+  /* band — 메뉴 아래 넓은 머리 띠 하나에 합계 · 비율 · 넘어온 것 */
+  .band { display: grid; grid-template-columns: 300px 1fr 300px; gap: 40px; align-items: end; padding: 22px 32px 22px; border-bottom: 1px solid var(--line); }
+  .band .sum { padding: 0; }
+  .band .mid .label { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+
+  /* ruler — 왼쪽에 한 달 날짜 자(1 ~ 31). 결제가 있는 날은 점, 가까울수록 민트로 밝게, 놓친 날은 호박색 */
+  .rulerwrap { grid-column: 1; justify-self: end; position: sticky; top: 20px; align-self: start; margin-top: 30px; display: flex; gap: 14px; }
+  .ruler { display: flex; flex-direction: column; align-items: flex-end; }
+  .ruler .tick { height: 14px; display: flex; align-items: center; gap: 8px; font-size: 11px; color: transparent; font-variant-numeric: tabular-nums; }
+  .ruler .tick i { width: 10px; height: 1px; background: var(--line); }
+  .ruler .tick.wk i { width: 16px; background: #343C4E; } .ruler .tick.wk { color: #4A5368; }
+  .ruler .tick.pay { color: var(--muted); } .ruler .tick.pay i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 3px; }
+  .ruler .tick.left { color: color-mix(in srgb, var(--accent) calc(var(--near) * 100%), var(--muted)); }
+  .ruler .tick.left i { background: var(--accent); opacity: var(--near); box-shadow: 0 0 calc(var(--near) * 10px) var(--accent); }
+  .ruler .tick.wait { color: var(--warn); font-weight: 700; } .ruler .tick.wait i { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .ruler .tick.today { color: var(--accent); font-weight: 800; font-family: var(--display); font-size: 13px; } .ruler .tick.today i { width: 28px; height: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .ruler .prev { font-size: 11px; color: var(--warn); margin-bottom: 10px; text-align: right; line-height: 1.4; }
+  .ruler .prev i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); margin-left: 6px; }
+  .foldline { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; margin: 4px 0 6px; }
+
+  .note { position: fixed; right: 16px; bottom: 16px; max-width: 360px; background: #FFF7C2; color: #3A3300; font-size: 12.5px; line-height: 1.5; border-radius: 10px; padding: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .note b { display: block; margin-bottom: 2px; }
+</style></head>
+<body data-device="desk" data-style="orbit" data-day="serif" data-dark="1">
+<div id="app"></div>
+<script src="../month.js"></script>
+<script>
+const q = new URLSearchParams(location.search), aux = q.get('aux') || 'side', M = MONTH;
+const CAT = { '교육': 'violet', '저장공간': 'blue', '업무': 'indigo', '영상 · 음악': 'coral', '뉴스': 'green' };
+const won = n => `<span class="num">${n.toLocaleString('ko-KR')}</span>원`;
+
+let rows = '', nowDone = false;
+M.pays.forEach(p => {
+  if (!nowDone && p.d > M.today) { rows += `<div class="now">오늘 · 12월 ${M.today}일 ${M.dow[M.dowOf(M.today)]}요일</div>`; nowDone = true; }
+  const dow = M.dowOf(p.d);
+  const tag = p.state === 'paid' ? '<em class="tag">냈음</em>' : p.state === 'wait' ? '<em class="tag">확인 필요</em>' : '';
+  const meta = p.state === 'left' ? `D-${p.d - M.today} · ${p.cat}${p.fx ? ' · ' + p.fx : ''}` : p.cat;
+  const acts = p.state === 'wait' ? '<div class="acts"><button class="btn">건너뜀</button><button class="btn pri">냈음</button></div>' : '';
+  const near = p.state === 'left' ? Math.max(.25, 1 - (p.d - M.today) / 20).toFixed(2) : 0;
+  rows += `<article class="row s-${p.state}" style="--near:${near}" id="d${p.d}">
+    <div class="day"><b>${p.d}</b><span>${M.dow[dow]}</span></div>
+    <div class="ent"><div class="top"><span class="name">${p.name}</span>${tag}<i class="lead"></i><span class="amt">${p.amt}</span></div>
+      <div class="meta"><i class="dotc" style="background:var(--c-${CAT[p.cat]})"></i>${meta}</div>${acts}</div></article>`;
+});
+
+const sum = {}; M.pays.forEach(p => sum[p.cat] = (sum[p.cat] || 0) + p.krw);
+const cats = Object.entries(sum).sort((a, c) => c[1] - a[1]);
+const bar = `<div class="catbar2">${cats.map(([c, v]) => `<i style="flex:${v};background:var(--c-${CAT[c]})"></i>`).join('')}</div>`;
+const legend = `<div class="legend">${cats.map(([c, v]) => `<span><i class="dotc" style="background:var(--c-${CAT[c]})"></i>${c} <b class="num">${Math.round(v / M.total * 100)}%</b></span>`).join('')}</div>`;
+const sumBox = `<section class="sum"><div class="label">12월 예정</div><div class="total num">${M.total.toLocaleString('ko-KR')}<small>원</small></div>
+  <p class="line"><b>${won(M.paid)}</b> 냈고 <b>${won(M.left)}</b> 남았어요</p><p class="need">확인 필요 ${won(M.wait)}</p></section>`;
+const carryWide = `<div class="carry2"><div class="grow"><div class="k">11월에서 넘어온 것 1건</div><div><b style="font-weight:600">코드도우미 AI</b> <span class="meta">11월 30일 · <span class="num">$20.00</span></span></div></div><button class="btn">확인</button></div>`;
+const head = `<header class="bar"><span class="logo">DejaDue</span><nav class="menu"><a class="on">홈</a><a>구독</a><a>설정</a></nav><span class="spacer"></span><span class="fx">환율 12월 16일 기준</span></header>`;
+const month = `<div class="month"><i>‹</i>2026년 12월<i>›</i></div>`;
+
+const NOTES = {
+  side: ['지금 — 오른쪽 보조 칸', '가운데 피드 + 오른쪽에 카드 두 장(넘어온 것 · 카테고리). 사용자: "너무 클로드 같다" — 대화 옆에 붙은 패널처럼 읽힌다.'],
+  none: ['P1 한 칼럼', '보조 칸을 없애고 폰 홈을 넓힌 것. 넘어온 것은 피드 맨 위 호박색 띠, 카테고리는 합계 아래 막대 + 범례 한 줄. 화면이 조용하고 폰과 같다. 대신 넓은 화면 양옆이 빈다.'],
+  band: ['P2 머리 띠', '메뉴 바로 아래 넓은 띠 하나에 합계(왼쪽) · 카테고리 비율(가운데) · 넘어온 것(오른쪽). 아래는 피드만. 신문 머리기사처럼 한눈에 — 피드를 내리면 띠는 위로 같이 올라간다.'],
+  ruler: ['P3 왼쪽 날짜 자', '왼쪽에 한 달 1 ~ 31일 자. 결제가 있는 날은 점이고, 가까울수록 민트로 밝아지고, 놓친 날은 호박색으로 빛난다 — "밤하늘"을 PC 여백에 편다. 점을 누르면 그 날짜로 흐른다. 넘어온 것은 자 위에 "11월" 점으로, 카테고리는 합계 아래 접힌 한 줄(폰과 같다).'],
+};
+
+let body;
+if (aux === 'side') {
+  body = `<div class="body"><main class="col">${month}${sumBox}<section class="feed">${rows}</section></main>
+    <aside class="aux"><div class="sec"><span>11월에서 넘어온 것</span></div><div class="box carry"><div class="grow"><div style="font-weight:600">코드도우미 AI</div><div class="meta">11월 30일 · <span class="num">$20.00</span></div></div><button class="btn">확인</button></div>
+    <div class="sec"><span>카테고리</span><span>12월 예정 기준</span></div><div class="box">${bar}${cats.map(([c, v]) => `<div class="cat"><span><i class="dotc" style="background:var(--c-${CAT[c]})"></i>${c}</span><span class="num">${Math.round(v / M.total * 100)}%</span></div>`).join('')}</div></aside></div>`;
+} else if (aux === 'none') {
+  body = `<div class="body one"><main class="col">${month}${sumBox}${bar}${legend}<div style="height:18px"></div>${carryWide}<section class="feed">${rows}</section></main></div>`;
+} else if (aux === 'band') {
+  body = `<div class="band"><div>${month.replace('class="month"', 'class="month" style="padding-top:0"')}${sumBox}</div>
+      <div class="mid"><div class="label"><span>카테고리</span><span>12월 예정 기준</span></div>${bar}${legend}</div><div>${carryWide}</div></div>
+    <div class="body one"><main class="col"><section class="feed" style="margin-top:22px">${rows}</section></main></div>`;
+} else {
+  let ticks = '';
+  for (let d = 1; d <= M.days; d++) {
+    const p = M.pays.find(x => x.d === d), wk = M.dowOf(d) === 1;
+    const cls = d === M.today ? 'today' : p ? `pay ${p.state}` : wk ? 'wk' : '';
+    const near = p && p.state === 'left' ? Math.max(.25, 1 - (d - M.today) / 20).toFixed(2) : 0;
+    const lab = d === M.today ? '오늘 16' : p || wk || d === 1 || d === M.days ? d : '';
+    ticks += `<div class="tick ${cls}" style="--near:${near}" title="${p ? p.name : ''}">${lab}<i></i></div>`;
+  }
+  body = `<div class="body"><div class="rulerwrap"><div class="ruler"><div class="prev">11월 30일<br>코드도우미 AI<i></i></div>${ticks}</div></div>
+    <main class="col">${month}${sumBox}<div class="foldline"><span><i class="dotc" style="background:var(--c-violet)"></i>교육 48% · <i class="dotc" style="background:var(--c-blue)"></i>저장공간 19% · <i class="dotc" style="background:var(--c-indigo)"></i>업무 16% …</span><span>카테고리 ⌄</span></div>
+    <section class="feed">${rows}</section></main></div>`;
+}
+document.getElementById('app').outerHTML = `<div class="app desk">${head}${body}</div>${q.get('memo') === '0' ? '' : `<div class="note"><b>${NOTES[aux][0]}</b>${NOTES[aux][1]}</div>`}`;
+</script>
+</body></html>

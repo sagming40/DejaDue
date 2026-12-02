@@ -25,7 +25,7 @@
 | `?state=empty` | 데이터 0건일 때 |
 | `?state=quiet` | 홈 — 구독은 있는데 그 달 결제가 0건일 때 |
 | `?view=detail` | PC 구독 — 목록 대신 상세 페이지 |
-| `?sheet=이름` | 시트 · 대화상자 열기 — 화면마다 이름이 다르다(아래 표) |
+| `?sheet=이름` | 시트 · 대화상자 · 알림 열기 — 화면마다 이름이 다르다(아래 표) |
 | `?memo=0` | 노란 설명 메모 숨기기 |
 | `?edit=1` | 구독 폼을 수정 모드로 |
 | `?style=receipt` · `almanac` · `orbit` · `sticker` · `poster` · `notebook` | 디자인 시안 고르기(`HomeStyled`만, [styled.js](styled.js)) |
@@ -40,9 +40,10 @@
 | 파일 | 화면 | 시트 | DESIGN |
 |---|---|---|---|
 | [Flow.html](Flow.html) | 보드 — 흐름 · 상태 · PC를 한눈에 | | 1 · 2장 |
-| [Home.mobile.html](mobile/Home.mobile.html) · [desktop](desktop/Home.desktop.html) | **홈 — 한 달 세로 피드**(확인 시트 · 대화상자 포함) | `confirm` · `confirm-fx` · `edit` | 1 ~ 3장 |
+| [Home.mobile.html](mobile/Home.mobile.html) · [desktop](desktop/Home.desktop.html) | **홈 — 한 달 세로 피드**(확인 시트 · 대화상자 포함) | `confirm` · `confirm-fx` · `edit` · `skip`(되돌리기 알림) | 1 ~ 3장 |
 | [Styles.html](Styles.html) | 보드 — 디자인 시안 비교: A 영수증 · B 일력 · C 궤도 · D 딱지 · E 게시판 · F 가계부, 폰 · PC, 밝게 · 어둡게 | | 4장 |
 | [Kit.html](Kit.html) | 보드 — 화면 재료(갑 CDK + aria · 을 Spartan · 병 Angular Material)를 G1에 입혀 같은 확인 시트 · 부품 낱개로 비교 + 움직임 데모(브라우저 기본 ↔ Motion 스프링, 실제로 돈다). 정적 서버로 연다(`month.js`를 읽는다) | | 4장 |
+| [HomeAux.desktop.html](desktop/HomeAux.desktop.html) | PC 홈 보조 칸 대안(G1): `?aux=side`(지금 오른쪽 칸) · `none`(P1 한 칼럼) · `band`(P2 머리 띠) · `ruler`(P3 왼쪽 날짜 자). `?memo=0`으로 메모 숨김 | | 2 · 4장 |
 | [Tokens.html](Tokens.html) | 보드 — DESIGN 4장 남은 값: 색 대비(페이지가 값으로 직접 잼) · 간격 4px 단계 · 글자 크기 7단계 · 카테고리 팔레트 A 차분한 · B 선명한(색약 흉내 포함), 어둡게 · 밝게 | | 4장 |
 | [HomeStyled.mobile.html](mobile/HomeStyled.mobile.html) · [desktop](desktop/HomeStyled.desktop.html) | 홈에 디자인 시안을 입힌 것(공용 [styled.css](styled.css) · [styled.js](styled.js)). 글꼴은 CDN에서 받는다 | | 4장 |
 | [PcLayouts.html](PcLayouts.html) | 보드 — 배치 비교 8안: 지금 안(사이드바) · A · B · C · B+ · B2 · D · E · F | | 2장 |

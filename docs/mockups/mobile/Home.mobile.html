@@ -38,7 +38,7 @@
       <div data-busy>
         <div class="feed" id="feed"></div>
         <div class="memo">채택(decisions/0008) — 그냥 스크롤. 이번 달은 "오늘" 선 근처에서 시작한다. 결제 화면을 따로 두지 않아 탭이 3개다. 지난달 확인 필요는 어느 달을 보든 피드 위에 모은다(0건이면 없앤다). 카테고리 비율(F-08)은 접힌 한 줄을 눌러 편다 *(판단)*.</div>
-        <div class="memo">"냈음" → 확인 시트(실제 청구액). "건너뜀" → 시트 없이 바로. 지난 줄을 누르면 고치기 시트. 외화를 낸 줄은 금액 아래에 적용 환율 · 차이(%)를 붙인다. 앞날 줄은 저장된 회차가 아니라 계산한 예정이다.</div>
+        <div class="memo">"냈음" → 확인 시트(실제 청구액). "건너뜀" → 시트 없이 바로, 아래에 되돌리기 알림 5초(?sheet=skip). 지난 줄을 누르면 고치기 시트. 외화를 낸 줄은 금액 아래에 적용 환율 · 차이(%)를 붙인다. 앞날 줄은 저장된 회차가 아니라 계산한 예정이다.</div>
       </div>
     </div>
 
@@ -62,6 +62,9 @@
     <div class="btns"><span class="btn primary">냈음</span></div>
     <div class="memo">피드의 "냈음"이나 알림을 누르면 이 시트가 열린다. "건너뜀"(이번 회차는 청구되지 않음 — 일시정지 · 환불 등)은 피드에서 바로 누른다. 메모 칸은 접어 둔다.</div>
   </section>
+
+  <!-- 건너뜀 뒤 되돌리기 알림 -->
+  <section class="toast" data-sheet="skip"><span>건너뜀으로 기록했어요</span><span class="btn small">되돌리기</span></section>
 
   <!-- 외화 회차 확인 -->
   <section class="sheet" data-sheet="confirm-fx">

@@ -39,6 +39,6 @@
   const s = p.get('sheet');
   if (s) {
     document.querySelectorAll(`[data-sheet="${s}"]`).forEach(el => el.classList.add('open'));
-    document.querySelectorAll('.scrim').forEach(el => el.classList.add('open'));
+    if (!document.querySelector(`.toast[data-sheet="${s}"]`)) document.querySelectorAll('.scrim').forEach(el => el.classList.add('open')); // 알림은 화면을 가리지 않는다
   }
 })();
