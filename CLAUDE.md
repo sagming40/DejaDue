@@ -12,6 +12,7 @@
 | 목표 · 단계 · 진행 현황은? | [docs/PLAN.md](docs/PLAN.md) |
 | 무엇을 만들고 안 만드나? 외부 데이터(환율 · 웹 푸시 · 메일) 조건은? 구현 전에 따라가 볼 경우는? | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) |
 | 어떤 화면이 있고 어떻게 오가? 화면별 규칙은? | [docs/DESIGN.md](docs/DESIGN.md) · 그림은 [docs/mockups/](docs/mockups/README.md) |
+| 무엇을 어디에 왜 저장해? 무엇은 계산해? 4장 질문의 답은? | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) |
 | 왜 이 스택 · 이 방식으로 정했어? 칸별 버전은? | [docs/decisions/](docs/decisions/README.md) |
 | 끝난 단계에서 무슨 일이 있었어? | [docs/archive/](docs/archive/README.md) (단계별 DEVLOG) |
 
@@ -68,7 +69,8 @@
 | 기기 | 경로 | 비고 |
 |---|---|---|
 | 노트북 | `C:\_dev\DejaDue` | 2026-12-01 시작. .NET 11 SDK 설치 전 |
-| 집 PC · 회사 PC | 아직 클론 안 함 | 클론하면 여기 적는다 |
+| 회사 PC | `C:\_dev\DejaDue` | 2026-12-02 클론. 도구는 전역 DEVTOOLS.md "회사 PC" 절 |
+| 집 PC | 아직 클론 안 함 | 클론하면 여기 적는다 |
 
 ## 말투
 
