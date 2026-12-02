@@ -54,9 +54,9 @@
 | [LayoutBplus](desktop/LayoutBplus.desktop.html) · [HomeBplus.mobile.html](mobile/HomeBplus.mobile.html) | B+ — A의 숫자 세 개 + B의 타임라인 (PC · 폰 홈) | | 2장 |
 | [LayoutB2](desktop/LayoutB2.desktop.html) · [HomeB2.mobile.html](mobile/HomeB2.mobile.html) | B2 — B + 문장 한 줄 (PC · 폰 홈) | | 2장 |
 | [LayoutD](desktop/LayoutD.desktop.html) · [LayoutF](desktop/LayoutF.desktop.html) · 폰 [D](mobile/HomeD.mobile.html) · [F](mobile/HomeF.mobile.html) | D 달력 칸 · F 원형 시계 (같은 데이터 [month.js](month.js)). E는 채택해 홈이 됐다 | | 2장 |
-| [Login.mobile.html](mobile/Login.mobile.html) | 로그인 — 비밀번호 찾기 · 가입 링크. `?state=failed` · `unconfirmed` | | 1 · 3장 |
+| [Login.mobile.html](mobile/Login.mobile.html) | 로그인(아이디 + 비밀번호, 0013) — 아이디 찾기 · 비밀번호 찾기 · 가입 링크. `?state=failed` · `unconfirmed` | | 1 · 3장 |
 | [Signup.mobile.html](mobile/Signup.mobile.html) | 회원가입. `?state=closed`(가입 닫힘) · `sent` · `confirmed` · `badlink` | | 1 · 3장 |
-| [ForgotPassword.mobile.html](mobile/ForgotPassword.mobile.html) | 비밀번호 찾기 · 재설정. `?state=sent` · `reset` · `expired` | | 1 · 3장 |
+| [ForgotPassword.mobile.html](mobile/ForgotPassword.mobile.html) | 아이디 찾기 · 비밀번호 찾기 · 재설정. `?state=findid` · `findid-sent` · `sent` · `reset` · `expired` | | 1 · 3장 |
 | [Account.mobile.html](mobile/Account.mobile.html) | 계정 — 메일 · 비밀번호 바꾸기 · 다른 기기 로그아웃 · 로그아웃 · 탈퇴. `?state=pending` | `email` · `password` · `delete` | 1 · 3장 |
 | [Subscriptions.mobile.html](mobile/Subscriptions.mobile.html) · [desktop](desktop/Subscriptions.desktop.html) | 구독 목록(PC는 `?view=detail`로 상세 페이지) | | 1장 |
 | [SubscriptionDetail.mobile.html](mobile/SubscriptionDetail.mobile.html) | 구독 상세 | `price` · `status` | 1장 |

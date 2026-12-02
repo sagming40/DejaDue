@@ -7,23 +7,24 @@
   <main>
     <div class="sec"><span>로그인</span></div>
     <div class="card">
-      <a class="row" href="?sheet=email" data-write><span class="grow">로그인 메일<div class="sub">me@example.com</div><div class="sub" data-st="pending">new@example.com 확인 대기 · 다시 보내기</div></span><span>›</span></a>
+      <div class="row"><span class="grow">아이디<div class="sub">sagmin · 바꿀 수 없어요</div></span></div>
+      <a class="row" href="?sheet=email" data-write><span class="grow">메일<div class="sub">me@example.com</div><div class="sub" data-st="pending">new@example.com 확인 대기 · 다시 보내기</div></span><span>›</span></a>
       <a class="row" href="?sheet=password" data-write><span class="grow">비밀번호 바꾸기</span><span>›</span></a>
       <div class="row" data-write><span class="grow">다른 기기 모두 로그아웃<div class="sub">이 기기는 그대로</div></span></div>
       <div class="row"><span class="grow">로그아웃</span></div>
     </div>
-    <div class="memo">설정의 "계정" 줄이 여는 화면(/settings/account). ?state=pending — 새 메일 확인 대기(확인 전까지 옛 주소로 로그인 · 알림). 로그아웃해도 이 기기의 푸시는 그대로 *(판단)*.</div>
+    <div class="memo">설정의 "계정" 줄이 여는 화면(/settings/account). ?state=pending — 새 메일 확인 대기(확인 전까지 옛 주소로 찾기 메일 · 알림). 아이디는 보기만(0013). 로그아웃해도 이 기기의 푸시는 그대로 *(판단)*.</div>
 
     <div style="margin-top:40px;text-align:center"><a href="?sheet=delete" style="color:#a33" data-write>탈퇴</a></div>
   </main>
   <div class="scrim"></div>
 
   <section class="sheet" data-sheet="email">
-    <h3>로그인 메일 바꾸기</h3>
+    <h3>메일 바꾸기</h3>
     <div class="field"><label>새 메일</label><div class="input ph">new@example.com</div></div>
-    <div class="muted" style="margin:-6px 0 12px">새 주소로 확인 메일을 보내요. 확인하기 전까지는 지금 주소로 로그인해요.</div>
+    <div class="muted" style="margin:-6px 0 12px">새 주소로 확인 메일을 보내요. 확인하기 전까지는 지금 주소로 아이디 · 비밀번호 찾기 메일을 받아요.</div>
     <div class="btns"><span class="btn">취소</span><span class="btn primary">확인 메일 보내기</span></div>
-    <div class="memo">알림 메일 주소(설정 > 알림)는 따로다 — 처음에만 로그인 메일로 채운다(DATA_MODEL 2장).</div>
+    <div class="memo">알림 메일 주소(설정 > 알림)는 따로다 — 처음에만 가입 메일로 채운다(DATA_MODEL 2장).</div>
   </section>
 
   <section class="sheet" data-sheet="password">
