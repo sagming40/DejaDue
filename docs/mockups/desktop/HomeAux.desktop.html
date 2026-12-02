@@ -75,6 +75,7 @@ const NOTES = {
   side: ['지금 — 오른쪽 보조 칸', '가운데 피드 + 오른쪽에 카드 두 장(넘어온 것 · 카테고리). 사용자: "너무 클로드 같다" — 대화 옆에 붙은 패널처럼 읽힌다.'],
   none: ['P1 한 칼럼', '보조 칸을 없애고 폰 홈을 넓힌 것. 넘어온 것은 피드 맨 위 호박색 띠, 카테고리는 합계 아래 막대 + 범례 한 줄. 화면이 조용하고 폰과 같다. 대신 넓은 화면 양옆이 빈다.'],
   band: ['P2 머리 띠', '메뉴 바로 아래 넓은 띠 하나에 합계(왼쪽) · 카테고리 비율(가운데) · 넘어온 것(오른쪽). 아래는 피드만. 신문 머리기사처럼 한눈에 — 피드를 내리면 띠는 위로 같이 올라간다.'],
+  ruler2: ['PC 확정 후보 — P3 + 카테고리 띠', 'P3(왼쪽 날짜 자 · 넘어온 것은 자 위)에서 접힌 카테고리 한 줄만 막대 + 범례로 바꿔 늘 보이게 했다. 폰의 얇은 막대와 같은 부품이고, PC는 자리가 있어 범례까지 펼쳐 둔다.'],
   both: ['P2 + P3 — PC 제안', '머리 띠(합계 · 카테고리 비율 · 넘어온 것)에 왼쪽 날짜 자를 더했다. 띠는 피드를 내리면 같이 올라가고, 자는 왼쪽에 붙어 남아 "지금 한 달 중 어디쯤"을 계속 보여 준다. 넘어온 것은 띠에 이름을 두고 자 위에는 "11월" 점만 — 같은 말을 두 번 하지 않게.'],
   phone: ['폰 — 띠를 줄인 모양', '폰은 폭이 좁아 날짜 자를 세울 자리가 없다(카드마다 68px 날짜 칸이 이미 있다). 합계 아래 얇은 카테고리 막대를 늘 보이고, 누르면 범례가 펼쳐진다(?open=1). 넘어온 것은 피드 위 호박색 띠.'],
   ruler: ['P3 왼쪽 날짜 자', '왼쪽에 한 달 1 ~ 31일 자. 결제가 있는 날은 점이고, 가까울수록 민트로 밝아지고, 놓친 날은 호박색으로 빛난다 — "밤하늘"을 PC 여백에 편다. 점을 누르면 그 날짜로 흐른다. 넘어온 것은 자 위에 "11월" 점으로, 카테고리는 합계 아래 접힌 한 줄(폰과 같다).'],
@@ -96,6 +97,9 @@ if (aux === 'side') {
   body = `<div class="band"><div>${month.replace('class="month"', 'class="month" style="padding-top:0"')}${sumBox}</div>
       <div class="mid"><div class="label"><span>카테고리</span><span>12월 예정 기준</span></div>${bar}${legend}</div><div>${carryWide}</div></div>
     <div class="body">${ruler(false)}<main class="col"><section class="feed" style="margin-top:22px">${rows}</section></main></div>`;
+} else if (aux === 'ruler2') {
+  // P3 + 카테고리 띠 — 접힌 한 줄 대신 막대 + 범례를 합계 아래에 늘 보인다
+  body = `<div class="body">${ruler(true)}<main class="col">${month}${sumBox}${bar}${legend}<div style="height:10px"></div><section class="feed">${rows}</section></main></div>`;
 } else if (aux === 'phone') {
   // 폰 — 띠를 줄인 모양: 합계 아래 얇은 막대를 늘 보이고, 누르면 범례가 펼쳐진다(?open=1)
   const open = q.get('open') === '1';
