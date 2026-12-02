@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>보드 — PC 홈 보조 칸 대안 (G1)</title>
+<style>
+  body { margin: 0; padding: 24px; background: #05070B; color: #E8ECF4; font: 14px/1.5 "Pretendard Variable", "Malgun Gothic", sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p.lead { color: #8A93A6; margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, 512px); gap: 28px 24px; }
+  .cell h2 { font-size: 15px; margin: 0 0 4px; } .cell p { color: #8A93A6; font-size: 12.5px; margin: 0 0 8px; min-height: 38px; }
+  .frame { width: 512px; height: 336px; overflow: hidden; border-radius: 12px; border: 1px solid #1B2130; }
+  /* 1280 × 840 화면을 0.4배로 줄여 보여 준다 — 좁은 창에서는 한 줄에 하나씩 */
+  .frame iframe { width: 1280px; height: 840px; border: 0; transform: scale(.4); transform-origin: 0 0; }
+  .cell a { color: #5EEAD4; font-size: 12px; }
+</style></head>
+<body>
+<h1>PC 홈 — 보조 칸 대안 (G1 어둡게)</h1>
+<p class="lead">같은 12월 데이터를 네 배치로. 칸을 누르면(아래 링크) 한 화면을 크게 연다. 노란 메모는 크게 연 화면에만 있다.</p>
+<div class="grid">
+  <div class="cell"><h2>지금 — 오른쪽 보조 칸</h2><p>가운데 피드 + 오른쪽 카드 두 장. "너무 클로드 같다"(사용자).</p>
+    <div class="frame"><iframe src="desktop/HomeAux.desktop.html?aux=side&memo=0" loading="lazy"></iframe></div><a href="desktop/HomeAux.desktop.html?aux=side">크게 보기</a></div>
+  <div class="cell"><h2>P1 한 칼럼</h2><p>보조 칸 없이 폰 홈을 넓힌 것. 넘어온 것은 피드 위 호박색 띠, 카테고리는 합계 아래 막대 + 범례.</p>
+    <div class="frame"><iframe src="desktop/HomeAux.desktop.html?aux=none&memo=0" loading="lazy"></iframe></div><a href="desktop/HomeAux.desktop.html?aux=none">크게 보기</a></div>
+  <div class="cell"><h2>P2 머리 띠</h2><p>메뉴 아래 넓은 띠 하나에 합계 · 카테고리 비율 · 넘어온 것. 아래는 피드만.</p>
+    <div class="frame"><iframe src="desktop/HomeAux.desktop.html?aux=band&memo=0" loading="lazy"></iframe></div><a href="desktop/HomeAux.desktop.html?aux=band">크게 보기</a></div>
+  <div class="cell"><h2>P3 왼쪽 날짜 자 <span style="color:#5EEAD4;font-size:12px">(추천)</span></h2><p>왼쪽 1 ~ 31일 자 — 가까울수록 민트로 밝아지고 놓친 날은 호박색. 넘어온 것은 자 위 "11월" 점, 카테고리는 접힌 한 줄.</p>
+    <div class="frame"><iframe src="desktop/HomeAux.desktop.html?aux=ruler&memo=0" loading="lazy"></iframe></div><a href="desktop/HomeAux.desktop.html?aux=ruler">크게 보기</a></div>
+</div>
+</body></html>
