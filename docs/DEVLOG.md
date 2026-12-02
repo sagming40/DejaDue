@@ -7,9 +7,45 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — 설계 · 순서 확정(PLAN M2, decisions/0014), 3단계 EF Core + Identity 표 끝, 4단계 테스트 틀 차례 |
-| 다음에 할 일 | 테스트 틀(xUnit v3 + Testcontainers) · `ng new`(타이핑 학습 모드) → Identity 아이디 로그인 · 가입 · 찾기 · 탈퇴, Mailpit |
-| 기기별로 할 일 | 노트북 — .NET 11 SDK 설치(사용자가 직접, M2 전에). 회사 PC는 11.0.100 설치함(2026-12-02) |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 3개 끝(루트 · `server/` · EF Core + Identity 표) |
+| 다음에 할 일 | 4단계 테스트 틀(xUnit v3 + Testcontainers + `WebApplicationFactory`, 설명부터) → 5단계 계정 API(가입 · 메일 확인부터) |
+| 기기별로 할 일 | 노트북 — .NET 11 SDK 설치, 클론 당긴 뒤 `dotnet tool restore` · `.env` 만들기 · `dotnet user-secrets set`(연결 문자열) |
+
+---
+
+## 2026-12-02 (3) · M2 시작 — 설계 확정, 루트 · server/ · EF Core + Identity 표 (회사 PC)
+
+### 한 일
+- **.NET SDK 11.0.100 설치**(사용자, 공식 설치 파일) — release-metadata로 11.0 최신이 11.0.100(2026-11-10, STS, 지원 종료 2028-11-14)인 것을 보고 받음. `dotnet --list-sdks` 10.0.404 · 11.0.100. 전역 DEVTOOLS · CLAUDE.md(드라이브 사본 포함) 고침.
+- **M2 설계 · 순서 · 의존성** — 버전은 NuGet · npm · Docker Hub에서 다시 봄(2026-12-02). 사용자 확정: 계정 API는 `MapIdentityApi` 없이 직접, 메일은 대기 줄, 첫 계정은 가입을 잠깐 열어서, `user_settings` · NodaTime은 M3 → [decisions/0014](decisions/0014-account-api-handwritten.md), PLAN M2 작업 8개 · 완료 기준, ARCHITECTURE 5 · 10장.
+- **1단계 루트**(사용자 타이핑) — `global.json`(11.0.100, `latestFeature`) · `compose.yaml`(Postgres 18.7 `127.0.0.1:5442` · Mailpit v1.34) · `.env.example`. 관찰: 루트 · `docs/`에서 `dotnet --version` 11.0.100, db · mail `healthy`, `select version()` 18.7, `uuidv7()` 동작, `data_directory` `/var/lib/postgresql/18/docker`, Mailpit 8025 → 200, `.env`는 ignore · `.env.example`은 통과.
+- **2단계 `server/`**(사용자 타이핑) — `dotnet new sln`(`.slnx`) · `webapi --no-https`, 포트 5210, OpenAPI + Scalar, Problem Details, `/api` 묶음. 관찰: 빌드 경고 0, `/api/health` 200, `/scalar/` 200, `/api/nope` · `/nope` 404 `application/problem+json`. 예외 → 500(내부 메시지 숨김)은 스크래치에서.
+- **3단계 EF Core + Identity**(사용자 타이핑) — `dotnet-ef` 로컬 도구, `IdentityUserContext<AppUser, Guid>`(역할 표 없음), snake_case, 표 `users` · `user_claims` · `user_logins` · `user_tokens`, 아이디 · 메일 유일 인덱스, DB 상태 검사, 연결 문자열은 user-secrets. 관찰: 이력 `20261202063939_Initial`, `users` 인덱스 pk · ux 둘, health 200. 스크래치에서 겪음: 사용자 키 `uuid_extract_version` = 7(Npgsql이 만듦), DB 컨테이너를 멈추면 health 503.
+- 단계마다 Claude가 스크래치(`dotnet new` 결과 · 패키지 조합)를 먼저 돌려 보고 명령 · 코드를 보여 줌. 시험 DB · 시크릿은 지움.
+
+### [설계]
+- **사전 검증에서 발견**(aspnetcore main 소스, 2026-12-02): 보안 스탬프 검사 30분(→ 1분), 잠금 5회 · 5분, 토큰 1일, 쿠키 인증은 302 — .NET 10부터 JSON을 주고받는 Minimal API만 자동 401이라 `/api` 묶음에 `DisableCookieRedirect()`. 찾기 · 가입 응답 시간으로 계정이 새는 문제 → 메일 대기 줄. 가입 때 `DuplicateEmail` 오류가 0013 규칙을 깸 → `CreateAsync` 전에 가름. `SmtpClient`는 .NET 문서가 새 코드에 쓰지 말라 함 → MailKit.
+- **스크래치에서 발견**: Identity 기본 메일 인덱스(`EmailIndex`)는 유일이 아니다 → DB 유일 인덱스로(DATA_MODEL "메일 유일"). OpenAPI 문서가 3.2.0으로 나온다 — Orval이 읽는지 6단계에서.
+- 비밀값: 서버가 읽는 것은 `dotnet user-secrets`, Compose가 읽는 DB 비밀번호는 `.env`(ARCHITECTURE 8장). 키 형식은 UUID v7(DATA_MODEL 2장).
+- 처음 목록에 없던 패키지 둘을 사용자 확인 뒤 추가: `EFCore.NamingConventions` 11.0.0(2026-11-20) · `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` 11.0.0.
+
+### 막힌 것
+- **연결 문자열에 꺾쇠가 들어감** — 증상: 저장된 값이 `Password=<…>`. 원인: 안내에 쓴 `<…>` 자리표시를 그대로 감쌈. 해결: 꺾쇠 빼고 `set` 다시(같은 키라 덮어씀). 배운 것: 사용자가 칠 값 자리는 `여기에비밀번호`처럼 기호 없이 쓴다. 값은 출력하지 않고 파일을 읽어 "자리표시 · `.env`와 같은지"만 비교했다.
+- **마이그레이션 폴더가 소문자** — 증상: `Data/migrations`, 네임스페이스 `DejaDue.Api.Data.migrations`. 원인: `--output-dir`을 소문자로 침. 해결: `database update 0` → `migrations remove` → 빈 폴더 지움(Windows는 대소문자를 안 가려 남은 폴더를 다시 씀) → `migrations add` 다시. 배운 것: 처음 마이그레이션은 DB가 비어 있을 때 바로잡는 게 싸다.
+- `dotnet run`이 `ASPNETCORE_URLS`보다 `launchSettings.json`을 따라 5210에 떴다(스크래치 시험 중). 시험은 그 포트로 함.
+
+### 이번 세션 커밋
+- `c242b7c` docs: 회사 PC에 .NET SDK 11.0.100 설치
+- `a0bcb44` docs: M2 시작 — 계정 API는 직접, 메일은 대기 줄로(decisions/0014), PLAN M2
+- `20f3468` chore: 루트 — global.json · compose · .env.example
+- `3ff9b6d` docs: PLAN M2 루트 파일 ✓ · DEVLOG 현재 상태
+- `a0d19b6` feat(server): 솔루션 · API 프로젝트 — 상태 확인, OpenAPI + Scalar, Problem Details
+- `2c162e8` feat(server): EF Core + Identity 표 · 첫 마이그레이션, DB 상태 검사
+
+### 다음에 할 일
+- 4단계 테스트 틀 — Testcontainers · `WebApplicationFactory` 설명부터, 상태 확인 테스트 하나(Docker Desktop 켜 둘 것).
+- 5단계 계정 API — 가입 · 메일 확인 · 다시 보내기부터, 엔드포인트마다 테스트.
+- 노트북에서 이어갈 때: .NET 11 SDK 설치 → `dotnet tool restore` → `.env` · user-secrets.
 
 ---
 
