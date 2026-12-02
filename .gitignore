@@ -8,3 +8,10 @@
 # 기기별 로컬 설정 — 미리보기 서버 경로가 기기마다 다르다(DEVLOG 2026-12-01 (8))
 .claude/launch.json
 .claude/settings.local.json
+
+# .NET 빌드 결과 · 편집기 파일
+bin/
+obj/
+.vs/
+*.user
+TestResults/
