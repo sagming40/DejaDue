@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>보드 — 화면 재료 · 움직임 비교 (G1)</title>
+<!-- 글꼴은 시안용으로 CDN에서 받는다(HomeStyled와 같다). -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+<style>
+/* G1 어둡게 — DESIGN 4장 값. 세 재료 모두 이 값을 입힌다. */
+:root {
+  color-scheme: dark;
+  --bg: #090C12; --surface: #121722; --soft: #171D2A; --ink: #E8ECF4; --muted: #8A93A6; --line: #232A39;
+  --accent: #5EEAD4; --on-accent: #06231F; --warn: #FBBF24;
+  --font: "Pretendard Variable", "Malgun Gothic", sans-serif;
+  --display: "Noto Serif KR", "Nanum Myeongjo", Batang, serif;
+  --dur: 320ms;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+body { font: 14px/1.5 var(--font); color: var(--ink); background: #05070B; padding: 32px 28px 80px; -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+h1 { font-size: 22px; } h2 { font-size: 18px; margin: 48px 0 6px; } h3 { font-size: 15px; }
+.lead { color: var(--muted); max-width: 920px; margin-top: 6px; }
+.lead b { color: var(--ink); }
+.warnbox { border: 1px solid #3A3320; background: #17140B; color: #E9D9A8; border-radius: 12px; padding: 10px 14px; margin-top: 14px; max-width: 920px; font-size: 13px; }
+
+/* ── 보드 칸 ── */
+.cols { display: grid; grid-template-columns: repeat(3, 360px); gap: 28px; margin-top: 20px; }
+.colhead { margin-bottom: 10px; min-height: 64px; }
+.colhead .tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--on-accent); background: var(--accent); border-radius: 6px; padding: 1px 7px; margin-right: 6px; }
+.colhead p { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.phone { width: 360px; height: 640px; border-radius: 28px; border: 1px solid #1B2130; background: var(--bg); position: relative; overflow: hidden; }
+.parts { width: 360px; margin-top: 14px; background: var(--bg); border: 1px solid #1B2130; border-radius: 20px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.parts .cap { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+
+/* 시트 뒤에 깔린 흐린 피드 */
+.under { padding: 18px 16px; opacity: .35; filter: saturate(.6); }
+.under .total { font-family: var(--display); font-weight: 900; font-size: 40px; }
+.under .r { display: flex; border: 1px solid var(--line); border-radius: 18px; margin-top: 10px; height: 64px; background: var(--surface); }
+.under .r i { width: 68px; border-right: 1px solid var(--line); }
+.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+
+/* ════ 갑 — CDK + @angular/aria + Tailwind, 모양은 우리가 다 그림 ════ */
+.own .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 10px 18px 22px; }
+.own .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 14px; }
+.own h3 { font-size: 16px; } .own h3 small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+.own .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.own label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.own .in { height: 46px; width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); padding: 0 12px; display: flex; align-items: center; }
+.own .in.focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.own .in.ph { color: #5B6478; }
+.own .note { font-size: 12px; color: var(--muted); margin: 10px 0 12px; line-height: 1.6; }
+.own .note b { color: var(--accent); font-weight: 600; }
+.own .sel { justify-content: space-between; }
+.own .btns { display: flex; gap: 8px; margin-top: 16px; } .own .btns > * { flex: 1; }
+.own .btn { height: 46px; border-radius: 12px; border: 1px solid var(--line); font-weight: 700; }
+.own .btn.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.own .list { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 6px; }
+.own .list div { padding: 9px 10px; border-radius: 9px; display: flex; justify-content: space-between; }
+.own .list .on { background: var(--soft); color: var(--accent); font-weight: 700; }
+.own input[type=date] { height: 46px; width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); padding: 0 12px; color-scheme: dark; }
+.own .sw { display: flex; align-items: center; justify-content: space-between; }
+.own .switch { width: 46px; height: 28px; border-radius: 14px; background: var(--line); position: relative; }
+.own .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: all .2s; }
+.own .switch.on { background: color-mix(in srgb, var(--accent) 35%, var(--line)); } .own .switch.on::after { left: 21px; background: var(--accent); }
+.own .toast { display: flex; justify-content: space-between; align-items: center; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.own .toast button { color: var(--accent); font-weight: 700; }
+
+/* ════ 을 — Spartan(brain 동작 + helm 복사 코드), shadcn 모양에 G1 변수 ════ */
+.sp { --radius: 10px; }
+.sp .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 20px 18px 22px; border-radius: 14px 14px 0 0; }
+.sp .x { position: absolute; right: 14px; top: 14px; width: 22px; height: 22px; border-radius: 4px; color: var(--muted); display: grid; place-items: center; font-size: 15px; opacity: .8; }
+.sp h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; } .sp .desc { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.sp .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.sp label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.sp .in { height: 36px; width: 100%; border-radius: calc(var(--radius) - 2px); border: 1px solid var(--line); background: color-mix(in srgb, var(--line) 30%, transparent); padding: 0 10px; display: flex; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,.25); font-size: 14px; }
+.sp .in.focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+.sp .in.ph { color: var(--muted); }
+.sp .note { font-size: 12px; color: var(--muted); margin: 8px 0 12px; line-height: 1.6; }
+.sp .note b { color: var(--accent); font-weight: 600; }
+.sp .sel { justify-content: space-between; } .sp .chev { width: 14px; height: 14px; opacity: .55; }
+.sp .foot { display: flex; gap: 8px; margin-top: 18px; justify-content: flex-end; }
+.sp .btn { height: 36px; padding: 0 16px; border-radius: calc(var(--radius) - 2px); border: 1px solid var(--line); font-weight: 500; background: color-mix(in srgb, var(--line) 30%, transparent); }
+.sp .btn.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.sp .pop { border: 1px solid var(--line); border-radius: calc(var(--radius) - 2px); background: var(--surface); padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.sp .pop div { padding: 6px 8px; border-radius: 4px; display: flex; justify-content: space-between; font-size: 14px; }
+.sp .pop .hov { background: var(--soft); }
+.sp .pop .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px; padding: 8px; }
+.sp .cal i { font-style: normal; color: var(--muted); font-size: 11px; padding: 4px 0; }
+.sp .cal span { height: 30px; display: grid; place-items: center; border-radius: 6px; }
+.sp .cal .sel2 { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.sp .cal .tod { background: var(--soft); }
+.sp .sw { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500; }
+.sp .switch { width: 32px; height: 18px; border-radius: 9px; background: var(--line); position: relative; }
+.sp .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); }
+.sp .switch.on { background: var(--accent); } .sp .switch.on::after { left: 16px; background: var(--on-accent); }
+.sp .toast { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; box-shadow: 0 4px 12px rgba(0,0,0,.4); display: flex; gap: 10px; align-items: center; }
+.sp .toast .t { flex: 1; } .sp .toast .t b { display: block; font-size: 13px; font-weight: 600; } .sp .toast .t span { font-size: 12px; color: var(--muted); }
+.sp .toast button { height: 24px; padding: 0 8px; border-radius: 4px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 500; }
+
+/* ════ 병 — Angular Material 22(M3) + mat.theme(민트 팔레트) ════
+   M3는 씨앗 색에서 톤 팔레트를 만들어 쓴다 → 바탕 · 면이 약간 민트로 물든다. 아래 값은 그 느낌을 흉내 낸 것 *(판단)*. */
+.mat { --m-surface: #0F1514; --m-cont: #1B2120; --m-cont-hi: #252B2A; --m-primary: #80D5C8; --m-on-primary: #003731; --m-outline: #899390; --m-sec-cont: #334B47; --m-inv: #DDE4E2; --m-on-inv: #2B3230; }
+.mat .phone { background: var(--m-surface); }
+.mat .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--m-cont); border-radius: 28px 28px 0 0; padding: 8px 16px 20px; }
+.mat .grab { width: 32px; height: 4px; border-radius: 2px; background: var(--m-outline); opacity: .5; margin: 10px auto 18px; }
+.mat h3 { font-size: 22px; font-weight: 400; letter-spacing: 0; }
+.mat .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.mat .ff { height: 56px; background: var(--m-cont-hi); border-radius: 4px 4px 0 0; border-bottom: 1px solid var(--m-outline); padding: 8px 12px 0 16px; position: relative; }
+.mat .ff small { display: block; font-size: 12px; color: #BEC9C6; line-height: 1.2; }
+.mat .ff span { font-size: 16px; }
+.mat .ff.focus { border-bottom: 2px solid var(--m-primary); } .mat .ff.focus small { color: var(--m-primary); }
+.mat .ff.ph { padding-top: 0; display: flex; align-items: center; color: #BEC9C6; font-size: 16px; }
+.mat .ff .tri { position: absolute; right: 14px; top: 26px; border: 5px solid transparent; border-top-color: #BEC9C6; }
+.mat .ff .ico { position: absolute; right: 8px; top: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #BEC9C6; }
+.mat .hint { font-size: 12px; color: #BEC9C6; padding: 4px 16px 0; }
+.mat .note { font-size: 14px; color: #BEC9C6; margin: 12px 0 10px; line-height: 1.5; }
+.mat .foot { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+.mat .btn { height: 40px; padding: 0 24px; border-radius: 20px; font-weight: 500; color: var(--m-primary); letter-spacing: .01em; }
+.mat .btn.pri { background: var(--m-primary); color: var(--m-on-primary); }
+.mat .panel { background: var(--m-cont); border-radius: 4px; padding: 8px 0; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.mat .panel div { height: 48px; padding: 0 16px; display: flex; align-items: center; font-size: 16px; }
+.mat .panel .on { background: var(--m-sec-cont); }
+.mat .calm { background: var(--m-cont-hi); border-radius: 16px; padding: 12px; }
+.mat .calm .hd { display: flex; justify-content: space-between; font-size: 14px; color: #BEC9C6; padding: 0 4px 8px; }
+.mat .calm .g { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; }
+.mat .calm .g i { font-style: normal; color: #BEC9C6; padding: 4px 0; }
+.mat .calm .g span { height: 32px; display: grid; place-items: center; border-radius: 50%; margin: 1px 4px; }
+.mat .calm .g .s { background: var(--m-primary); color: var(--m-on-primary); }
+.mat .calm .g .t { border: 1px solid var(--m-primary); color: var(--m-primary); }
+.mat .sw { display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+.mat .switch { width: 52px; height: 32px; border-radius: 16px; border: 2px solid var(--m-outline); background: var(--m-cont-hi); position: relative; }
+.mat .switch::after { content: ""; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--m-outline); }
+.mat .switch.on { background: var(--m-primary); border-color: var(--m-primary); }
+.mat .switch.on::after { content: "✓"; font-size: 14px; display: grid; place-items: center; top: 2px; left: 22px; width: 24px; height: 24px; background: var(--m-on-primary); color: var(--m-primary); }
+.mat .snack { background: var(--m-inv); color: var(--m-on-inv); border-radius: 4px; padding: 6px 8px 6px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+.mat .snack button { color: #006A60; font-weight: 500; height: 36px; padding: 0 12px; border-radius: 18px; }
+
+/* ── 사실 표 ── */
+table { border-collapse: collapse; margin-top: 22px; width: 1136px; font-size: 13px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid #1B2130; }
+thead th { color: var(--muted); font-weight: 700; font-size: 12px; }
+tbody th { color: var(--muted); font-weight: 600; width: 150px; }
+td.pick { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+td em { color: var(--muted); font-style: normal; font-size: 12px; }
+
+/* ════ 움직임 데모 ════ */
+.motion { display: grid; grid-template-columns: 360px 1fr; gap: 32px; margin-top: 20px; align-items: start; }
+.ctl { display: grid; gap: 14px; max-width: 700px; }
+.ctl fieldset { border: 1px solid #1B2130; border-radius: 14px; padding: 12px 14px; }
+.ctl legend { font-size: 12px; color: var(--muted); font-weight: 700; padding: 0 6px; }
+.ctl .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.ctl label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.ctl input[type=radio], .ctl input[type=checkbox], .ctl input[type=range] { accent-color: var(--accent); }
+.act { display: grid; grid-template-columns: 150px 1fr; gap: 10px 14px; align-items: start; }
+.act button { height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; text-align: left; padding: 0 12px; }
+.act button:hover { border-color: var(--accent); }
+.act p { color: var(--muted); font-size: 12.5px; padding-top: 2px; }
+.act p b { color: var(--ink); font-weight: 600; } .act p code { color: var(--accent); font-size: 12px; }
+#status { font-size: 12px; color: var(--muted); }
+
+/* 데모 폰 안 — HomeStyled G1과 같은 생김새를 줄여서 */
+#demo { display: flex; flex-direction: column; }
+#demo .bar { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex: none; border-bottom: 1px solid var(--line); }
+#demo .bar .mon { font-family: var(--display); font-weight: 900; font-size: 17px; display: flex; gap: 12px; align-items: center; }
+#demo .bar .mon button { color: var(--muted); font-size: 18px; width: 26px; }
+#demo .bar small { font-size: 11px; color: var(--muted); }
+#scroller { flex: 1; overflow-y: auto; padding: 0 16px 24px; scrollbar-width: none; }
+#page { view-transition-name: month-page; }
+.dsum { padding: 16px 0 10px; } .dsum .l { font-size: 12px; color: var(--muted); }
+.dsum .t { font-family: var(--display); font-weight: 900; font-size: 40px; line-height: 1.15; }
+.dsum .t small { font-family: var(--font); font-size: 18px; font-weight: 600; margin-left: 2px; }
+.dsum p { color: var(--muted); font-size: 13px; } .dsum p b { color: var(--ink); }
+.dsum .need { color: var(--warn); font-weight: 700; font-size: 13px; transition: opacity var(--dur); }
+.dfeed { position: relative; padding-left: 26px; margin-top: 8px; }
+.dfeed::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: linear-gradient(var(--line), var(--accent)); }
+.drow { position: relative; display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 10px;
+  transition: border-color var(--dur) ease, background-color var(--dur) ease, color var(--dur) ease, box-shadow var(--dur) ease; }
+.drow::before { content: ""; position: absolute; left: -25px; top: 26px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line);
+  transition: all var(--dur) ease; }
+.drow .d { width: 64px; flex: none; text-align: center; padding: 10px 0 8px; border-right: 1px solid var(--line); transition: color var(--dur) ease, border-color var(--dur) ease; }
+.drow .d b { display: block; font-family: var(--display); font-weight: 900; font-size: 28px; line-height: 1.05; }
+.drow .d span { font-size: 11px; font-weight: 700; opacity: .75; }
+.drow .e { flex: 1; min-width: 0; padding: 10px 12px; align-self: center; }
+.drow .top { display: flex; justify-content: space-between; gap: 8px; } .drow .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drow .amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.drow .meta { font-size: 12px; color: var(--muted); } .drow .meta em { font-style: normal; font-weight: 700; }
+.drow .acts { display: flex; gap: 6px; margin-top: 8px; overflow: hidden; transition: max-height var(--dur) ease, opacity var(--dur) ease, margin var(--dur) ease; max-height: 40px; }
+.drow .acts button { flex: 1; height: 32px; border-radius: 10px; border: 1px solid var(--line); font-weight: 600; font-size: 13px; }
+.drow .acts .pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.drow.left { border-color: color-mix(in srgb, var(--accent) calc(var(--near) * 60%), var(--line)); }
+.drow.left::before { border-color: var(--accent); background: var(--accent); opacity: var(--near); box-shadow: 0 0 0 calc(var(--near) * 8px) color-mix(in srgb, var(--accent) 18%, transparent); }
+.drow.left .d { color: color-mix(in srgb, var(--accent) calc(var(--near) * 100%), var(--muted)); }
+.drow.wait { border-color: var(--warn); box-shadow: 0 0 18px color-mix(in srgb, var(--warn) 25%, transparent); }
+.drow.wait::before { border-color: var(--warn); background: var(--warn); box-shadow: 0 0 0 6px color-mix(in srgb, var(--warn) 18%, transparent); }
+.drow.wait .d { color: var(--warn); border-right-color: color-mix(in srgb, var(--warn) 40%, var(--line)); } .drow.wait .meta em { color: var(--warn); }
+.drow.paid { background: transparent; color: var(--muted); } .drow.paid .nm { font-weight: 500; }
+.drow:not(.wait) .acts { max-height: 0; opacity: 0; margin-top: 0; }
+.dnow { display: flex; align-items: center; gap: 10px; margin: 10px 0 10px -26px; font-family: var(--display); font-weight: 900; font-size: 13px; color: var(--accent); }
+.dnow::before, .dnow::after { content: ""; flex: 1; border-top: 2px solid var(--accent); box-shadow: 0 0 12px var(--accent); } .dnow::before { flex: 0 0 12px; }
+
+/* 시트 — 브라우저 기본: @starting-style로 아래에서 올라온다 */
+#dsheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 10px 18px 22px; z-index: 3;
+  transform: translateY(0); transition: transform var(--dur) cubic-bezier(.2, .8, .2, 1), display var(--dur) allow-discrete; }
+#dsheet[hidden] { display: none; transform: translateY(105%); }
+@starting-style { #dsheet { transform: translateY(105%); } }
+#dscrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); z-index: 2; opacity: 1; transition: opacity var(--dur), display var(--dur) allow-discrete; }
+#dscrim[hidden] { display: none; opacity: 0; }
+@starting-style { #dscrim { opacity: 0; } }
+#dsheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 14px; }
+#dsheet label { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; }
+#dsheet .in { height: 46px; border-radius: 12px; border: 1px solid var(--accent); background: var(--soft); padding: 0 12px; display: flex; align-items: center; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+#dsheet .ok { margin-top: 16px; width: 100%; height: 46px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+/* 달 넘기기 — View Transitions. 넘긴 쪽으로 밀린다 */
+::view-transition-old(month-page) { animation: var(--dur) cubic-bezier(.4, 0, .2, 1) both vt-out; }
+::view-transition-new(month-page) { animation: var(--dur) cubic-bezier(.2, .8, .2, 1) both vt-in; }
+@keyframes vt-out { to { transform: translateX(calc(var(--dir, 1) * -40px)); opacity: 0; } }
+@keyframes vt-in { from { transform: translateX(calc(var(--dir, 1) * 40px)); opacity: 0; } }
+
+/* 움직임 줄이기 — 기기 설정이 켜져 있거나 흉내 체크를 켜면 */
+@media (prefers-reduced-motion: reduce) { :root { --dur: 0ms; } }
+body.reduce { --dur: 0ms; }
+</style></head>
+<body>
+
+<h1>화면 재료 · 움직임 비교 — G1(어둡게)을 입혀서</h1>
+<p class="lead">같은 <b>외화 확인 시트</b>와 부품 낱개(고르기 · 날짜 · 스위치 · 알림)를 세 재료로 그렸다. 셋 다 DESIGN 4장 값(바탕 <code>#090C12</code> · 면 <code>#121722</code> · 민트 <code>#5EEAD4</code>)을 입혔다 — 기본값끼리가 아니라 <b>우리 디자인을 입힌 뒤에 무엇이 남는지</b>를 본다(전역 mockups 규칙).</p>
+<p class="warnbox">⚠ 위쪽 세 칸은 라이브러리를 깔아 띄운 화면이 아니다. 각 라이브러리 공식 문서의 데모 생김새(Spartan은 shadcn 모양, Material은 M3 기본 모양)를 기억해 G1 값으로 다시 그린 것이다 *(판단)*. 크기 · 모서리 같은 숫자는 근사치다. 아래쪽 <b>움직임 데모는 실제로 돈다</b> — 브라우저 기본 기능 그대로, 또는 Motion을 CDN에서 받아 돌린다.</p>
+
+<h2>1. 화면 재료</h2>
+<div class="cols">
+
+  <!-- 갑 -->
+  <div class="own">
+    <div class="colhead"><h3><span class="tag">갑</span>CDK + @angular/aria + Tailwind</h3>
+      <p>동작만 받고 모양은 전부 우리가 그린다. 날짜 · 스위치 · 알림은 부품이 없어 브라우저 기본 입력이나 직접 만든 것.</p></div>
+    <div class="phone">
+      <div class="under"><div class="total">186,350</div><div class="r"><i></i></div><div class="r"><i></i></div><div class="r"><i></i></div></div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h3>코드도우미 AI<small>11월 30일</small></h3>
+        <div class="two">
+          <div><label>원 통화 금액</label><div class="in num">$20.00</div></div>
+          <div><label>실제 원화 청구액</label><div class="in focus ph">카드 명세서 금액</div></div>
+        </div>
+        <p class="note">예정 환산 <b class="num">29,120원</b> · 12/16 매매기준율 1,456.0<br>입력하면 실제 적용 환율 · 차이를 바로 보여 줘요</p>
+        <label>결제수단</label><div class="in sel"><span>신한 해외</span><span>▾</span></div>
+        <div class="btns"><button class="btn">건너뜀</button><button class="btn pri">냈음</button></div>
+      </div>
+    </div>
+    <div class="parts">
+      <div><div class="cap">고르기 — aria listbox, 모양은 우리 것</div>
+        <div class="list"><div>국민 체크</div><div class="on">신한 해외 <span>✓</span></div><div>현금</div></div></div>
+      <div><div class="cap">날짜 — 브라우저 기본 &lt;input type=date&gt; (진짜, 눌러 봐)</div><input type="date" value="2026-12-20"></div>
+      <div><div class="cap">스위치 — 직접(체크박스 + CSS)</div><div class="sw"><span>결제 3일 전 알림</span><div class="switch on"></div></div></div>
+      <div><div class="cap">알림 — 직접(CDK overlay에 띄움)</div><div class="toast"><span>코드도우미 AI · 냈음</span><button>되돌리기</button></div></div>
+    </div>
+  </div>
+
+  <!-- 을 -->
+  <div class="sp">
+    <div class="colhead"><h3><span class="tag">을</span>Spartan — brain + helm(복사 코드)</h3>
+      <p>동작은 패키지(brain), 모양은 CLI가 내 프로젝트에 복사해 주는 Tailwind 코드(helm). shadcn 생김새에 G1 변수를 꽂았다.</p></div>
+    <div class="phone">
+      <div class="under"><div class="total">186,350</div><div class="r"><i></i></div><div class="r"><i></i></div><div class="r"><i></i></div></div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <span class="x">✕</span>
+        <h3>코드도우미 AI</h3><p class="desc">11월 30일 회차를 확인해요</p>
+        <div class="two">
+          <div><label>원 통화 금액</label><div class="in num">$20.00</div></div>
+          <div><label>실제 원화 청구액</label><div class="in focus ph">카드 명세서 금액</div></div>
+        </div>
+        <p class="note">예정 환산 <b class="num">29,120원</b> · 12/16 매매기준율 1,456.0</p>
+        <label>결제수단</label>
+        <div class="in sel"><span>신한 해외</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+        <div class="foot"><button class="btn">건너뜀</button><button class="btn pri">냈음</button></div>
+      </div>
+    </div>
+    <div class="parts">
+      <div><div class="cap">고르기 — select(팝오버 목록)</div>
+        <div class="pop"><div>국민 체크</div><div class="hov">신한 해외 <span>✓</span></div><div>현금</div></div></div>
+      <div><div class="cap">날짜 — date picker(팝오버 + 달력)</div>
+        <div class="pop"><div class="cal"><i>일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i>토</i>
+          <span>13</span><span>14</span><span>15</span><span class="tod">16</span><span>17</span><span>18</span><span>19</span>
+          <span class="sel2">20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span></div></div></div>
+      <div><div class="cap">스위치</div><div class="sw"><span>결제 3일 전 알림</span><div class="switch on"></div></div></div>
+      <div><div class="cap">알림 — sonner</div><div class="toast"><div class="t"><b>냈음으로 기록했어요</b><span>코드도우미 AI · 11월 30일</span></div><button>되돌리기</button></div></div>
+    </div>
+  </div>
+
+  <!-- 병 -->
+  <div class="mat">
+    <div class="colhead"><h3><span class="tag">병</span>Angular Material 22 (M3)</h3>
+      <p>모양 + 동작 완제품. 색 · 글꼴 · 밀도는 <code>mat.theme</code>로, 세부는 토큰 덮어쓰기로 바꾼다. 민트를 씨앗으로 준 모습.</p></div>
+    <div class="phone">
+      <div class="under"><div class="total">186,350</div><div class="r"><i></i></div><div class="r"><i></i></div><div class="r"><i></i></div></div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h3>코드도우미 AI · 11월 30일</h3>
+        <div class="two">
+          <div class="ff"><small>원 통화 금액</small><span class="num">$20.00</span></div>
+          <div class="ff focus"><small>실제 원화 청구액</small><span>&nbsp;</span></div>
+        </div>
+        <p class="hint">카드 명세서 금액</p>
+        <p class="note">예정 환산 29,120원 · 12/16 매매기준율 1,456.0</p>
+        <div class="ff"><small>결제수단</small><span>신한 해외</span><i class="tri"></i></div>
+        <div class="foot"><button class="btn">건너뜀</button><button class="btn pri">냈음</button></div>
+      </div>
+    </div>
+    <div class="parts" style="background: var(--m-surface)">
+      <div><div class="cap">고르기 — mat-select 패널</div>
+        <div class="panel"><div>국민 체크</div><div class="on">신한 해외</div><div>현금</div></div></div>
+      <div><div class="cap">날짜 — datepicker</div>
+        <div class="calm"><div class="hd"><span>2026년 12월 ▾</span><span>‹ &nbsp; ›</span></div><div class="g"><i>일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i>토</i>
+          <span>13</span><span>14</span><span>15</span><span class="t">16</span><span>17</span><span>18</span><span>19</span>
+          <span class="s">20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span></div></div></div>
+      <div><div class="cap">스위치 — slide-toggle</div><div class="sw"><span>결제 3일 전 알림</span><div class="switch on"></div></div></div>
+      <div><div class="cap">알림 — snack-bar(M3는 반전 색이라 어두운 화면에 밝게 뜬다)</div><div class="snack"><span>냈음으로 기록했어요</span><button>되돌리기</button></div></div>
+    </div>
+  </div>
+</div>
+
+<table>
+  <thead><tr><th></th><th>갑 CDK + aria + Tailwind</th><th>을 Spartan</th><th>병 Angular Material</th></tr></thead>
+  <tbody>
+    <tr><th>버전 · Angular 22</th><td>22.3.0 — Angular와 같이 간다</td><td class="pick">brain · cli 1.11.1 (2026-11-30). peer <code>@angular/core &gt;=21 &lt;23</code>, <code>tailwindcss &gt;=4</code>. 공식 방침: 최신 메이저 둘 지원, 22는 2027-05까지</td><td>22.3.0 — Angular와 같이 간다</td></tr>
+    <tr><th>활동 · 규모</th><td>cdk 주 560만 · aria 주 22만. 저장소 angular/components 별 2.5만</td><td class="pick">brain 주 16만, 저장소 별 3천 · MIT · 마지막 push 2026-12-01. 부품 55개 이상</td><td>주 316만 · 같은 저장소</td></tr>
+    <tr><th>우리에게 필요한 부품<br><em>시트 · 대화상자 · 고르기 · 날짜 · 스위치 · 알림 · 분할 버튼</em></th>
+      <td>dialog · overlay · listbox · combobox · menu · tabs · accordion은 있다. <b>날짜 · 스위치 · 알림 · 시트 모양은 없다</b> → 브라우저 기본 입력 + 직접</td>
+      <td class="pick">sheet · drawer · dialog · alert-dialog · select · native-select · date-picker · calendar · switch · sonner(알림) · toggle-group · input-otp 다 있다. Signal Forms 안내도 있다</td>
+      <td>bottom-sheet · dialog · select · datepicker · timepicker · slide-toggle · snack-bar · button-toggle 다 있다</td></tr>
+    <tr><th>G1 입히는 법</th><td>처음부터 우리 Tailwind 클래스. 남는 모양이 없다</td>
+      <td class="pick">CSS 변수(<code>--background</code> · <code>--primary</code> · <code>--radius</code> …)에 G1 값을 꽂으면 전체가 바뀐다(공식 Theming 문서). 모양 코드는 내 파일이라 직접 고친다</td>
+      <td>Sass <code>mat.theme</code>(팔레트 · 글꼴 · 밀도) + <code>mat.theme-overrides</code>로 시스템 토큰. 씨앗 색에서 톤을 만들어 <b>정확한 hex를 쓰려면 토큰을 하나씩 덮어야</b> 한다</td></tr>
+    <tr><th>입힌 뒤 남는 것</th><td>없음 — 대신 다 만들어야 한다</td><td class="pick">shadcn 특유의 작은 높이(36px) · 얇은 테두리 · 그림자. 폰용으로 높이를 키우는 건 helm 코드 한 곳씩</td>
+      <td>채운 입력칸(밑줄 · 떠오르는 라벨) · 알약 버튼 · 반전 색 알림 · 물결(ripple). "Material 앱"으로 읽힌다 — 0009가 피하려던 "흔한 모양"</td></tr>
+    <tr><th>익히는 것 <em>(타이핑 학습)</em></th><td>접근성 · 포커스 · 오버레이를 CDK로 직접 붙여 보며 제일 깊이 배운다. 대신 부품 하나하나가 일이다</td>
+      <td class="pick">helm 코드가 내 저장소에 생겨 "Angular 부품이 이렇게 짜여 있구나"를 읽고 고친다. brain 안쪽(동작)은 패키지</td><td>쓰는 법을 배우지 부품 짜는 법은 안 보인다</td></tr>
+    <tr><th>감수할 것</th><td>날짜 고르기를 브라우저 기본으로 하면 PC · 폰 생김새가 다르다(Android는 오히려 익숙하다)</td>
+      <td class="pick">작은 프로젝트(별 3천) — 막히면 공식 문서 · Discord. Angular 23이 나오면 Spartan이 따라올 때까지 올리기를 기다린다. 복사한 helm 코드 업데이트는 내가 챙긴다</td><td>번들이 가장 크다 <em>(판단, 재지 않음)</em></td></tr>
+  </tbody>
+</table>
+<p class="lead" style="margin-top:10px">빠진 후보: <b>PrimeNG 22.1.6</b> — 22부터 PrimeUI 라이선스로 바뀌어 개인도 무료 Community 라이선스를 해마다 갱신하고 <b>라이선스 키</b>를 넣어야 한다(패키지 LICENSE.md, 2026-12-02). 공개 저장소에 키를 둘 곳이 마땅치 않다. <b>ng-zorro-antd 22.2.1</b>은 Ant Design 모양이 강하고, <b>flowbite-angular 21.0.0</b>은 Angular 22를 아직 지원하지 않는다(peer <code>&lt;22</code>). <b>daisyUI 5.8.3</b>은 CSS만이라 갑 · 을 어느 쪽에도 얹을 수 있지만 G1과 겹쳐 쓸 이유가 적다 <em>(판단)</em>.</p>
+
+<h2>2. 움직임 — 실제로 돈다</h2>
+<p class="lead">DESIGN 4장의 움직임 셋(오늘로 흐르기 · 빛 꺼짐 · 달 넘기기)에 시트 열기를 더했다. <b>브라우저 기본</b>(CSS transition · <code>@starting-style</code> · View Transitions · smooth scroll)과 <b>Motion 14.14 스프링</b>을 바꿔 가며 눌러 본다. Angular에서 무엇으로 붙는지는 각 줄에.</p>
+<div class="motion">
+  <div class="phone" id="demo">
+    <div class="bar"><span class="mon"><button id="prev">‹</button><span id="mname">12월</span><button id="next">›</button></span><small>환율 12/16 기준</small></div>
+    <div id="scroller"><div id="page"></div></div>
+    <div id="dscrim" hidden></div>
+    <div id="dsheet" hidden><div class="grab"></div><b>온라인 강의 패스 · 12월 10일</b><label>실제 청구액</label><div class="in num">89,000원</div><button class="ok" id="sheetOk">냈음</button></div>
+  </div>
+  <div class="ctl">
+    <fieldset><legend>엔진</legend><div class="row">
+      <label><input type="radio" name="eng" value="css" checked> 브라우저 기본</label>
+      <label><input type="radio" name="eng" value="motion"> Motion 스프링 <span id="mstat" style="color:var(--muted);font-size:12px"></span></label>
+    </div></fieldset>
+    <fieldset><legend>길이 · 줄이기</legend><div class="row">
+      <label>길이 <input type="range" id="dur" min="120" max="700" step="20" value="320"> <span id="durv" class="num">320ms</span></label>
+      <label><input type="checkbox" id="reduce"> 움직임 줄이기 흉내 (기기 설정이 켜져 있으면 늘 꺼짐)</label>
+    </div></fieldset>
+    <div class="act">
+      <button id="aOpen">① 홈 열기</button><p>맨 위에서 시작해 <b>"오늘" 선으로 흘러가 멈춘다</b>. 기본은 <code>scrollIntoView({behavior:'smooth'})</code> — 길이를 브라우저가 정해 위 길이 막대가 안 먹는다. Motion은 길이 · 스프링을 우리가 정한다.</p>
+      <button id="aConfirm">② 확인하기</button><p>확인 필요(호박색) 줄의 <b>빛이 꺼진다</b> → 회색. 기본은 클래스만 바꾸고 CSS transition — Angular에서는 <code>[class.paid]</code> 바인딩 하나. 다시 누르면 되돌린다.</p>
+      <button id="aMonth">③ 다음 달 ›</button><p>피드가 <b>넘긴 쪽으로 밀린다</b>(‹ ›도 된다). 기본은 <code>document.startViewTransition()</code> — 라우터의 <code>withViewTransitions()</code>가 같은 것을 감싼다(달은 <code>?month=</code>라 같은 화면 안 이동에도 도는지는 M2에서 본다 <em>(판단)</em>).</p>
+      <button id="aSheet">④ 시트 열기</button><p>확인 시트가 아래에서 올라온다. 기본은 <code>@starting-style</code> + transition — Angular 22의 <code>animate.enter</code> · <code>animate.leave</code>가 이 CSS 클래스를 붙였다 뗀다(<code>@angular/animations</code>는 22.3.0부터 npm에 폐기 표시).</p>
+    </div>
+    <p id="status"></p>
+  </div>
+</div>
+
+<script src="month.js"></script>
+<script>
+const M = MONTH, $ = s => document.querySelector(s), root = document.documentElement;
+let month = 12, motion = null, eng = 'css';
+const reduced = () => document.body.classList.contains('reduce') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dur = () => reduced() ? 0 : +$('#dur').value;
+const say = t => $('#status').textContent = t;
+
+// 피드 — 12월은 month.js, 다른 달은 같은 구독을 앞날로 다시 그린다(데모용)
+function render() {
+  const cur = month === 12, rows = [];
+  let nowDone = !cur;
+  M.pays.forEach(p => {
+    const st = cur ? p.state : (month > 12 ? 'left' : 'paid');
+    if (!nowDone && p.d > M.today) { rows.push(`<div class="dnow" id="today">오늘 · 12월 ${M.today}일</div>`); nowDone = true; }
+    const near = st === 'left' ? Math.max(.25, 1 - ((cur ? p.d - M.today : p.d + 14)) / 20).toFixed(2) : 0;
+    const meta = st === 'wait' ? '<em>확인 필요</em> · ' + p.cat : st === 'paid' ? '<em>냈음</em> · ' + p.cat : p.cat;
+    rows.push(`<article class="drow ${st}" style="--near:${near}" ${st === 'wait' ? 'id="waitrow"' : ''}>
+      <div class="d"><b>${p.d}</b><span>${M.dow[(M.firstDow + p.d - 1 + (month - 12) * 3 + 70) % 7]}</span></div>
+      <div class="e"><div class="top"><span class="nm">${p.name}</span><span class="amt">${p.amt}</span></div><div class="meta">${meta}</div>
+      <div class="acts"><button>건너뜀</button><button class="pri" data-confirm>냈음</button></div></div></article>`);
+  });
+  const label = month === 12 ? '12월' : month === 13 ? '2027년 1월' : month === 11 ? '11월' : (month > 12 ? `2027년 ${month - 12}월` : `${month}월`);
+  $('#mname').textContent = label.replace(/^2027년 /, '');
+  $('#page').innerHTML = `<section class="dsum"><div class="l">${label} 예정</div><div class="t num">186,350<small>원</small></div>
+    <p><b>${cur ? '32,300원' : month > 12 ? '0원' : '186,350원'}</b> 냈고 <b>${cur ? '65,050원' : month > 12 ? '186,350원' : '0원'}</b> 남았어요</p>
+    ${cur ? '<p class="need" id="need">확인 필요 89,000원</p>' : ''}</section><section class="dfeed">${rows.join('')}</section>`;
+}
+render();
+
+// Motion은 고를 때만 CDN에서 받는다
+async function loadMotion() {
+  if (motion) return motion;
+  $('#mstat').textContent = '받는 중…';
+  try { motion = await import('https://cdn.jsdelivr.net/npm/motion@14.14.0/+esm'); $('#mstat').textContent = '14.14.0 받음'; }
+  catch (e) { $('#mstat').textContent = '받기 실패 — 브라우저 기본으로'; document.querySelector('input[value=css]').checked = true; eng = 'css'; }
+  return motion;
+}
+document.querySelectorAll('input[name=eng]').forEach(r => r.onchange = async () => { eng = r.value; if (eng === 'motion') await loadMotion(); });
+$('#dur').oninput = () => { $('#durv').textContent = $('#dur').value + 'ms'; root.style.setProperty('--dur', $('#dur').value + 'ms'); };
+$('#reduce').onchange = () => document.body.classList.toggle('reduce', $('#reduce').checked);
+const spring = () => ({ type: 'spring', bounce: .18, visualDuration: dur() / 1000 });
+
+// ① 오늘로 흐르기
+$('#aOpen').onclick = async () => {
+  if (month !== 12) { month = 12; render(); }
+  const sc = $('#scroller'), t = $('#today');
+  sc.scrollTop = 0;
+  const target = Math.min(t.offsetTop - 90, sc.scrollHeight - sc.clientHeight);
+  await new Promise(r => setTimeout(r, 250));
+  if (reduced()) { sc.scrollTop = target; return say('줄이기 — 바로 "오늘"에 놓는다'); }
+  if (eng === 'motion' && motion) { motion.animate(0, target, { ...spring(), onUpdate: v => sc.scrollTop = v }); say('Motion: 0 → ' + Math.round(target) + 'px 스프링'); }
+  else { sc.scrollTo({ top: target, behavior: 'smooth' }); say('브라우저 기본 smooth scroll — 길이는 브라우저가 정한다'); }
+};
+
+// ② 빛 꺼짐
+function toggleConfirm() {
+  const row = $('#waitrow') || document.querySelector('.drow.was-wait');
+  if (!row) return say('12월에서만 — ① 홈 열기를 먼저');
+  const toPaid = row.classList.contains('wait');
+  row.querySelector('.meta em').textContent = toPaid ? '냈음' : '확인 필요';
+  if (eng === 'motion' && motion && !reduced()) {
+    // 스프링으로 살짝 눌렸다 놓이며 꺼진다 — 색 바뀜은 CSS가, 크기 튐은 Motion이
+    motion.animate(row, { scale: [1, .97, 1] }, spring());
+  }
+  row.classList.toggle('wait', !toPaid); row.classList.toggle('paid', toPaid); row.classList.toggle('was-wait', toPaid);
+  row.id = toPaid ? '' : 'waitrow';
+  const need = $('#need'); if (need) need.style.opacity = toPaid ? 0 : 1;
+  say(toPaid ? '호박색 → 회색 (' + dur() + 'ms)' : '되돌림');
+}
+$('#aConfirm').onclick = () => { if (month !== 12) { month = 12; render(); } const r = $('#waitrow') || document.querySelector('.drow.was-wait'); r && r.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); setTimeout(toggleConfirm, reduced() ? 0 : 350); };
+$('#page').addEventListener('click', e => { if (e.target.matches('[data-confirm]')) openSheet(); });
+
+// ③ 달 넘기기
+async function go(d) {
+  root.style.setProperty('--dir', d);
+  if (reduced()) { month += d; render(); return say('줄이기 — 바로 바꾼다'); }
+  if (eng === 'motion' && motion) {
+    const p = $('#page');
+    await motion.animate(p, { x: -40 * d, opacity: 0 }, { duration: dur() / 2000, ease: 'easeIn' }).finished;
+    month += d; render();
+    motion.animate(p, { x: [40 * d, 0], opacity: [0, 1] }, spring());
+    say('Motion: 나가기 ease-in → 들어오기 스프링');
+  } else if (document.startViewTransition) {
+    document.startViewTransition(() => { month += d; render(); });
+    say('View Transitions — 옛 · 새 모습을 브라우저가 찍어 잇는다');
+  } else { month += d; render(); say('이 브라우저는 View Transitions가 없어 그냥 바꿨다'); }
+}
+$('#aMonth').onclick = () => go(1); $('#next').onclick = () => go(1); $('#prev').onclick = () => go(-1);
+
+// ④ 시트
+function openSheet() {
+  const s = $('#dsheet'), c = $('#dscrim');
+  if (eng === 'motion' && motion && !reduced()) {
+    s.style.transition = 'none'; c.hidden = false; s.hidden = false;
+    motion.animate(s, { y: ['105%', '0%'] }, spring()); say('Motion 스프링으로 올라온다');
+  } else { s.style.transition = ''; s.style.transform = ''; c.hidden = false; s.hidden = false; say('@starting-style — 처음 나타날 때 시작 모습에서 transition'); }
+}
+async function closeSheet() {
+  const s = $('#dsheet'), c = $('#dscrim');
+  if (eng === 'motion' && motion && !reduced()) { await motion.animate(s, { y: '105%' }, { duration: dur() / 1400, ease: 'easeIn' }).finished; s.style.transform = ''; }
+  s.hidden = true; c.hidden = true;
+}
+$('#aSheet').onclick = openSheet; $('#dscrim').onclick = closeSheet;
+$('#sheetOk').onclick = () => { closeSheet(); if ($('#waitrow')) setTimeout(toggleConfirm, reduced() ? 0 : dur()); };
+</script>
+</body></html>

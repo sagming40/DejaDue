@@ -42,6 +42,7 @@
 | [Flow.html](Flow.html) | 보드 — 흐름 · 상태 · PC를 한눈에 | | 1 · 2장 |
 | [Home.mobile.html](mobile/Home.mobile.html) · [desktop](desktop/Home.desktop.html) | **홈 — 한 달 세로 피드**(확인 시트 · 대화상자 포함) | `confirm` · `confirm-fx` · `edit` | 1 ~ 3장 |
 | [Styles.html](Styles.html) | 보드 — 디자인 시안 비교: A 영수증 · B 일력 · C 궤도 · D 딱지 · E 게시판 · F 가계부, 폰 · PC, 밝게 · 어둡게 | | 4장 |
+| [Kit.html](Kit.html) | 보드 — 화면 재료(갑 CDK + aria · 을 Spartan · 병 Angular Material)를 G1에 입혀 같은 확인 시트 · 부품 낱개로 비교 + 움직임 데모(브라우저 기본 ↔ Motion 스프링, 실제로 돈다). 정적 서버로 연다(`month.js`를 읽는다) | | 4장 |
 | [HomeStyled.mobile.html](mobile/HomeStyled.mobile.html) · [desktop](desktop/HomeStyled.desktop.html) | 홈에 디자인 시안을 입힌 것(공용 [styled.css](styled.css) · [styled.js](styled.js)). 글꼴은 CDN에서 받는다 | | 4장 |
 | [PcLayouts.html](PcLayouts.html) | 보드 — 배치 비교 8안: 지금 안(사이드바) · A · B · C · B+ · B2 · D · E · F | | 2장 |
 | [LayoutA](desktop/LayoutA.desktop.html) · [LayoutB](desktop/LayoutB.desktop.html) · [LayoutC](desktop/LayoutC.desktop.html) | PC 배치 A 위쪽 메뉴 · B 타임라인 · C 카드 | `?view=subs` | 2장 |
