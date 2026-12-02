@@ -43,7 +43,7 @@ M1은 설계 단계라 코드가 없다. "문서 ↔ 코드"는 **요구사항 �
 
 | 검사 | 방법 | 관찰값 |
 |---|---|---|
-| 문서 · 목업 상대 링크 | node로 `docs/` · CLAUDE.md의 `](../…)` · `href` · `src`를 모두 파일로 확인 | 393개 중 깨짐 2 — 둘 다 Styles.html 스크립트 안 `${file}` 템플릿이라 링크가 아님 |
+| 문서 · 목업 상대 링크 | node로 `docs/` · CLAUDE.md의 `](…)` · `href` · `src`를 모두 파일로 확인 | 393개 중 깨짐 2 — 둘 다 Styles.html 스크립트 안 `${file}` 템플릿이라 링크가 아님 |
 | 목업 로딩 | 정적 서버(5199)에서 35장을 iframe으로 차례로 열기 | 35장 모두 본문 있음 · 보드 안 iframe 97개(Flow 30 · PcLayouts 17 · Styles 43 · PcAux 7) 모두 200 · 스크립트 오류 0 |
 | 계정 와이어 상태 | `?state=` · `?sheet=`로 열어 보이는 덩어리 확인 | Signup default · closed · sent, ForgotPassword default · reset이 각각 하나씩만 보임. Account `?sheet=delete`는 대화상자 + 가림막 2개 열림 |
 | 테스트 · 빌드 · 운영 | — | 코드 · 운영 전 |
