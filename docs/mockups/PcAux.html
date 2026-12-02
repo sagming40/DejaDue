@@ -9,12 +9,17 @@
   .frame { width: 512px; height: 336px; overflow: hidden; border-radius: 12px; border: 1px solid #1B2130; }
   /* 1280 × 840 화면을 0.4배로 줄여 보여 준다 — 좁은 창에서는 한 줄에 하나씩 */
   .frame iframe { width: 1280px; height: 840px; border: 0; transform: scale(.4); transform-origin: 0 0; }
+  .frame iframe.ph { width: 640px; height: 420px; transform: scale(.8); } /* 폰은 0.8배 */
   .cell a { color: #5EEAD4; font-size: 12px; }
 </style></head>
 <body>
 <h1>PC 홈 — 보조 칸 대안 (G1 어둡게)</h1>
 <p class="lead">같은 12월 데이터를 네 배치로. 칸을 누르면(아래 링크) 한 화면을 크게 연다. 노란 메모는 크게 연 화면에만 있다.</p>
 <div class="grid">
+  <div class="cell"><h2>PC 제안 — P2 머리 띠 + P3 날짜 자</h2><p>띠로 "이번 달 돈이 어디로"를 한눈에, 왼쪽 자로 "한 달 중 지금 어디"를 계속. 띠는 스크롤과 같이 올라가고 자는 남는다.</p>
+    <div class="frame"><iframe src="desktop/HomeAux.desktop.html?aux=both&memo=0" loading="lazy"></iframe></div><a href="desktop/HomeAux.desktop.html?aux=both">크게 보기</a></div>
+  <div class="cell"><h2>폰 제안 — 띠를 줄인 모양</h2><p>합계 아래 얇은 카테고리 막대를 늘 보이고 누르면 범례. 날짜 자는 폰 폭에 자리가 없어 PC만.</p>
+    <div class="frame"><iframe class="ph" src="desktop/HomeAux.desktop.html?aux=phone&memo=0" loading="lazy"></iframe></div><a href="desktop/HomeAux.desktop.html?aux=phone">크게 보기</a> · <a href="desktop/HomeAux.desktop.html?aux=phone&open=1">펼친 모습</a></div>
   <div class="cell"><h2>지금 — 오른쪽 보조 칸</h2><p>가운데 피드 + 오른쪽 카드 두 장. "너무 클로드 같다"(사용자).</p>
     <div class="frame"><iframe src="desktop/HomeAux.desktop.html?aux=side&memo=0" loading="lazy"></iframe></div><a href="desktop/HomeAux.desktop.html?aux=side">크게 보기</a></div>
   <div class="cell"><h2>P1 한 칼럼</h2><p>보조 칸 없이 폰 홈을 넓힌 것. 넘어온 것은 피드 위 호박색 띠, 카테고리는 합계 아래 막대 + 범례.</p>

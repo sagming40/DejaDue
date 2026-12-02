@@ -57,8 +57,8 @@ M.pays.forEach(p => {
   const near = p.state === 'left' ? Math.max(.25, 1 - (p.d - M.today) / 20).toFixed(2) : 0;
   rows += `<article class="row s-${p.state}" style="--near:${near}" id="d${p.d}">
     <div class="day"><b>${p.d}</b><span>${M.dow[dow]}</span></div>
-    <div class="ent"><div class="top"><span class="name">${p.name}</span>${tag}<i class="lead"></i><span class="amt">${p.amt}</span></div>
-      <div class="meta"><i class="dotc" style="background:var(--c-${CAT[p.cat]})"></i>${meta}</div>${acts}</div></article>`;
+    <div class="ent"><div class="top"><span class="name">${p.name}</span>${aux === "phone" ? "" : tag}<i class="lead"></i><span class="amt">${p.amt}</span></div>
+      <div class="meta"><i class="dotc" style="background:var(--c-${CAT[p.cat]})"></i>${aux === "phone" ? tag + " " : ""}${meta}</div>${acts}</div></article>`;
 });
 
 const sum = {}; M.pays.forEach(p => sum[p.cat] = (sum[p.cat] || 0) + p.krw);
@@ -75,6 +75,8 @@ const NOTES = {
   side: ['지금 — 오른쪽 보조 칸', '가운데 피드 + 오른쪽에 카드 두 장(넘어온 것 · 카테고리). 사용자: "너무 클로드 같다" — 대화 옆에 붙은 패널처럼 읽힌다.'],
   none: ['P1 한 칼럼', '보조 칸을 없애고 폰 홈을 넓힌 것. 넘어온 것은 피드 맨 위 호박색 띠, 카테고리는 합계 아래 막대 + 범례 한 줄. 화면이 조용하고 폰과 같다. 대신 넓은 화면 양옆이 빈다.'],
   band: ['P2 머리 띠', '메뉴 바로 아래 넓은 띠 하나에 합계(왼쪽) · 카테고리 비율(가운데) · 넘어온 것(오른쪽). 아래는 피드만. 신문 머리기사처럼 한눈에 — 피드를 내리면 띠는 위로 같이 올라간다.'],
+  both: ['P2 + P3 — PC 제안', '머리 띠(합계 · 카테고리 비율 · 넘어온 것)에 왼쪽 날짜 자를 더했다. 띠는 피드를 내리면 같이 올라가고, 자는 왼쪽에 붙어 남아 "지금 한 달 중 어디쯤"을 계속 보여 준다. 넘어온 것은 띠에 이름을 두고 자 위에는 "11월" 점만 — 같은 말을 두 번 하지 않게.'],
+  phone: ['폰 — 띠를 줄인 모양', '폰은 폭이 좁아 날짜 자를 세울 자리가 없다(카드마다 68px 날짜 칸이 이미 있다). 합계 아래 얇은 카테고리 막대를 늘 보이고, 누르면 범례가 펼쳐진다(?open=1). 넘어온 것은 피드 위 호박색 띠.'],
   ruler: ['P3 왼쪽 날짜 자', '왼쪽에 한 달 1 ~ 31일 자. 결제가 있는 날은 점이고, 가까울수록 민트로 밝아지고, 놓친 날은 호박색으로 빛난다 — "밤하늘"을 PC 여백에 편다. 점을 누르면 그 날짜로 흐른다. 넘어온 것은 자 위에 "11월" 점으로, 카테고리는 합계 아래 접힌 한 줄(폰과 같다).'],
 };
 
@@ -89,7 +91,25 @@ if (aux === 'side') {
   body = `<div class="band"><div>${month.replace('class="month"', 'class="month" style="padding-top:0"')}${sumBox}</div>
       <div class="mid"><div class="label"><span>카테고리</span><span>12월 예정 기준</span></div>${bar}${legend}</div><div>${carryWide}</div></div>
     <div class="body one"><main class="col"><section class="feed" style="margin-top:22px">${rows}</section></main></div>`;
+} else if (aux === 'both') {
+  // P2 + P3 — 띠는 피드와 같이 올라가고, 날짜 자는 왼쪽에 붙어 남는다
+  body = `<div class="band"><div>${month.replace('class="month"', 'class="month" style="padding-top:0"')}${sumBox}</div>
+      <div class="mid"><div class="label"><span>카테고리</span><span>12월 예정 기준</span></div>${bar}${legend}</div><div>${carryWide}</div></div>
+    <div class="body">${ruler(false)}<main class="col"><section class="feed" style="margin-top:22px">${rows}</section></main></div>`;
+} else if (aux === 'phone') {
+  // 폰 — 띠를 줄인 모양: 합계 아래 얇은 막대를 늘 보이고, 누르면 범례가 펼쳐진다(?open=1)
+  const open = q.get('open') === '1';
+  body = `<div class="app phone" style="border-left:1px solid var(--line);border-right:1px solid var(--line)">
+    <header class="bar"><span class="mon"><i>‹</i>12월<i>›</i></span><span class="spacer"></span><span class="fx">환율 12/16 기준</span></header>
+    <div class="body"><main class="col">${sumBox}<div style="cursor:pointer">${bar}${open ? legend : '<div class="legend" style="justify-content:flex-end">카테고리 ⌄</div>'}</div>
+      <div style="height:14px"></div>${carryWide}<section class="feed">${rows}</section></main></div>
+    <nav class="tabs"><a class="on">홈</a><a>구독</a><a>설정</a></nav></div>`;
 } else {
+  body = `<div class="body">${ruler(true)}
+    <main class="col">${month}${sumBox}<div class="foldline"><span><i class="dotc" style="background:var(--c-violet)"></i>교육 48% · <i class="dotc" style="background:var(--c-blue)"></i>저장공간 19% · <i class="dotc" style="background:var(--c-indigo)"></i>업무 16% …</span><span>카테고리 ⌄</span></div>
+    <section class="feed">${rows}</section></main></div>`;
+}
+function ruler(prevText) {
   let ticks = '';
   for (let d = 1; d <= M.days; d++) {
     const p = M.pays.find(x => x.d === d), wk = M.dowOf(d) === 1;
@@ -98,10 +118,10 @@ if (aux === 'side') {
     const lab = d === M.today ? '오늘 16' : p || wk || d === 1 || d === M.days ? d : '';
     ticks += `<div class="tick ${cls}" style="--near:${near}" title="${p ? p.name : ''}">${lab}<i></i></div>`;
   }
-  body = `<div class="body"><div class="rulerwrap"><div class="ruler"><div class="prev">11월 30일<br>코드도우미 AI<i></i></div>${ticks}</div></div>
-    <main class="col">${month}${sumBox}<div class="foldline"><span><i class="dotc" style="background:var(--c-violet)"></i>교육 48% · <i class="dotc" style="background:var(--c-blue)"></i>저장공간 19% · <i class="dotc" style="background:var(--c-indigo)"></i>업무 16% …</span><span>카테고리 ⌄</span></div>
-    <section class="feed">${rows}</section></main></div>`;
+  // 넘어온 것 — 띠가 있으면 이름은 띠에 두고 자에는 점만(같은 말을 두 번 하지 않게)
+  return `<div class="rulerwrap"><div class="ruler"><div class="prev">${prevText ? '11월 30일<br>코드도우미 AI' : '11월'}<i></i></div>${ticks}</div></div>`;
 }
-document.getElementById('app').outerHTML = `<div class="app desk">${head}${body}</div>${q.get('memo') === '0' ? '' : `<div class="note"><b>${NOTES[aux][0]}</b>${NOTES[aux][1]}</div>`}`;
+const page = aux === 'phone' ? `<div style="padding:24px 0;background:#05070B;min-height:100vh">${body}</div>` : `<div class="app desk">${head}${body}</div>`;
+document.getElementById('app').outerHTML = page + (q.get('memo') === '0' ? '' : `<div class="note"><b>${NOTES[aux][0]}</b>${NOTES[aux][1]}</div>`);
 </script>
 </body></html>
