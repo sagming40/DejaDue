@@ -16,7 +16,10 @@
     phone.insertAdjacentHTML('afterbegin', '<div class="offline">오프라인이라 보기만 돼요 · 마지막 동기화 12월 1일 08:12</div>');
     const tab = phone.dataset.tab;
     if (tab) {
-      const tabs = [['home', '홈', 'Home'], ['pay', '결제', 'Payments'], ['subs', '구독', 'Subscriptions'], ['set', '설정', 'Settings']];
+      // data-tabs="3" — 채택한 탭 3개(decisions/0008). 없으면 옛 탭 4개 그대로
+      const tabs = phone.dataset.tabs === '3'
+        ? [['home', '홈', 'HomeE'], ['subs', '구독', 'Subscriptions'], ['set', '설정', 'Settings']]
+        : [['home', '홈', 'Home'], ['pay', '결제', 'Payments'], ['subs', '구독', 'Subscriptions'], ['set', '설정', 'Settings']];
       phone.insertAdjacentHTML('beforeend', '<nav class="tabbar">' +
         tabs.map(([k, t, f]) => `<a href="${f}.mobile.html${location.search}" class="${k === tab ? 'on' : ''}">${t}</a>`).join('') + '</nav>');
     }

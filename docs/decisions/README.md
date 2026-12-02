@@ -15,3 +15,4 @@
 | [0005](0005-auth-identity-cookie.md) | 인증은 ASP.NET Core Identity + 쿠키, 같은 도메인 | 채택 |
 | [0006](0006-notifications-push-mail.md) | 알림은 웹 푸시(WebPush + SwPush)와 메일(MailKit SMTP), 업체는 M4 | 채택 |
 | [0007](0007-commands-ci-cd.md) | 명령은 C# 파일 스크립트 하나로, CI는 GitHub Actions, 배포는 사람이 시작 | 채택 |
+| [0008](0008-home-feed-top-menu.md) | 홈은 한 달 세로 피드(E), 큰 이동은 폰 탭 3개 · PC 위쪽 메뉴(홈 · 구독 · 설정) | 채택 |

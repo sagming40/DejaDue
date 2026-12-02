@@ -34,7 +34,8 @@
 | 파일 | 화면 | 시트 | DESIGN |
 |---|---|---|---|
 | [Flow.html](Flow.html) | 보드 — 흐름 · 상태 · PC를 한눈에 | | 1 · 2장 |
-| [PcLayouts.html](PcLayouts.html) | 보드 — PC 배치 비교: 지금 안(사이드바) · A · B · C | | 2장 |
+| [PcLayouts.html](PcLayouts.html) | 보드 — 배치 비교 8안: 지금 안(사이드바) · A · B · C · B+ · B2 · D · E · F | | 2장 |
+| [LayoutE](desktop/LayoutE.desktop.html) · [HomeE.mobile.html](mobile/HomeE.mobile.html) | **홈 — 채택한 E 세로 피드**(PC 위쪽 메뉴 · 폰 탭 3개) | | 1 ~ 3장 |
 | [LayoutA](desktop/LayoutA.desktop.html) · [LayoutB](desktop/LayoutB.desktop.html) · [LayoutC](desktop/LayoutC.desktop.html) | PC 배치 A 위쪽 메뉴 · B 타임라인 · C 카드 | `?view=subs` | 2장 |
 | [HomeB.mobile.html](mobile/HomeB.mobile.html) | 폰 홈 — B안을 옮긴 것 | | 2장 |
 | [LayoutBplus](desktop/LayoutBplus.desktop.html) · [HomeBplus.mobile.html](mobile/HomeBplus.mobile.html) | B+ — A의 숫자 세 개 + B의 타임라인 (PC · 폰 홈) | | 2장 |
@@ -55,6 +56,8 @@
 
 | 무엇 | 상태 |
 |---|---|
-| 거친 와이어 — 화면 목록 · 탭 4개 · 이동 | 사용자 검토 중 (2026-12-01 그림) |
-| PC 배치 — 지금 안(사이드바) · A · B · C · B+ | 비교 중 (2026-12-01 그림). 사용자: 사이드바가 SubLog를 따라가고 딱딱하다 → B가 가장 좋고 A의 숫자가 잘 읽힌다 → B+ → B+가 조잡하다(같은 정보 세 번) → B2 → 사용자가 B로 기울었다가 D · E · F도 보자고 함 |
+| 홈 배치 | **E 세로 피드 + 위쪽 메뉴 · 탭 3개 채택** (2026-12-02, [decisions/0008](../decisions/0008-home-feed-top-menu.md)). 거친 경로 — 사이드바가 SubLog 같고 딱딱하다 → B가 좋고 A의 숫자가 잘 읽힌다 → B+ → 조잡하다(같은 정보 세 번) → B2 → D · E · F도 보자 → 확장성 기준으로 E |
+| 거친 와이어 — 시트 · 구독 · 설정 화면 | 사용자 검토 중 (2026-12-01 그림). 화면 내용은 그대로 쓴다 |
+| **옛 안으로 남은 것** — `Home.mobile` · `Home.desktop` · `Payments.mobile` · `Payments.desktop`(화면째 · 시트만 쓴다) · `Subscriptions.desktop`(사이드바 · 두 칸), 그 밖의 폰 화면 아래쪽 탭 4개, [Flow.html](Flow.html) 1 · 2 · 6번 | 0008에 맞춰 다시 그릴 것. 그때까지 DESIGN 1 ~ 3장이 맞다 |
+| 배치 비교 안 A · B · C · B+ · B2 · D · F | 채택 안 함 — 비교 기록으로 남긴다 |
 | 디자인 시안 | 아직 없음 — M1 마지막 DESIGN 단계 |
