@@ -34,8 +34,8 @@
 - [x] 홈 배치 고르기 — 8안([mockups/PcLayouts.html](mockups/PcLayouts.html)) 중 E 세로 피드 + 위쪽 메뉴 · 탭 3개, [decisions/0008](decisions/0008-home-feed-top-menu.md) · DESIGN 1 ~ 3장 (2026-12-02) *(계획에 없던 작업 — 사이드바 안이 딱딱하다는 의견에서 나옴)*
 - [ ] 와이어 사용자 검토 → 고칠 것 반영 — 🔄 홈 · PC 구독 · 흐름 보드를 0008 뼈대로 다시 그림(2026-12-02, 결제 화면은 홈에 합침). 사용자 검토 대기
 - [x] DATA_MODEL — [DATA_MODEL.md](DATA_MODEL.md): 표 10개, REQUIREMENTS 4장 질문 14개의 답 (2026-12-02 사용자 확정 — 개발하다 걸리면 다시 묻는다)
-- [ ] ARCHITECTURE — 경로 · API 계약 · 인증 흐름 · Postgres 포트 — 🔄 초안 [ARCHITECTURE.md](ARCHITECTURE.md) (2026-12-02), 사용자 확인 대기
-- [ ] DESIGN 방향 한 문장 · 시안 2 ~ 3개 비교 · 화면 재료 · 움직임 도구
+- [x] ARCHITECTURE — [ARCHITECTURE.md](ARCHITECTURE.md): 화면 경로 · API 계약 · 인증 흐름 · 예약 작업 주기 · Postgres 포트 5442 (2026-12-02 사용자 확정)
+- [ ] DESIGN 방향 한 문장 · 시안 2 ~ 3개 비교 · 화면 재료 · 움직임 도구 — 🔄 시안 3개(영수증 · 일력 · 궤도)를 홈에 입혀 [mockups/Styles.html](mockups/Styles.html)에 그림 (2026-12-02), 사용자 결정 대기
 - **완료 기준**: (M1 끝날 때 채움 — 문서 4개가 사용자 확인을 받고, REQUIREMENTS 4장의 질문마다 답 또는 *(판단)*이 DATA_MODEL에 있다)
 
 ### M0 · 요구사항 · 스택 고르기
