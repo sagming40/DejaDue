@@ -17,6 +17,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseEnvironment("Testing");  // Development가 아니라서 user-secrets(개발 DB)를 읽지 않는다
         builder.UseSetting("ConnectionStrings:Default", _db.GetConnectionString());
+        builder.UseDefaultServiceProvider(o =>
+        {
+            o.ValidateOnBuild = true;       // App이 뜰 때 모든 부품을 미리 조립해 본다 ─ Development처럼
+            o.ValidateScopes = true;        // 요청 단위 부품(DbContext)을 오래 사는 부품이 잡으면 오류
+        });
     }
 
     public async ValueTask InitializeAsync()
