@@ -33,7 +33,7 @@
 - [x] 와이어에서 찾은 빈 곳을 REQUIREMENTS에 — F-01 · 06 · 07 · 10 · 12 · 13 보강, F-22(달력, S) 추가, 4장 질문 2개 (2026-12-01)
 - [x] 홈 배치 고르기 — 8안([mockups/PcLayouts.html](mockups/PcLayouts.html)) 중 E 세로 피드 + 위쪽 메뉴 · 탭 3개, [decisions/0008](decisions/0008-home-feed-top-menu.md) · DESIGN 1 ~ 3장 (2026-12-02) *(계획에 없던 작업 — 사이드바 안이 딱딱하다는 의견에서 나옴)*
 - [ ] 와이어 사용자 검토 → 고칠 것 반영 — 🔄 홈 · PC 구독 · 흐름 보드를 0008 뼈대로 다시 그림(2026-12-02, 결제 화면은 홈에 합침). 사용자 검토 대기
-- [ ] DATA_MODEL — REQUIREMENTS 4장 질문에 답 정하기 — 🔄 초안 [DATA_MODEL.md](DATA_MODEL.md) (2026-12-02), 질문 14개에 답을 달았다. 6장의 4가지는 사용자 확인 대기
+- [x] DATA_MODEL — [DATA_MODEL.md](DATA_MODEL.md): 표 10개, REQUIREMENTS 4장 질문 14개의 답 (2026-12-02 사용자 확정 — 개발하다 걸리면 다시 묻는다)
 - [ ] ARCHITECTURE — 경로 · API 계약 · 인증 흐름 · Postgres 포트
 - [ ] DESIGN 방향 한 문장 · 시안 2 ~ 3개 비교 · 화면 재료 · 움직임 도구
 - **완료 기준**: (M1 끝날 때 채움 — 문서 4개가 사용자 확인을 받고, REQUIREMENTS 4장의 질문마다 답 또는 *(판단)*이 DATA_MODEL에 있다)
