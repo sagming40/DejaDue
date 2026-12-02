@@ -9,7 +9,34 @@
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
 | 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 5단계 계정 API의 가입 4조각 중 1(Identity 등록) 끝 |
 | 다음에 할 일 | 가입 2조각 메일 대기 줄 — `dotnet add package MailKit --version 5.0.0` → `Mail/` 파일 5개 + 등록(설계는 2026-12-02 (5) 블록) → 3 가입 엔드포인트 → 4 가입 테스트 |
-| 기기별로 할 일 | 노트북 — `git pull` → .NET 11 SDK 설치 → `dotnet tool restore` → `.env` → `docker compose up -d --wait` → `user-secrets set`(연결 문자열, init은 안 함) → `dotnet ef database update --project server/src/DejaDue.Api` → VS Code가 권하는 확장 설치. 회사 PC · 집 PC는 세팅 끝 |
+| 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)) |
+
+---
+
+## 2026-12-02 (6) · 노트북 개발 환경 세팅, DataProtection 등록 누락 고침 (노트북)
+
+### 한 일
+- 원격 3커밋(집 PC (4) · (5))을 fast-forward로 당김.
+- **.NET SDK 11.0.100 설치**(사용자, 공식 설치 파일) — release-metadata로 11.0 최신이 여전히 11.0.100(2026-11-10, 지원 종료 2028-11-14)인 것을 다시 봄. `dotnet --list-sdks` 9.0.313 · 11.0.100, 런타임 11.0.0. 전역 DEVTOOLS "노트북" 절 · 전역 CLAUDE.md(드라이브 사본 포함) 고침.
+- 사용자가 순서대로 침: `dotnet tool restore`(dotnet-ef 11.0.0) → `docker compose up -d --wait`(`.env`는 이미 있었음, db · mail Healthy) → `user-secrets set` → `dotnet restore server/DejaDue.slnx` → `dotnet ef database update`. 관찰: `__EFMigrationsHistory`에 `20261202063939_Initial`, `\dt`에 `users` · `user_claims` · `user_logins` · `user_tokens` · 이력 표, `/api/health` → `Healthy`(사용자 브라우저), `dotnet test` 합계 2 · 성공 2.
+- **DataProtection 등록**(사용자 타이핑) — `Program.cs`에 `AddDataProtection()`. 아래 막힌 것.
+- **테스트 호스트 등록 검사**(사용자 타이핑) — `ApiFactory`에 `UseDefaultServiceProvider`(`ValidateOnBuild` · `ValidateScopes`). 스크래치에서 `AddDataProtection`을 빼면 2건 모두 실패(`IDataProtectionProvider`를 만들 수 없음), 넣으면 2/2. 저장소에서 `dotnet test` 2/2(약 7.6초).
+- VS Code 확장 — 추천 7개 중 빠진 2개 설치: Angular Language Service · PostgreSQL(`code --list-extensions`로 봄).
+
+### [설계]
+- DataProtection 키는 지금 Windows 사용자 폴더(`%LOCALAPPDATA%`)에 저장된다. 운영 컨테이너는 다시 띄울 때마다 키가 바뀌어 이미 보낸 메일 확인 · 재설정 링크가 무효가 되니 M6 배포 때 키 두는 곳을 정한다 *(판단)* → ARCHITECTURE 10장 미룬 칸 표.
+- 로그인 단계에서 `AddAuthentication`을 붙이면 `AddDataProtection`이 한 번 더 불리지만 안에서 TryAdd라 문제없다.
+
+### 막힌 것
+- **`dotnet ef`가 `project.assets.json`을 못 찾음**(NETSDK1004) — 원인: 새 클론이라 복원 · 빌드를 한 번도 안 해서 `obj/`가 없었다. `dotnet ef`는 빌드 전에 이 파일로 프로젝트 정보를 읽는다. 해결: `dotnet restore server/DejaDue.slnx`. 배운 것: 새 클론 세팅 순서에 복원을 넣는다(현재 상태 줄).
+- **`dotnet ef`가 DbContext를 못 만듦** — 증상: `DataProtectorTokenProvider<AppUser>`를 만들 수 없다(`IDataProtectionProvider` 없음). 원인: ①단계의 `AddDefaultTokenProviders()`는 DataProtection이 필요한데, `AddIdentity`는 `AddAuthentication` → `AddDataProtection`을 부르고 `AddIdentityCore`는 부르지 않는다(aspnetcore 소스 `IdentityServiceCollectionExtensions` · `AuthenticationServiceCollectionExtensions`, 2026-12-02). Development는 `ValidateOnBuild`로 앱이 뜰 때 다 만들어 봐서 터지고, 테스트는 `Testing` 환경이라 검사를 안 해서 통과했다. 집 PC에서는 ①단계 뒤 `dotnet run`을 안 해서 못 봤다. 해결: `AddDataProtection()` + 테스트 호스트에도 검사를 켬. 배운 것: 등록 검사가 꺼진 환경의 테스트는 등록 누락을 못 잡는다 — 이제는 `dotnet test`가 잡는다.
+
+### 이번 세션 커밋
+- `ac9a0e8` fix(server): AddDataProtection 등록 — AddIdentityCore는 토큰 공급자의 DataProtection을 넣지 않는다
+- `4070685` test(server): 테스트 호스트에 ValidateOnBuild · ValidateScopes를 켠다
+
+### 다음에 할 일
+- 가입 ②메일 대기 줄부터(2026-12-02 (5) [설계]대로 코드를 다시 보여 주고 사용자가 침) → ③ → ④.
 
 ---
 
