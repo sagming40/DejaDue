@@ -9,7 +9,23 @@
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
 | 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝(루트 · `server/` · EF Core + Identity 표 · 테스트 틀) |
 | 다음에 할 일 | 5단계 계정 API — 가입 · 메일 확인 · 다시 보내기부터(Identity 등록 · 메일 대기 줄 · MailKit), 엔드포인트마다 테스트 |
-| 기기별로 할 일 | 노트북 — `git pull` → .NET 11 SDK 설치 → `dotnet tool restore` → `.env` → `docker compose up -d` → `user-secrets set`(연결 문자열, init은 안 함) → `dotnet ef database update`<br>집 PC — 클론(`D:\_dev` 쪽, 정하면 CLAUDE.md 기기 표에) → 위와 같은 순서. .NET은 9.0.316뿐(DEVTOOLS 2026-11-23). 두 기기 모두 VS Code가 권하는 확장 설치 |
+| 기기별로 할 일 | 노트북 — `git pull` → .NET 11 SDK 설치 → `dotnet tool restore` → `.env` → `docker compose up -d --wait` → `user-secrets set`(연결 문자열, init은 안 함) → `dotnet ef database update --project server/src/DejaDue.Api` → VS Code가 권하는 확장 설치. 회사 PC · 집 PC는 세팅 끝 |
+
+---
+
+## 2026-12-02 (4) · 집 PC 개발 환경 세팅 (집 PC)
+
+### 한 일
+- 집 PC 클론은 `D:\_dev\DejaDue`(CLAUDE.md 기기 표). 원격과 같고 깨끗한 상태에서 시작.
+- **.NET SDK 11.0.100 설치**(사용자, 공식 설치 파일) — release-metadata로 11.0 최신이 여전히 11.0.100(2026-11-10)인 것을 다시 봄. `dotnet --list-sdks` 9.0.316 · 11.0.100. 전역 DEVTOOLS "집 PC" 절(드라이브 사본 포함) 고침.
+- 사용자가 순서대로 침: `dotnet tool restore`(dotnet-ef 11.0.0) → `.env` → `docker compose up -d --wait` → `user-secrets set` → `dotnet ef database update`. 관찰: db · mail `healthy`(5442 · 1025 · 8025), 마이그레이션 `20261202063939_Initial` 적용, `\dt`에 `users` · `user_claims` · `user_logins` · `user_tokens` · 이력 표, `dotnet test` 합계 2 · 성공 2(약 7초), `dotnet run --project` 뒤 `/api/health` → `Healthy`.
+- VS Code 확장 — 추천 7개 중 빠진 3개 설치: Angular Language Service 22.2.0 · PostgreSQL 1.34.1 · GitHub Actions 0.32.3.
+
+### 막힌 것
+- 겪음: `dotnet run <경로>`는 "실행할 프로젝트를 찾을 수 없습니다" — 경로를 앱 인수로 받는다. `--project`를 붙인다.
+
+### 다음에 할 일
+- 5단계 계정 API — 가입 · 메일 확인 · 다시 보내기부터, 엔드포인트마다 테스트.
 
 ---
 
