@@ -9,7 +9,7 @@
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
 | 진행 중 | M2 — PLAN M2 작업 8개 중 3개 끝(루트 · `server/` · EF Core + Identity 표) |
 | 다음에 할 일 | 4단계 테스트 틀(xUnit v3 + Testcontainers + `WebApplicationFactory`, 설명부터) → 5단계 계정 API(가입 · 메일 확인부터) |
-| 기기별로 할 일 | 노트북 — .NET 11 SDK 설치, 클론 당긴 뒤 `dotnet tool restore` · `.env` 만들기 · `dotnet user-secrets set`(연결 문자열) |
+| 기기별로 할 일 | 노트북 — `git pull` → .NET 11 SDK 설치 → `dotnet tool restore` → `.env` → `docker compose up -d` → `user-secrets set`(연결 문자열, init은 안 함) → `dotnet ef database update`<br>집 PC — 클론(`D:_dev` 쪽, 정하면 CLAUDE.md 기기 표에) → 위와 같은 순서. .NET은 9.0.316뿐(DEVTOOLS 2026-11-23) |
 
 ---
 
