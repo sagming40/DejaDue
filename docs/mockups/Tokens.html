@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>보드 — 간격 · 글자 크기 · 카테고리 팔레트 · 색 대비 (G1)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+<style>
+/* 제안 값 — 고르면 DESIGN 4장으로 옮긴다. 대비는 아래 스크립트가 이 값으로 직접 잰다. */
+.t-dark  { --bg: #090C12; --surface: #121722; --soft: #171D2A; --ink: #E8ECF4; --muted: #8A93A6; --line: #232A39; --field: #5E6880;
+           --accent: #5EEAD4; --on-accent: #06231F; --warn: #FBBF24; color-scheme: dark; }
+.t-light { --bg: #EEF1F6; --surface: #FFFFFF; --soft: #F5F7FA; --ink: #131824; --muted: #5F6879; --line: #DDE2EA; --field: #858FA0;
+           --accent: #0A7A6E; --on-accent: #FFFFFF; --warn: #B54708; color-scheme: light; }
+:root {
+  --font: "Pretendard Variable", "Malgun Gothic", sans-serif; --display: "Noto Serif KR", "Nanum Myeongjo", Batang, serif;
+  /* 간격 — Tailwind 4 기본 --spacing 0.25rem(4px)을 그대로 두고 쓰는 단계만 정한다 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px;
+  --r-card: 18px; --r-field: 12px; --r-chip: 6px; --r-sheet: 24px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 15px/1.5 var(--font); background: #05070B; color: #E8ECF4; padding: 32px 28px 80px; -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+h1 { font-size: 22px; } h2 { font-size: 18px; margin: 48px 0 6px; }
+.lead { color: #8A93A6; max-width: 940px; margin-top: 6px; font-size: 14px; } .lead b { color: #E8ECF4; }
+code { color: #5EEAD4; font-size: 12.5px; }
+.pair { display: grid; grid-template-columns: repeat(2, 560px); gap: 24px; margin-top: 18px; }
+.pane { background: var(--bg); color: var(--ink); border-radius: 20px; padding: 20px; border: 1px solid #1B2130; }
+.pane h3 { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+/* 대비 표 */
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+td, th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.sw { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 26px; border-radius: 6px; padding: 0 8px; font-weight: 600; font-size: 13px; }
+.ok { color: var(--accent); font-weight: 700; } .no { color: #F87171; font-weight: 700; }
+.was { color: var(--muted); font-size: 12px; }
+
+/* 간격 */
+.ruler { display: flex; gap: 14px; align-items: flex-end; margin-top: 14px; }
+.ruler div { background: var(--accent); opacity: .85; border-radius: 2px; }
+.ruler span { display: block; font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
+.uses { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.9; } .uses b { color: var(--ink); font-weight: 600; }
+
+/* 글자 단계 */
+.type { display: grid; gap: 10px; }
+.type .r { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.type .k { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.hero { font: 900 44px/1.1 var(--display); letter-spacing: -.02em; }
+.dayn { font: 900 30px/1.05 var(--display); }
+.heading { font: 900 22px/1.3 var(--display); }
+.title { font: 700 17px/1.4 var(--font); }
+.body { font: 400 15px/1.5 var(--font); } .body b { font-weight: 600; }
+.small { font: 400 13px/1.5 var(--font); }
+.cap { font: 600 12px/1.4 var(--font); }
+
+/* 적용 예 — 피드 한 장 */
+.card { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); margin-bottom: var(--sp-2); position: relative; }
+.card .d { width: 68px; flex: none; text-align: center; padding: var(--sp-3) 0 var(--sp-2); border-right: 1px solid var(--line); }
+.card .d span { display: block; font: 600 12px/1.4 var(--font); opacity: .8; }
+.card .e { flex: 1; min-width: 0; padding: var(--sp-3) var(--sp-4); align-self: center; }
+.card .top { display: flex; justify-content: space-between; gap: var(--sp-2); }
+.card .meta { font: 400 12px/1.4 var(--font); color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.card.wait { border-color: var(--warn); } .card.wait .d { color: var(--warn); } .card.wait em { color: var(--warn); font-style: normal; font-weight: 700; }
+.card.left { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); } .card.left .d { color: var(--accent); }
+.card.paid { background: transparent; color: var(--muted); }
+.acts { display: flex; gap: var(--sp-2); margin-top: var(--sp-3); } .acts button { flex: 1; height: 40px; border-radius: var(--r-field); border: 1px solid var(--field); background: none; color: var(--ink); font: 600 15px var(--font); }
+.acts .pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.field { height: 46px; border-radius: var(--r-field); border: 1px solid var(--field); background: var(--soft); display: flex; align-items: center; padding: 0 var(--sp-3); margin-top: var(--sp-2); }
+.mark { outline: 1px dashed #F87171; outline-offset: -1px; }
+
+/* 팔레트 */
+.pal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 12px; }
+.pal div { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.pal .hex { color: var(--muted); font-size: 11px; margin-left: auto; font-family: Consolas, monospace; }
+.bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin: 14px 0 8px; }
+.states { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 10px; } .states i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.ctl { display: flex; gap: 18px; margin-top: 14px; font-size: 14px; } .ctl label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.ctl input { accent-color: #5EEAD4; }
+body.cvd-d .pane.pals { filter: url(#deut); } body.cvd-p .pane.pals { filter: url(#prot); }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="deut"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter>
+<filter id="prot"><feColorMatrix type="matrix" values="0.152 1.053 -0.205 0 0  0.115 0.786 0.099 0 0  -0.004 -0.048 1.052 0 0  0 0 0 1 0"/></filter></svg>
+
+<h1>간격 · 글자 크기 · 카테고리 팔레트 · 색 대비 — G1</h1>
+<p class="lead">DESIGN 4장에 남은 값이다. 왼쪽은 <b>어둡게(본모습)</b>, 오른쪽은 <b>밝게</b>다. 색 대비 숫자는 이 페이지가 값으로 <b>직접 잰다</b>(WCAG 2 상대 휘도). 기준은 본문 글자 4.5 · 큰 글자(24px 이상, 굵게면 18.66px 이상) 3 · 입력칸 테두리 같은 부품 경계 3이다.</p>
+
+<h2>1. 색 대비 — 지금 값을 재 보니</h2>
+<p class="lead">어두운 쪽은 다 넘는다. <b>밝은 쪽에서 셋이 걸린다</b> — 흐린 글자가 바탕 위에서 4.39, 민트 버튼 위 흰 글자가 3.80, 민트 글자가 3.36이다. 그리고 입력칸 테두리가 카드 선 색(1.2 안팎)이라 칸이 어디인지 잘 안 보인다 — 양쪽 다 입력칸 테두리 색(<code>--field</code>)을 따로 둔다. 아래가 고친 값이고, 회색 작은 글씨가 지금 값으로 잰 숫자다.</p>
+<div class="pair"><div class="pane t-dark" id="cDark"><h3>어둡게</h3></div><div class="pane t-light" id="cLight"><h3>밝게</h3></div></div>
+
+<h2>2. 간격 — 4px 단위, 쓰는 단계 8개</h2>
+<p class="lead">Tailwind 4 기본 <code>--spacing: 0.25rem</code>(4px, tailwindcss 4.3.5 <code>theme.css</code>)을 그대로 쓴다. 시안에 섞여 있던 6 · 10 · 14 · 18 · 26px은 가까운 단계로 맞춘다. 자리마다 쓸 단계를 정해 두면 화면끼리 들쭉날쭉하지 않다.</p>
+<div class="pair"><div class="pane t-dark">
+  <div class="ruler" id="ruler"></div>
+  <p class="uses">
+    <b>4</b> 아이콘 · 글자 사이 &nbsp; <b>8</b> 카드 사이 · 버튼 사이 · 라벨과 칸 &nbsp; <b>12</b> 카드 안 위아래 · 칸 안 좌우<br>
+    <b>16</b> 폰 화면 좌우 · 카드 안 좌우 · 칸 묶음 사이 &nbsp; <b>20</b> 시트 안 &nbsp; <b>24</b> 구역 사이(합계 ↔ 피드)<br>
+    <b>32</b> PC 화면 좌우 · PC 칼럼 사이 &nbsp; <b>48</b> 빈 상태 위아래<br>
+    모서리: 카드 <b>18</b> · 입력칸 · 버튼 <b>12</b> · 딱지 <b>6</b> · 시트 위 <b>24</b>
+  </p></div>
+  <div class="pane t-dark"><h3>적용 예 — 위 단계만 써서 다시 그린 피드</h3>
+    <div class="card left"><div class="d"><b class="dayn">20</b><span>일</span></div><div class="e"><div class="top"><span class="body"><b>클라우드 200GB</b></span><span class="body num"><b>3,300원</b></span></div><div class="meta"><i class="dot" data-c="blue"></i>D-4 · 저장공간</div></div></div>
+    <div class="card wait"><div class="d"><b class="dayn">10</b><span>목</span></div><div class="e"><div class="top"><span class="body"><b>온라인 강의 패스</b></span><span class="body num"><b>89,000원</b></span></div><div class="meta"><i class="dot" data-c="violet"></i><em>확인 필요</em> · 교육</div>
+      <div class="acts"><button>건너뜀</button><button class="pri">냈음</button></div></div></div>
+    <div class="card paid"><div class="d"><b class="dayn">5</b><span>토</span></div><div class="e"><div class="top"><span class="body">뮤직박스</span><span class="body num">10,900원</span></div><div class="meta"><i class="dot" data-c="coral"></i>냈음 · 영상 · 음악</div></div></div>
+  </div></div>
+
+<h2>3. 글자 크기 — 7단계, 가장 작은 것 12px</h2>
+<p class="lead">명조(Noto Serif KR 900)는 큰 숫자 셋(합계 · 날짜 · 달 이름)에만, 나머지는 Pretendard다(DESIGN 4장). 시안의 11px(요일 · 탭 이름)은 한글이 뭉개져 <b>12px로 올린다</b> <i>(판단)</i>. 금액은 모두 폭이 같은 숫자(<code>tabular-nums</code>).</p>
+<div class="pair">
+  <div class="pane t-dark"><div class="type">
+    <div class="r"><span class="k">hero 44 / 1.1<br>명조 900</span><span class="hero num">186,350<small class="title" style="font-size:20px">원</small></span></div>
+    <div class="r"><span class="k">day 30 / 1.05<br>명조 900</span><span class="dayn">10 &nbsp;20 &nbsp;31</span></div>
+    <div class="r"><span class="k">heading 22 / 1.3<br>명조 900</span><span class="heading">2026년 12월</span></div>
+    <div class="r"><span class="k">title 17 / 1.4<br>고딕 700</span><span class="title">코드도우미 AI · 11월 30일</span></div>
+    <div class="r"><span class="k">body 15 / 1.5<br>고딕 400 · 600</span><span class="body"><b>온라인 강의 패스</b> 89,000원 — 이름 · 금액 · 버튼</span></div>
+    <div class="r"><span class="k">small 13 / 1.5<br>고딕 400</span><span class="small">32,300원 냈고 65,050원 남았어요 · 보조 문장</span></div>
+    <div class="r"><span class="k">caption 12 / 1.4<br>고딕 400 · 600</span><span class="cap">목 · D-4 · 저장공간 · 확인 필요 · 홈 구독 설정</span></div>
+  </div></div>
+  <div class="pane t-light"><div class="type">
+    <div class="r"><span class="k">hero</span><span class="hero num">186,350<small class="title" style="font-size:20px">원</small></span></div>
+    <div class="r"><span class="k">day</span><span class="dayn" style="color:var(--accent)">10 &nbsp;20 &nbsp;31</span></div>
+    <div class="r"><span class="k">heading</span><span class="heading">2026년 12월</span></div>
+    <div class="r"><span class="k">title</span><span class="title">코드도우미 AI · 11월 30일</span></div>
+    <div class="r"><span class="k">body</span><span class="body"><b>온라인 강의 패스</b> 89,000원</span></div>
+    <div class="r"><span class="k">small</span><span class="small" style="color:var(--muted)">32,300원 냈고 65,050원 남았어요</span></div>
+    <div class="r"><span class="k">caption</span><span class="cap" style="color:var(--muted)">목 · D-4 · 저장공간 · 확인 필요</span></div>
+  </div></div>
+</div>
+
+<h2>4. 카테고리 팔레트 — 8색 + 없음, 두 안</h2>
+<p class="lead">카테고리 색은 <b>작은 점</b>과 홈의 비율 막대(F-08), 나중에 통계(F-15)에만 쓴다. DB에는 색 값이 아니라 이름(<code>coral</code> …)을 저장하고 값은 테마마다 다르다(DATA_MODEL). 상태 색과 헷갈리지 않게 <b>민트(청록) · 호박색(노랑 · 주황) 근처 색상은 비웠다</b>. 두 안은 색상은 같고 진하기만 다르다 — OKLCH로 밝기를 맞춰 만들었다. 대비는 면(카드) 위 점 기준 3 이상이어야 한다.</p>
+<div class="ctl">
+  <label><input type="radio" name="pal" value="A" checked> A 차분한 별빛</label>
+  <label><input type="radio" name="pal" value="B"> B 선명한</label>
+  <span style="color:#8A93A6">|</span>
+  <label><input type="radio" name="cvd" value="" checked> 보통 눈</label>
+  <label><input type="radio" name="cvd" value="d"> 녹색약 흉내</label>
+  <label><input type="radio" name="cvd" value="p"> 적색약 흉내</label>
+</div>
+<div class="pair"><div class="pane t-dark pals" id="pDark"></div><div class="pane t-light pals" id="pLight"></div></div>
+
+<script>
+// ── 대비 재기 (WCAG 2 상대 휘도) ──
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+const lum = h => { const [r, g, b] = rgb(h).map(lin); return .2126 * r + .7152 * g + .0722 * b; };
+const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const v = (el, name) => getComputedStyle(el).getPropertyValue('--' + name).trim();
+
+// 지금 값(DESIGN 4장) — 바꾼 칸만
+const OLD = { light: { muted: '#667085', accent: '#0E9384' }, dark: {} , fieldOld: { dark: '#232A39', light: '#DDE2EA' } };
+const CHECKS = [
+  ['글자', 'ink', 'bg', 4.5], ['글자', 'ink', 'surface', 4.5], ['흐린 글자', 'muted', 'bg', 4.5], ['흐린 글자', 'muted', 'surface', 4.5],
+  ['민트 글자', 'accent', 'bg', 4.5], ['민트 글자', 'accent', 'surface', 4.5], ['민트 버튼 위 글자', 'on-accent', 'accent', 4.5],
+  ['호박색 글자', 'warn', 'bg', 4.5], ['호박색 글자', 'warn', 'surface', 4.5], ['입력칸 테두리', 'field', 'soft', 3], ['입력칸 테두리', 'field', 'surface', 3],
+];
+for (const [id, theme] of [['cDark', 'dark'], ['cLight', 'light']]) {
+  const el = document.getElementById(id); let rows = '';
+  for (const [label, fg, bg, need] of CHECKS) {
+    const F = v(el, fg), B = v(el, bg), r = cr(F, B);
+    let oldF = OLD[theme][fg === 'on-accent' ? 'x' : fg], oldB = OLD[theme][bg];
+    if (fg === 'field') oldF = OLD.fieldOld[theme];
+    let was = '';
+    if (fg === 'on-accent' && OLD[theme].accent) was = cr(F, OLD[theme].accent);
+    else if (oldF || oldB) was = cr(oldF || F, oldB || B);
+    rows += `<tr><td>${label}</td><td><span class="sw" style="background:${B};color:${F};${fg === 'field' ? `box-shadow:inset 0 0 0 1px ${F};color:var(--muted)` : ''}">${fg === 'field' ? '칸' : '가나 123'}</span></td>
+      <td class="num">${F} / ${B}</td><td class="num ${r >= need ? 'ok' : 'no'}">${r.toFixed(2)} ${r >= need ? '✓' : '✗'}</td>
+      <td class="was num">${was ? '지금 ' + was.toFixed(2) : ''}</td><td class="was">${need} 이상</td></tr>`;
+  }
+  el.insertAdjacentHTML('beforeend', `<table><tr><th>무엇</th><th>보기</th><th>글자 / 바탕</th><th>대비</th><th></th><th>기준</th></tr>${rows}</table>`);
+}
+
+// ── 간격 자 ──
+document.getElementById('ruler').innerHTML = [4, 8, 12, 16, 20, 24, 32, 48].map(n => `<div style="width:${n}px;height:${n}px"></div>`).map((d, i) => `<div style="background:none;opacity:1">${d}<span>${[4, 8, 12, 16, 20, 24, 32, 48][i]}</span></div>`).join('');
+
+// ── 팔레트 (OKLCH → sRGB) ──
+function oklch(l, c, hd) { const h = hd * Math.PI / 180, a = c * Math.cos(h), b = c * Math.sin(h);
+  const L = (l + .3963377774 * a + .2158037573 * b) ** 3, M = (l - .1055613458 * a - .0638541728 * b) ** 3, S = (l - .0894841775 * a - 1.291485548 * b) ** 3;
+  return '#' + [4.0767416621 * L - 3.3077115913 * M + .2309699292 * S, -1.2684380046 * L + 2.6097574011 * M - .3413193965 * S, -.0041960863 * L - .7034186147 * M + 1.707614701 * S]
+    .map(x => { x = Math.min(1, Math.max(0, x)); x = x <= .0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - .055; return Math.round(x * 255).toString(16).padStart(2, '0'); }).join('').toUpperCase(); }
+const HUES = [['coral', '산호', 25], ['rose', '장미', 355], ['orchid', '난초', 320], ['violet', '제비꽃', 290], ['indigo', '쪽빛', 265], ['blue', '하늘', 240], ['green', '풀', 145], ['lime', '연두', 115]];
+const SET = { A: { dark: [.76, .09], light: [.56, .11] }, B: { dark: [.74, .15], light: [.56, .16] } };
+const CATS = [['교육', 'violet', 89000], ['저장공간', 'blue', 35930], ['업무', 'indigo', 29120], ['영상 · 음악', 'coral', 24400], ['뉴스', 'green', 7900]];
+function paint() {
+  const k = document.querySelector('input[name=pal]:checked').value;
+  for (const [id, th] of [['pDark', 'dark'], ['pLight', 'light']]) {
+    const el = document.getElementById(id), [l, c] = SET[k][th], surf = v(el, 'surface');
+    const col = Object.fromEntries(HUES.map(([n, , h]) => [n, oklch(l, c, h)]));
+    el.innerHTML = `<h3>${th === 'dark' ? '어둡게' : '밝게'} · ${k}안</h3>
+      <div class="pal">${HUES.map(([n, ko]) => `<div><i class="dot" style="background:${col[n]}"></i>${ko}<span class="hex">${cr(col[n], surf).toFixed(1)}</span></div>`).join('')}
+        <div><i class="dot" style="border:1.5px solid var(--muted)"></i>없음<span class="hex">테두리</span></div></div>
+      <div class="bar">${CATS.map(([, n, w]) => `<i style="flex:${w};background:${col[n]}"></i>`).join('')}</div>
+      ${CATS.map(([ko, n, w]) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0"><span><i class="dot" style="display:inline-block;background:${col[n]};margin-right:6px"></i>${ko}</span><span class="num" style="color:var(--muted)">${Math.round(w / 186350 * 100)}%</span></div>`).join('')}
+      <div class="states"><span><i style="background:var(--accent)"></i>다가오는 것</span><span><i style="background:var(--warn)"></i>확인 필요</span><span><i style="background:var(--muted)"></i>지난 것</span><span>← 상태 색과 나란히</span></div>`;
+    if (th === 'dark') document.querySelectorAll('.card .dot').forEach(d => d.style.background = col[d.dataset.c]);
+  }
+}
+document.querySelectorAll('input[name=pal]').forEach(r => r.onchange = paint);
+document.querySelectorAll('input[name=cvd]').forEach(r => r.onchange = () => { document.body.classList.remove('cvd-d', 'cvd-p'); if (r.value) document.body.classList.add('cvd-' + r.value); });
+paint();
+</script>
+</body></html>
