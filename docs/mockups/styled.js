@@ -1,5 +1,5 @@
 // 디자인 시안용 홈 화면 — 같은 내용(month.js)을 그리고 방향은 styled.css가 입힌다.
-//   ?style=receipt | almanac | orbit   방향 (기본 receipt)
+//   ?style=receipt | almanac | orbit | sticker | poster | notebook   방향 (기본 receipt)
 //   ?dark=1                            어두운 테마
 // <body data-device="phone | desk">에 따라 폰(아래쪽 탭) · PC(위쪽 메뉴 + 보조 칸)를 그린다.
 (function () {
@@ -9,6 +9,8 @@
   const desk = b.dataset.device === 'desk';
   const won = n => `<span class="num">${n.toLocaleString('ko-KR')}</span>원`;
 
+  // 카테고리 → 색 번호(딱지 시안이 쓴다)
+  const CAT = { '영상 · 음악': 1, '뉴스': 2, '교육': 3, '저장공간': 4, '업무': 5 };
   let nowDone = false, rows = '';
   M.pays.forEach(p => {
     if (!nowDone && p.d > M.today) { rows += `<div class="now">오늘 · 12월 ${M.today}일 ${M.dow[M.dowOf(M.today)]}요일</div>`; nowDone = true; }
@@ -19,7 +21,7 @@
     const acts = p.state === 'wait' ? '<div class="acts"><button class="btn">건너뜀</button><button class="btn pri">냈음</button></div>' : '';
     // 다가올수록 밝게(궤도 시안) — 오늘에서 15일 안쪽을 1 → 0.25로
     const near = p.state === 'left' ? Math.max(.25, 1 - (p.d - M.today) / 20).toFixed(2) : 0;
-    rows += `<article class="row s-${p.state} ${wk}" style="--near:${near}">
+    rows += `<article class="row s-${p.state} ${wk}" data-cat="${CAT[p.cat] || 5}" style="--near:${near}">
       <div class="day"><b>${p.d}</b><span>${M.dow[dow]}</span></div>
       <div class="ent"><div class="top"><span class="name">${p.name}</span>${desk ? tag : ""}<i class="lead"></i><span class="amt">${p.amt}</span></div>
         <div class="meta">${desk ? "" : tag + " "}${meta}</div>${acts}</div></article>`;

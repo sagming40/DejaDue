@@ -28,7 +28,7 @@
 | `?sheet=이름` | 시트 · 대화상자 열기 — 화면마다 이름이 다르다(아래 표) |
 | `?memo=0` | 노란 설명 메모 숨기기 |
 | `?edit=1` | 구독 폼을 수정 모드로 |
-| `?style=receipt` · `almanac` · `orbit` | 디자인 시안 고르기(`HomeStyled`만, [styled.js](styled.js)) |
+| `?style=receipt` · `almanac` · `orbit` · `sticker` · `poster` · `notebook` | 디자인 시안 고르기(`HomeStyled`만, [styled.js](styled.js)) |
 | `?dark=1` | 어두운 테마(`HomeStyled`만) |
 
 ## 파일
@@ -39,7 +39,7 @@
 |---|---|---|---|
 | [Flow.html](Flow.html) | 보드 — 흐름 · 상태 · PC를 한눈에 | | 1 · 2장 |
 | [Home.mobile.html](mobile/Home.mobile.html) · [desktop](desktop/Home.desktop.html) | **홈 — 한 달 세로 피드**(확인 시트 · 대화상자 포함) | `confirm` · `confirm-fx` · `edit` | 1 ~ 3장 |
-| [Styles.html](Styles.html) | 보드 — 디자인 시안 비교: A 영수증 · B 일력 · C 궤도, 폰 · PC, 밝게 · 어둡게 | | 4장 |
+| [Styles.html](Styles.html) | 보드 — 디자인 시안 비교: A 영수증 · B 일력 · C 궤도 · D 딱지 · E 게시판 · F 가계부, 폰 · PC, 밝게 · 어둡게 | | 4장 |
 | [HomeStyled.mobile.html](mobile/HomeStyled.mobile.html) · [desktop](desktop/HomeStyled.desktop.html) | 홈에 디자인 시안을 입힌 것(공용 [styled.css](styled.css) · [styled.js](styled.js)). 글꼴은 CDN에서 받는다 | | 4장 |
 | [PcLayouts.html](PcLayouts.html) | 보드 — 배치 비교 8안: 지금 안(사이드바) · A · B · C · B+ · B2 · D · E · F | | 2장 |
 | [LayoutA](desktop/LayoutA.desktop.html) · [LayoutB](desktop/LayoutB.desktop.html) · [LayoutC](desktop/LayoutC.desktop.html) | PC 배치 A 위쪽 메뉴 · B 타임라인 · C 카드 | `?view=subs` | 2장 |
@@ -64,4 +64,4 @@
 | 거친 와이어 — 전체 화면 | 사용자 검토 중. 2026-12-02에 홈 · PC 구독 · 흐름 보드를 0008 뼈대로 다시 그렸다(결제 화면은 홈에 합침) |
 | 옛 안 — 탭 4개 · 결제 화면 · PC 사이드바 + 두 칸 | 없앴다. 그림은 git 커밋 `9de6696`에서 본다 |
 | 배치 비교 안 A · B · C · B+ · B2 · D · F | 채택 안 함 — 비교 기록으로 남긴다. 폰 아래쪽 탭만 공용 스크립트를 따라 3개로 보인다 |
-| 디자인 시안 — A 영수증 · B 일력 · C 궤도 | 비교 중 (2026-12-02 그림), 사용자 결정 대기 |
+| 디자인 시안 — A 영수증 · B 일력 · C 궤도 · D 딱지 · E 게시판 · F 가계부 | 비교 중 (2026-12-02 그림, D · E · F는 사용자가 더 보자고 해서), 사용자 결정 대기 |
