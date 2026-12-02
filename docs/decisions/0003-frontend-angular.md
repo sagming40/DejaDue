@@ -1,6 +1,6 @@
 # 0003. 프론트는 Angular 22(TypeScript 6.0) SPA + PWA로 한다
 
-- 상태: 채택
+- 상태: 채택 (화면 재료 · 움직임 칸은 [0010](0010-ui-spartan-native-motion.md)이 정했다)
 - 날짜: 2026-12-01
 
 ## 맥락

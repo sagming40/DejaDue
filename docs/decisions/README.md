@@ -17,3 +17,4 @@
 | [0007](0007-commands-ci-cd.md) | 명령은 C# 파일 스크립트 하나로, CI는 GitHub Actions, 배포는 사람이 시작 | 채택 |
 | [0008](0008-home-feed-top-menu.md) | 홈은 한 달 세로 피드(E), 큰 이동은 폰 탭 3개 · PC 위쪽 메뉴(홈 · 구독 · 설정) | 채택 |
 | [0009](0009-design-night-almanac.md) | 디자인 방향은 "밤하늘의 일력" — 어두운 바탕 · 민트 · 큰 명조 날짜(시안 G1) | 채택 |
+| [0010](0010-ui-spartan-native-motion.md) | 화면 재료는 Spartan(brain + helm, 폰 시트는 Drawer), 움직임은 브라우저 기본 기능 | 채택 |
