@@ -53,7 +53,7 @@
 ## 함정 (미리 알아 둘 것)
 
 - **Postgres 포트**: 노트북 · 집 PC는 5432에 PostgreSQL 18이 서비스로 돈다. 이 프로젝트의 Docker Postgres는 **5442**다(PlayLedger 5434 · pc-buildcheck 5438 · Itinerail 5440과 겹치지 않게, ARCHITECTURE 8장). Postgres 18 이미지 볼륨은 `/var/lib/postgresql`(pc-buildcheck · cbt-journal에서 겪음).
-- **.NET SDK**: 노트북에는 9.0.313뿐이고(.NET 9는 2026-11-10 지원 종료), 회사 PC에는 10.0.404뿐이다(2026-12-02 `dotnet --list-sdks`). .NET 11 SDK를 사용자가 깐다. 회사 PC C:는 2026-12-01에 정리해 44.8GB가 남았다(2026-12-02 사용자 화면).
+- **.NET SDK**: 노트북에는 9.0.313뿐이고(.NET 9는 2026-11-10 지원 종료), 회사 PC는 10.0.404 · 11.0.100(2026-12-02 설치). .NET 11 SDK는 사용자가 깐다. 회사 PC C:는 2026-12-01에 정리해 44.8GB가 남았다(2026-12-02 사용자 화면).
 - **TypeScript는 6.0**: Angular 22.3의 `@angular/compiler-cli` · `@angular/build` peer가 `>=6.0 <6.1`이다. TS 7을 넣지 않는다.
 - **Python은 PATH에 없다**(전역). 스크립트는 node 또는 C# 파일 스크립트로.
 - **수출입은행 사이트**: 쿠키 없이 부르면 리다이렉트를 계속 돈다(curl 50번). `curl -c jar -b jar`로 받는다. 환율 API 키는 2년 지나면 파기된다(REQUIREMENTS 5장).
@@ -70,7 +70,7 @@
 | 기기 | 경로 | 비고 |
 |---|---|---|
 | 노트북 | `C:\_dev\DejaDue` | 2026-12-01 시작. .NET 11 SDK 설치 전 |
-| 회사 PC | `C:\_dev\DejaDue` | 2026-12-02 클론. 도구는 전역 DEVTOOLS.md "회사 PC" 절 |
+| 회사 PC | `C:\_dev\DejaDue` | 2026-12-02 클론 · .NET SDK 11.0.100 설치. 도구는 전역 DEVTOOLS.md "회사 PC" 절 |
 | 집 PC | 아직 클론 안 함 | 클론하면 여기 적는다 |
 
 ## 말투
