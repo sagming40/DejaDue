@@ -26,6 +26,9 @@
   .nowline span { position: absolute; top: -12px; left: 18px; background: #fff; padding: 0 8px; font-weight: 800; font-size: 13px; }
   .top { padding: 4px 0 14px; }
   .cols[data-empty] { display: none; } .is-empty .cols[data-empty] { display: grid; }
+  .sumrow { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+  .card.carry { width: 300px; flex: none; border: 2px solid #111; } .card.carry .row { gap: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: #666; margin: 8px 0 16px; }
   .cat { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; }
 </style></head>
 <body>
@@ -35,12 +38,14 @@
   <div>
     <div class="mhead"><span class="arrow">‹</span><span class="month">2026년 12월</span><span class="arrow">›</span></div>
     <div data-busy>
-      <div class="top">
-        <div class="big" style="font-size:34px">186,350원</div>
-        <div class="sumline"><b>32,300원 냈고 65,050원 남았어요</b> · 확인 필요 89,000원</div>
+      <div class="top sumrow">
+        <div><div class="big" style="font-size:34px">186,350원</div>
+        <div class="sumline"><b>32,300원 냈고 65,050원 남았어요</b> · 확인 필요 89,000원</div></div>
+        <div class="card carry"><div class="row"><span class="grow"><span class="sub">11월에서 넘어온 것 1건</span><br>코드도우미 AI <span class="sub">11월 30일</span></span><b>$20.00</b><a class="btn small" href="?sheet=confirm-fx" data-write>확인</a></div></div>
       </div>
+      <div class="bar" id="catbar" style="height:8px"></div><div class="legend" id="cats"></div>
       <div class="feed" id="feed"></div>
-      <div class="memo">채택(decisions/0008) — 통장 내역처럼 위에서 아래로 날짜가 흐른다. 지난 결제는 위(흐리게), 굵은 "오늘" 선, 앞으로 올 결제는 아래. 확인 필요는 그 날짜 자리에서 바로 냈음(대화상자) · 건너뜀(되돌리기 알림 5초, ?sheet=skip)을 누른다 — "결제" 화면이 따로 없다. 지난 줄을 누르면 고치기 대화상자. 왼쪽 가는 막대는 한 달 중 지금 어디쯤인지. 결제가 없는 날은 건너뛴다.</div>
+      <div class="memo">채택(decisions/0008) — 통장 내역처럼 위에서 아래로 날짜가 흐른다. 지난 결제는 위(흐리게), 굵은 "오늘" 선, 앞으로 올 결제는 아래. 확인 필요는 그 날짜 자리에서 바로 냈음(대화상자) · 건너뜀(되돌리기 알림 5초, ?sheet=skip)을 누른다 — "결제" 화면이 따로 없다. 지난 줄을 누르면 고치기 대화상자. 왼쪽은 날짜 자(decisions/0011) — 1 ~ 31일, 결제 있는 날은 길게, 오늘은 진하게, 맨 위 "11월"은 넘어온 것. 점을 누르면 그 날짜로 흐른다. 오른쪽 보조 칸은 없앴다 — 넘어온 것은 합계 옆 카드, 카테고리 비율은 합계 아래 띠. 결제가 없는 날은 건너뛴다.</div>
       <div class="memo">옛 PC 결제 화면의 표(예정 · 실제 · 적용 환율)는 없앴다. 실제가 예정과 다르면 그 줄 아래에 "예정 ○원", 외화는 적용 환율 · 차이(%)를 붙인다.</div>
     </div>
     <div data-quiet>
@@ -51,16 +56,7 @@
       <div class="memo">구독은 있는데 그 달 회차가 0건일 때. ?state=quiet</div>
     </div>
   </div>
-  <div class="aux">
-    <div class="sec"><span>11월에서 넘어온 것</span></div>
-    <div class="card"><div class="row"><span class="grow">코드도우미 AI<div class="sub">11월 30일 · $20.00</div></span><a class="btn small" href="?sheet=confirm-fx" data-write>확인</a></div></div>
-    <div data-busy>
-      <div class="sec"><span>카테고리</span><span>12월 예정 기준</span></div>
-      <div class="card"><div class="bar" id="catbar" style="margin-bottom:8px"></div><div id="cats"></div></div>
-    </div>
-    <div class="muted">환율 12월 16일 기준</div>
-    <div class="memo">보조 칸 — 지난달 확인 필요는 어느 달을 보든 여기 모은다(0건이면 없앤다). 카테고리 비율(F-08)은 PC에서 늘 보인다.</div>
-  </div>
+  <div></div>
 </div>
 <div class="cols" data-empty>
   <div></div>
@@ -109,14 +105,14 @@
     feed.insertAdjacentHTML('beforeend', `<div class="date ${p.state === 'paid' ? 'past' : ''}"><div class="dn"><b>${p.d}</b><span>${M.dow[M.dowOf(p.d)]}요일</span></div>
       ${el[0]} class="ent st-${p.state}"><span class="dot"></span><span class="grow"><b>${p.name}</b> ${label[p.state]}<div class="sub">${sub}</div></span>${act}<span class="a">${p.amt}${p.fx ? `<div class="sub" style="font-weight:400">${p.fx}</div>` : ''}</span>${el[1]}</div>`);
   });
-  rail.insertAdjacentHTML('beforeend', '<span class="lbl">1일</span>');
+  rail.insertAdjacentHTML('beforeend', '<span class="lbl" style="font-weight:700">● 11월</span><span class="lbl">1일</span>');
   for (let d = 1; d <= M.days; d++) rail.insertAdjacentHTML('beforeend', `<i class="${d === M.today ? 'today' : M.pays.some(p => p.d === d) ? 'has' : ''}"></i>`);
   rail.insertAdjacentHTML('beforeend', '<span class="lbl">31일</span>');
   // 카테고리 비율 — 그 달 예정 금액 기준, 큰 것부터
   const sum = {}; M.pays.forEach(p => sum[p.cat] = (sum[p.cat] || 0) + p.krw);
   Object.entries(sum).sort((a, b) => b[1] - a[1]).forEach(([c, v]) => {
     document.getElementById('catbar').insertAdjacentHTML('beforeend', `<i style="width:${v / M.total * 100}%"></i>`);
-    document.getElementById('cats').insertAdjacentHTML('beforeend', `<div class="cat"><span>${c}</span><span>${Math.round(v / M.total * 100)}% · ${M.fmt(v)}</span></div>`);
+    document.getElementById('cats').insertAdjacentHTML('beforeend', `<span>${c} <b>${Math.round(v / M.total * 100)}%</b></span>`);
   });
 </script>
 </body></html>
