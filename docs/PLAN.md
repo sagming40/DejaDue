@@ -35,7 +35,7 @@
 
 **M2 순서** (2026-12-02 사용자와 정함): 서버 → DB → 테스트 틀 → 계정 API(엔드포인트마다 테스트와 같이) → 프론트 → 화면 → 스크립트 · CI. 코드는 타이핑 학습 모드(CLAUDE.md). 계정 API는 직접 짜고 메일은 대기 줄로([decisions/0014](decisions/0014-account-api-handwritten.md)). `user_settings` · NodaTime은 M3로 미룬다 — M2에서는 쓰지 않고, 나중에 마이그레이션으로 기존 사용자에 기본값을 채운다.
 
-- [ ] 루트 — `global.json`(SDK 11.0.100) · `.gitignore` · `compose.yaml`(PostgreSQL 18.7 `5442` · Mailpit v1.34)
+- [x] 루트 — `global.json`(SDK 11.0.100) · `.gitignore` · `compose.yaml`(PostgreSQL 18.7 `5442` · Mailpit v1.34) (2026-12-02, db · mail healthy, `uuidv7()` 동작)
 - [ ] `server/` — 솔루션 · API 프로젝트, 상태 확인, OpenAPI + Scalar, Problem Details
 - [ ] EF Core + Npgsql + Identity 표, 첫 마이그레이션(`dotnet-ef` 로컬 도구). 키가 UUID v7로 만들어지는지 확인
 - [ ] 테스트 프로젝트 — xUnit v3 + Testcontainers + `WebApplicationFactory`
