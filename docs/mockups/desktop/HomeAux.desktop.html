@@ -39,6 +39,7 @@
   /* ruler2 — 넘어온 것 카드를 합계 오른쪽 위에 */
   .sumrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
   .carry2 .btn { flex: none; }
+  .sumrow.mid { align-items: center; } .sumrow.mid .carryTop { margin-top: 0; } /* 기본 — 합계 덩어리 오른쪽, 세로 가운데. ?carry=top이면 달 이름 줄 오른쪽 위 */
   .carryTop { width: 300px; margin-top: 26px; flex: none; }
   .note { position: fixed; right: 16px; bottom: 16px; max-width: 360px; background: #FFF7C2; color: #3A3300; font-size: 12.5px; line-height: 1.5; border-radius: 10px; padding: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
   .note b { display: block; margin-bottom: 2px; }
@@ -103,7 +104,7 @@ if (aux === 'side') {
     <div class="body">${ruler(false)}<main class="col"><section class="feed" style="margin-top:22px">${rows}</section></main></div>`;
 } else if (aux === 'ruler2') {
   // P3 + 카테고리 띠 — 접힌 한 줄 대신 막대 + 범례를 합계 아래에 늘 보인다
-  body = `<div class="body">${ruler(false)}<main class="col"><div class="sumrow"><div>${month}${sumBox}</div><div class="carryTop">${carryWide}</div></div>${bar}${legend}<div style="height:10px"></div><section class="feed">${rows}</section></main></div>`;
+  body = `<div class="body">${ruler(false)}<main class="col">${q.get("carry") === "top" ? `<div class="sumrow"><div>${month}${sumBox}</div><div class="carryTop">${carryWide}</div></div>` : `${month}<div class="sumrow mid">${sumBox}<div class="carryTop">${carryWide}</div></div>`}${bar}${legend}<div style="height:10px"></div><section class="feed">${rows}</section></main></div>`;
 } else if (aux === 'phone') {
   // 폰 — 띠를 줄인 모양: 합계 아래 얇은 막대를 늘 보이고, 누르면 범례가 펼쳐진다(?open=1)
   const open = q.get('open') === '1';
