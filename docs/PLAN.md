@@ -35,7 +35,7 @@
 - [ ] 와이어 사용자 검토 → 고칠 것 반영 — 🔄 홈 · PC 구독 · 흐름 보드를 0008 뼈대로 다시 그림(2026-12-02, 결제 화면은 홈에 합침). 사용자 검토 대기
 - [x] DATA_MODEL — [DATA_MODEL.md](DATA_MODEL.md): 표 10개, REQUIREMENTS 4장 질문 14개의 답 (2026-12-02 사용자 확정 — 개발하다 걸리면 다시 묻는다)
 - [x] ARCHITECTURE — [ARCHITECTURE.md](ARCHITECTURE.md): 화면 경로 · API 계약 · 인증 흐름 · 예약 작업 주기 · Postgres 포트 5442 (2026-12-02 사용자 확정)
-- [ ] DESIGN 방향 한 문장 · 시안 2 ~ 3개 비교 · 화면 재료 · 움직임 도구 — 🔄 방향은 G1(어두운 바탕 · 민트 · 큰 명조 날짜)로 확정, [decisions/0009](decisions/0009-design-night-almanac.md) · DESIGN 4장 (2026-12-02, 시안 8개 비교). 화면 재료 Spartan · 움직임은 브라우저 기본으로 확정, [decisions/0010](decisions/0010-ui-spartan-native-motion.md) · [mockups/Kit.html](mockups/Kit.html) (2026-12-02). 남은 것: 간격 · 글자 크기 단계 · 카테고리 팔레트
+- [x] DESIGN 방향 한 문장 · 시안 2 ~ 3개 비교 · 화면 재료 · 움직임 도구 — 방향은 G1(어두운 바탕 · 민트 · 큰 명조 날짜)로 확정, [decisions/0009](decisions/0009-design-night-almanac.md) · DESIGN 4장 (2026-12-02, 시안 8개 비교). 화면 재료 Spartan · 움직임은 브라우저 기본으로 확정, [decisions/0010](decisions/0010-ui-spartan-native-motion.md) · [mockups/Kit.html](mockups/Kit.html) (2026-12-02). 간격 · 글자 크기 7단계 · 카테고리 팔레트 A · 색 대비를 재서 고친 값, DESIGN 4장 · [mockups/Tokens.html](mockups/Tokens.html) (2026-12-02)
 - **완료 기준**: (M1 끝날 때 채움 — 문서 4개가 사용자 확인을 받고, REQUIREMENTS 4장의 질문마다 답 또는 *(판단)*이 DATA_MODEL에 있다)
 
 ### M0 · 요구사항 · 스택 고르기

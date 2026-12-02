@@ -70,3 +70,4 @@
 | 배치 비교 안 A · B · C · B+ · B2 · D · F | 채택 안 함 — 비교 기록으로 남긴다. 폰 아래쪽 탭만 공용 스크립트를 따라 3개로 보인다 |
 | 디자인 시안 | **G1 채택** — 궤도 + 큰 날짜, 명조, 민트 (2026-12-02, [decisions/0009](../decisions/0009-design-night-almanac.md)). `HomeStyled` `?style=orbit&day=serif`(어둡게는 `&dark=1`). A 영수증 · B 일력 · C 궤도 · D 딱지 · E 게시판 · F 가계부 · G2 굵은 고딕 · 보라 포인트 색은 채택 안 함 — 비교용으로 남긴다. 홈 한 화면만 입혔다 |
 | 화면 재료 · 움직임 | **을 Spartan + 브라우저 기본 채택** (2026-12-02, [decisions/0010](../decisions/0010-ui-spartan-native-motion.md)). `Kit.html`의 갑 CDK + aria · 병 Angular Material · Motion 스프링은 비교용으로 남긴다. 폰 시트는 Drawer(끌어 닫기) |
+| 간격 · 글자 크기 · 카테고리 팔레트 · 색 대비 | **팔레트 A 차분한 채택**, 나머지 값은 `Tokens.html` 제안 그대로 (2026-12-02, DESIGN 4장이 원본). B 선명한은 비교용으로 남긴다. `HomeStyled`는 고치기 전 값(밝게의 흐린 글자 · 민트, 11px)으로 남아 있다 |
