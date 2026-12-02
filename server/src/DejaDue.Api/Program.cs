@@ -23,6 +23,7 @@ builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
         foreach (var (key, messages) in camel) v.Errors[key] = messages;
     }
 });
+builder.Services.AddDataProtection();                      // Token 서명 키 ─ AddIdentityCore는 넣어 주지 않는다
 builder.Services.AddIdentityCore<AppUser>(o =>
 {
     o.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyz0123456789";
