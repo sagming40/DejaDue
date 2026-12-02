@@ -24,23 +24,22 @@
 <body>
 <h1>DejaDue 화면 흐름 · 거친 와이어</h1>
 <p class="lead">색 · 글꼴은 아직 없다(DESIGN 단계에서). 노란 메모는 "왜 이렇게 놓았는지"이고 화면에는 나오지 않는다 — 파라미터 <code>?memo=0</code>로 숨긴다. 각 이름을 누르면 그 화면을 따로 연다.</p>
-<p class="lead" style="background:#fffbe6;border-left:3px solid #999;padding:8px 10px"><b>이 보드는 옛 뼈대다</b> — 2026-12-02에 홈을 세로 피드로, 큰 이동을 폰 탭 3개 · PC 위쪽 메뉴로 바꿨다(decisions/0008). 채택한 홈은 <a href="mobile/HomeE.mobile.html"><b>폰</b></a> · <a href="desktop/LayoutE.desktop.html"><b>PC</b></a>. 아래 1 · 2 · 6번과 이동 규칙 표는 아직 옛 안(탭 4개 · 결제 화면 · 사이드바)이고, 시트 · 구독 · 설정 화면 내용은 그대로 쓴다.</p>
+<p class="lead">뼈대는 decisions/0008 — 홈은 한 달 세로 피드, 큰 이동은 폰 탭 3개 · PC 위쪽 메뉴. 원본은 DESIGN 1 ~ 3장.</p>
 
-<h2>1 · 아래쪽 탭 4개 (폰)</h2>
+<h2>1 · 아래쪽 탭 3개 (폰)</h2>
 <div class="lane">
-  <figure><div class="frame"><iframe src="mobile/Home.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html">홈</a><span>F-08 · ?state=empty</span></figcaption></figure>
-  <figure><div class="frame"><iframe src="mobile/Payments.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Payments.mobile.html">결제</a><span>F-06 회차</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="mobile/Home.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html">홈 — 한 달 피드</a><span>F-08 · F-06 · F-09</span></figcaption></figure>
   <figure><div class="frame"><iframe src="mobile/Subscriptions.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Subscriptions.mobile.html">구독</a><span>F-02 · F-04</span></figcaption></figure>
   <figure><div class="frame"><iframe src="mobile/Settings.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Settings.mobile.html">설정</a><span>F-13 + 알림 채널</span></figcaption></figure>
 </div>
 
-<h2>2 · 결제 확인 — 알림을 누르면 바로 여기</h2>
+<h2>2 · 결제 확인 — 피드에서 바로, 알림을 눌러도 여기</h2>
 <div class="lane">
-  <figure><div class="frame"><iframe src="mobile/Home.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html">홈 · 확인 안 한 결제</a></figcaption></figure>
-  <div class="arrow"><b>→</b>"확인" 또는<br>알림 누름</div>
-  <figure><div class="frame"><iframe src="mobile/Payments.mobile.html?sheet=confirm" loading="lazy"></iframe></div><figcaption><a href="mobile/Payments.mobile.html?sheet=confirm">원화 확인 시트</a><span>?sheet=confirm</span></figcaption></figure>
-  <figure><div class="frame"><iframe src="mobile/Payments.mobile.html?sheet=confirm-fx" loading="lazy"></iframe></div><figcaption><a href="mobile/Payments.mobile.html?sheet=confirm-fx">외화 확인 시트</a><span>?sheet=confirm-fx</span></figcaption></figure>
-  <figure><div class="frame"><iframe src="mobile/Payments.mobile.html?sheet=edit" loading="lazy"></iframe></div><figcaption><a href="mobile/Payments.mobile.html?sheet=edit">지난 회차 고치기</a><span>?sheet=edit · 빈 곳 3</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="mobile/Home.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html">홈 · 확인 필요 줄</a></figcaption></figure>
+  <div class="arrow"><b>→</b>"냈음" 또는<br>알림 누름</div>
+  <figure><div class="frame"><iframe src="mobile/Home.mobile.html?sheet=confirm" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html?sheet=confirm">원화 확인 시트</a><span>?sheet=confirm</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="mobile/Home.mobile.html?sheet=confirm-fx" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html?sheet=confirm-fx">외화 확인 시트</a><span>?sheet=confirm-fx · 넘어온 것</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="mobile/Home.mobile.html?sheet=edit" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html?sheet=edit">지난 회차 고치기</a><span>?sheet=edit · 지난 줄 누름</span></figcaption></figure>
 </div>
 
 <h2>3 · 구독 — 목록 → 상세 → 가격 변경 · 상태 · 수정</h2>
@@ -58,7 +57,7 @@
   <figure><div class="frame"><iframe src="mobile/Categories.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Categories.mobile.html">카테고리</a><span>?sheet=add · ?sheet=delete</span></figcaption></figure>
   <figure><div class="frame"><iframe src="mobile/PaymentMethods.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/PaymentMethods.mobile.html">결제수단</a></figcaption></figure>
   <figure><div class="frame"><iframe src="mobile/Backup.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Backup.mobile.html">백업</a></figcaption></figure>
-  <figure><div class="frame"><iframe src="mobile/Settings.mobile.html?sheet=password" loading="lazy"></iframe></div><figcaption><a href="mobile/Settings.mobile.html?sheet=password">비밀번호 바꾸기</a><span>빈 곳 5</span></figcaption></figure>
+  <figure><div class="frame"><iframe src="mobile/Settings.mobile.html?sheet=password" loading="lazy"></iframe></div><figcaption><a href="mobile/Settings.mobile.html?sheet=password">비밀번호 바꾸기</a></figcaption></figure>
   <figure><div class="frame"><iframe src="mobile/Login.mobile.html" loading="lazy"></iframe></div><figcaption><a href="mobile/Login.mobile.html">로그인</a><span>F-01</span></figcaption></figure>
 </div>
 
@@ -66,24 +65,26 @@
 <div class="lane">
   <figure><div class="frame"><iframe src="mobile/Home.mobile.html?offline=1" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html?offline=1">오프라인</a><span>?offline=1 — 쓰기 버튼 흐림</span></figcaption></figure>
   <figure><div class="frame"><iframe src="mobile/Home.mobile.html?state=empty" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html?state=empty">구독 0건</a><span>?state=empty</span></figcaption></figure>
-  <figure><div class="frame"><iframe src="mobile/Payments.mobile.html?state=empty" loading="lazy"></iframe></div><figcaption><a href="mobile/Payments.mobile.html?state=empty">확인할 것 0건</a></figcaption></figure>
+  <figure><div class="frame"><iframe src="mobile/Home.mobile.html?state=quiet" loading="lazy"></iframe></div><figcaption><a href="mobile/Home.mobile.html?state=quiet">그 달 결제 0건</a><span>?state=quiet</span></figcaption></figure>
 </div>
 
-<h2>6 · PC — 사이드바 + 넓게</h2>
+<h2>6 · PC — 위쪽 메뉴 + 가운데 칼럼 + 보조 칸</h2>
 <div class="lane">
-  <figure><div class="frame desk"><iframe src="desktop/Home.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/Home.desktop.html">홈</a></figcaption></figure>
-  <figure><div class="frame desk"><iframe src="desktop/Subscriptions.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/Subscriptions.desktop.html">구독 — 목록 · 상세 두 칸</a></figcaption></figure>
-  <figure><div class="frame desk"><iframe src="desktop/Payments.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/Payments.desktop.html">결제 — 표</a><span>?sheet=confirm-fx 대화상자</span></figcaption></figure>
+  <figure><div class="frame desk"><iframe src="desktop/Home.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/Home.desktop.html">홈 — 한 달 피드</a></figcaption></figure>
+  <figure><div class="frame desk"><iframe src="desktop/Home.desktop.html?sheet=confirm-fx" loading="lazy"></iframe></div><figcaption><a href="desktop/Home.desktop.html?sheet=confirm-fx">확인 대화상자</a><span>?sheet=confirm · confirm-fx · edit</span></figcaption></figure>
+  <figure><div class="frame desk"><iframe src="desktop/Subscriptions.desktop.html" loading="lazy"></iframe></div><figcaption><a href="desktop/Subscriptions.desktop.html">구독 목록</a></figcaption></figure>
+  <figure><div class="frame desk"><iframe src="desktop/Subscriptions.desktop.html?view=detail" loading="lazy"></iframe></div><figcaption><a href="desktop/Subscriptions.desktop.html?view=detail">구독 상세</a><span>?view=detail — 같은 칼럼에서 페이지 이동</span></figcaption></figure>
 </div>
 
 <h2>이동 규칙</h2>
 <table>
   <tr><th>무엇</th><th>폰</th><th>PC</th></tr>
-  <tr><td>큰 이동</td><td>아래쪽 탭 4개</td><td>왼쪽 사이드바 4개</td></tr>
-  <tr><td>목록 → 상세</td><td>화면을 넘겨서 연다(‹ 뒤로)</td><td>같은 화면 오른쪽 칸</td></tr>
+  <tr><td>큰 이동</td><td>아래쪽 탭 3개(홈 · 구독 · 설정)</td><td>위쪽 가로 메뉴, 같은 3개</td></tr>
+  <tr><td>본문</td><td>한 칼럼</td><td>가운데 한 칼럼 + 오른쪽 보조 칸</td></tr>
+  <tr><td>목록 → 상세</td><td>화면을 넘겨서 연다(‹ 뒤로)</td><td>가운데 칼럼에서 페이지를 넘긴다</td></tr>
   <tr><td>짧은 입력(확인 · 가격 변경 · 상태)</td><td>아래에서 올라오는 시트</td><td>가운데 대화상자</td></tr>
-  <tr><td>추가 · 수정 폼</td><td>화면 전체(✕ 닫기)</td><td>오른쪽 칸이 폼으로</td></tr>
-  <tr><td>알림 누름</td><td colspan="2">그 회차의 확인 시트 · 대화상자를 연 채로 결제 화면</td></tr>
-  <tr><td>설정</td><td colspan="2">PC도 폰과 같은 한 줄 목록(가운데 좁게) — PC 와이어는 따로 그리지 않음</td></tr>
+  <tr><td>추가 · 수정 폼</td><td>화면 전체(✕ 닫기)</td><td>가운데 칼럼 페이지</td></tr>
+  <tr><td>알림 누름</td><td colspan="2">홈에서 그 회차가 있는 달 + 확인 시트 · 대화상자가 열린 채</td></tr>
+  <tr><td>설정</td><td colspan="2">PC도 폰과 같은 한 줄 목록(가운데 칼럼) — PC 와이어는 따로 그리지 않음</td></tr>
 </table>
 </body></html>

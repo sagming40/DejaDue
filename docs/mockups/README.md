@@ -1,6 +1,6 @@
 # 목업
 
-> **화면 그림을 모아 두는 곳이다** — 지금은 M1 첫 조각인 거친 와이어(회색 상자)만 있다.
+> **화면 그림을 모아 두는 곳이다** — 지금은 M1의 거친 와이어(회색 상자)만 있다.
 > 화면 목록 · 이동 · 화면별 규칙의 원본은 [DESIGN.md](../DESIGN.md), 목업은 그 결정을 보여 주는 참고 자료다. 형식은 전역 `docs-setup` 스킬 `assets/mockups.md`.
 
 ## 폴더
@@ -23,6 +23,8 @@
 |---|---|
 | `?offline=1` | 오프라인 띠 + 쓰기 버튼 흐리게(F-11) |
 | `?state=empty` | 데이터 0건일 때 |
+| `?state=quiet` | 홈 — 구독은 있는데 그 달 결제가 0건일 때 |
+| `?view=detail` | PC 구독 — 목록 대신 상세 페이지 |
 | `?sheet=이름` | 시트 · 대화상자 열기 — 화면마다 이름이 다르다(아래 표) |
 | `?memo=0` | 노란 설명 메모 숨기기 |
 | `?edit=1` | 구독 폼을 수정 모드로 |
@@ -34,17 +36,15 @@
 | 파일 | 화면 | 시트 | DESIGN |
 |---|---|---|---|
 | [Flow.html](Flow.html) | 보드 — 흐름 · 상태 · PC를 한눈에 | | 1 · 2장 |
+| [Home.mobile.html](mobile/Home.mobile.html) · [desktop](desktop/Home.desktop.html) | **홈 — 한 달 세로 피드**(확인 시트 · 대화상자 포함) | `confirm` · `confirm-fx` · `edit` | 1 ~ 3장 |
 | [PcLayouts.html](PcLayouts.html) | 보드 — 배치 비교 8안: 지금 안(사이드바) · A · B · C · B+ · B2 · D · E · F | | 2장 |
-| [LayoutE](desktop/LayoutE.desktop.html) · [HomeE.mobile.html](mobile/HomeE.mobile.html) | **홈 — 채택한 E 세로 피드**(PC 위쪽 메뉴 · 폰 탭 3개) | | 1 ~ 3장 |
 | [LayoutA](desktop/LayoutA.desktop.html) · [LayoutB](desktop/LayoutB.desktop.html) · [LayoutC](desktop/LayoutC.desktop.html) | PC 배치 A 위쪽 메뉴 · B 타임라인 · C 카드 | `?view=subs` | 2장 |
 | [HomeB.mobile.html](mobile/HomeB.mobile.html) | 폰 홈 — B안을 옮긴 것 | | 2장 |
 | [LayoutBplus](desktop/LayoutBplus.desktop.html) · [HomeBplus.mobile.html](mobile/HomeBplus.mobile.html) | B+ — A의 숫자 세 개 + B의 타임라인 (PC · 폰 홈) | | 2장 |
 | [LayoutB2](desktop/LayoutB2.desktop.html) · [HomeB2.mobile.html](mobile/HomeB2.mobile.html) | B2 — B + 문장 한 줄 (PC · 폰 홈) | | 2장 |
-| [LayoutD](desktop/LayoutD.desktop.html) · [LayoutE](desktop/LayoutE.desktop.html) · [LayoutF](desktop/LayoutF.desktop.html) · 폰 [D](mobile/HomeD.mobile.html) · [E](mobile/HomeE.mobile.html) · [F](mobile/HomeF.mobile.html) | D 달력 칸 · E 세로 피드 · F 원형 시계 (같은 데이터 [month.js](month.js)) | | 2장 |
+| [LayoutD](desktop/LayoutD.desktop.html) · [LayoutF](desktop/LayoutF.desktop.html) · 폰 [D](mobile/HomeD.mobile.html) · [F](mobile/HomeF.mobile.html) | D 달력 칸 · F 원형 시계 (같은 데이터 [month.js](month.js)). E는 채택해 홈이 됐다 | | 2장 |
 | [Login.mobile.html](mobile/Login.mobile.html) | 로그인 | | 1장 |
-| [Home.mobile.html](mobile/Home.mobile.html) · [desktop](desktop/Home.desktop.html) | 홈(대시보드) | | 1장 |
-| [Payments.mobile.html](mobile/Payments.mobile.html) · [desktop](desktop/Payments.desktop.html) | 결제(회차) | `confirm` · `confirm-fx` · `edit` | 1장 |
-| [Subscriptions.mobile.html](mobile/Subscriptions.mobile.html) · [desktop](desktop/Subscriptions.desktop.html) | 구독 목록(PC는 상세와 두 칸) | | 1장 |
+| [Subscriptions.mobile.html](mobile/Subscriptions.mobile.html) · [desktop](desktop/Subscriptions.desktop.html) | 구독 목록(PC는 `?view=detail`로 상세 페이지) | | 1장 |
 | [SubscriptionDetail.mobile.html](mobile/SubscriptionDetail.mobile.html) | 구독 상세 | `price` · `status` | 1장 |
 | [SubscriptionForm.mobile.html](mobile/SubscriptionForm.mobile.html) | 구독 추가 · 수정 | | 1장 |
 | [Settings.mobile.html](mobile/Settings.mobile.html) | 설정 | `password` | 1장 |
@@ -57,7 +57,7 @@
 | 무엇 | 상태 |
 |---|---|
 | 홈 배치 | **E 세로 피드 + 위쪽 메뉴 · 탭 3개 채택** (2026-12-02, [decisions/0008](../decisions/0008-home-feed-top-menu.md)). 거친 경로 — 사이드바가 SubLog 같고 딱딱하다 → B가 좋고 A의 숫자가 잘 읽힌다 → B+ → 조잡하다(같은 정보 세 번) → B2 → D · E · F도 보자 → 확장성 기준으로 E |
-| 거친 와이어 — 시트 · 구독 · 설정 화면 | 사용자 검토 중 (2026-12-01 그림). 화면 내용은 그대로 쓴다 |
-| **옛 안으로 남은 것** — `Home.mobile` · `Home.desktop` · `Payments.mobile` · `Payments.desktop`(화면째 · 시트만 쓴다) · `Subscriptions.desktop`(사이드바 · 두 칸), 그 밖의 폰 화면 아래쪽 탭 4개, [Flow.html](Flow.html) 1 · 2 · 6번 | 0008에 맞춰 다시 그릴 것. 그때까지 DESIGN 1 ~ 3장이 맞다 |
-| 배치 비교 안 A · B · C · B+ · B2 · D · F | 채택 안 함 — 비교 기록으로 남긴다 |
+| 거친 와이어 — 전체 화면 | 사용자 검토 중. 2026-12-02에 홈 · PC 구독 · 흐름 보드를 0008 뼈대로 다시 그렸다(결제 화면은 홈에 합침) |
+| 옛 안 — 탭 4개 · 결제 화면 · PC 사이드바 + 두 칸 | 없앴다. 그림은 git 커밋 `9de6696`에서 본다 |
+| 배치 비교 안 A · B · C · B+ · B2 · D · F | 채택 안 함 — 비교 기록으로 남긴다. 폰 아래쪽 탭만 공용 스크립트를 따라 3개로 보인다 |
 | 디자인 시안 | 아직 없음 — M1 마지막 DESIGN 단계 |
