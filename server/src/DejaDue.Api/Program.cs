@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DejaDue.Api;
 using DejaDue.Api.Accounts;
 using DejaDue.Api.Data;
 using DejaDue.Api.Mail;
@@ -39,6 +40,7 @@ builder.Services.AddIdentityCore<AppUser>(o =>
     .AddPasswordValidator<SpecialCharPasswordValidator>()  // 기본 검사기(길이)에 더해 기호
     .AddDefaultTokenProviders();                           // 메일 확인 · 재설정 토큰을 만드는 부품
 builder.Services.Configure<AccountOptions>(builder.Configuration.GetSection("Accounts"));
+builder.Services.Configure<AppOptions>(builder.Configuration.GetSection("App"));
 builder.Services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
 builder.Services.AddSingleton<MailQueue>();                // App 전체에 줄 하나
 builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
@@ -48,17 +50,18 @@ builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db");  // DB
 var app = builder.Build();
 
 // ── MIDDLEWARE: 위에서부터 차례로 요청이 지나간다 ──
-app.UseExceptionHandler();              // 맨 앞: 뒤에서 터진 예외를 500 Problem Detail로, 내부 메시지는 숨긴다
-app.UseStatusCodePages();               // 본문 없는 404 등에도 Problem Details 본문을 채운다
+app.UseExceptionHandler();                   // 맨 앞: 뒤에서 터진 예외를 500 Problem Detail로, 내부 메시지는 숨긴다
+app.UseStatusCodePages();                    // 본문 없는 404 등에도 Problem Details 본문을 채운다
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();                   // /openapi/v1.json
-    app.MapScalarApiReference();        // /scalar ─ 문서 화면
+    app.MapOpenApi();                        // /openapi/v1.json
+    app.MapScalarApiReference();             // /scalar ─ 문서 화면
 }
 
 // ── ENDPOINT ──
-var api = app.MapGroup("/api");         // 모든 API는 /api 아래 (ARCHITECTURE 4장)
+var api = app.MapGroup("/api");              // 모든 API는 /api 아래 (ARCHITECTURE 4장)
 api.MapHealthChecks("/health");
+api.MapGroup("/auth").MapSignupEndpoints();  // /api/auth/signup
 
 app.Run();
