@@ -7,9 +7,34 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 5단계 계정 API의 가입 4조각 중 1(Identity 등록) 끝 |
-| 다음에 할 일 | 가입 2조각 메일 대기 줄 — `dotnet add package MailKit --version 5.0.0` → `Mail/` 파일 5개 + 등록(설계는 2026-12-02 (5) 블록) → 3 가입 엔드포인트 → 4 가입 테스트 |
-| 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)) |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 5단계 계정 API의 가입 4조각 중 3(Identity 등록 · 메일 대기 줄 · 가입 엔드포인트) 끝 |
+| 다음에 할 일 | 가입 ④ 테스트 — 가짜 `IMailSender`로 보낸 메일을 잡고, 2026-12-03 (1) curl 시나리오를 `dotnet test`로 옮긴다 → 메일 확인 · 다시 보내기 |
+| 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)). 회사 PC는 다음 세션부터 회사 계정 3 — 기억은 이 문서 · CLAUDE.md로만 넘어간다 |
+
+---
+
+## 2026-12-03 (1) · 가입 ② 메일 대기 줄 · ③ 가입 엔드포인트 (회사 PC)
+
+### 한 일
+- **② 메일 대기 줄**(사용자 타이핑) — MailKit 5.0.0(NuGet 2026-11-10, 여전히 최신 · net8.0/net10.0 대상) 추가, `Mail/` 아래 `MailOptions` · `MailQueue`(`OutgoingMail` record + `Channel.CreateUnbounded`) · `IMailSender` · `SmtpMailSender` · `MailSendingService`(`BackgroundService`, 한 통 실패는 로그만, 받는 주소는 안 남김). 등록은 Singleton 둘 + `AddHostedService`, Development `Mail`은 `127.0.0.1:1025`. 검수에서 `TextPart("Plain")` → `"plain"`(MimeKit은 받은 글자 그대로 헤더에 쓴다), 로그 자리 `{Subject}`. 관찰: `dotnet build` 경고 0, `dotnet test` 2/2.
+- **③ 가입 엔드포인트**(사용자 타이핑) — `AppOptions`(`App:WebBaseUrl`, 개발 `http://localhost:4200`) · `SignupRequest`(내장 검증) · `SignupEndpoints`(`GET`/`POST /api/auth/signup`, `Results<Accepted, ValidationProblem, ProblemHttpResult>`). 흐름은 ARCHITECTURE 5장 가입 줄.
+- **실제 요청으로 확인**(`dotnet run` + curl, 개발 DB · Mailpit): GET 200 `{"open":true}` / 새 가입 202 본문 없음 → Mailpit "DejaDue 가입 확인"(`text/plain; charset=utf-8`, 보낸 사람 `DejaDue <no-reply@dejadue.test>`, 링크 `…/confirm-email?userId=<v7>&code=…`) + `users` 행 `email_confirmed = f` / 같은 메일(대소문자 다름) · 다른 아이디 202 → "DejaDue 가입 안내", 행 안 생김 / 새 메일 · 같은 아이디 400 `userName` / 기호 없는 비밀번호는 새 메일 · 있는 메일 모두 같은 400 `password` / 형식 오류 · 빈 본문 400 camelCase 칸 3개. 응답 시간(데운 뒤 3번씩): 새 가입 0.062 ~ 0.091초, 중복 메일 0.058 ~ 0.077초 — 섞여서 구분이 안 된다. 첫 요청만 3.7초(앱 데우기). 시험 계정 4개 · Mailpit 메일 8통은 지움.
+- **문구 말투**(사용자 결정): 화면 · 메일 문구는 해요체가 아니라 합쇼체("~입니다" · "~해 주세요"), 아이디는 "ID". CLAUDE.md 말투 절 고침, DESIGN · 목업의 해요체 예시는 그 화면을 만들 때 맞춘다. 안내 메일은 "가입한 적이 없으면"이 아니라 "가입 시도를 한 적이 없으면"(받는 사람은 이미 가입한 사람이다).
+- `.claude/launch.json`(gitignore)에 `api` 항목(`dotnet run --launch-profile http --no-build`, 5210) — 이 기기에만 있다.
+
+### [설계]
+- **사전 검증에서 발견**: (5)의 순서대로 "메일 중복이면 바로 202"면, 기호 없는 비밀번호가 있는 메일에선 202 · 새 메일에선 400으로 갈려 가입 여부가 샌다 → 비밀번호 검사기(`users.PasswordValidators`)를 먼저 돌린다. 위 관찰에서 두 경우 같은 400.
+- **사전 검증에서 발견**: 중복 검사와 `CreateAsync` 사이에 같은 메일이 먼저 가입하면 `DuplicateEmail` → 중복 메일과 같은 길(안내 메일 + 202). 진짜 같은 순간이면 유일 인덱스 500 — 감수 *(판단)*.
+- 가입이 닫혀 있는데 본문도 틀리면 검증 필터가 먼저라 403이 아니라 400 — 새는 정보가 없어 그대로 *(판단)*.
+- ④ 테스트는 `IMailSender`를 가짜로 바꿔 보낸 메일을 모으고, 확인 링크의 `code`를 ⑤ 메일 확인 테스트에서 그대로 쓴다 *(판단)*. `Testing` 환경에는 `App` · `Mail` 설정이 없으니 테스트 호스트에서 넣는다.
+
+### 이번 세션 커밋
+- `ebabbb2` feat(server): 메일 대기 줄 — Channel + BackgroundService, MailKit 5.0으로 SMTP 발송
+- `e955a4b` feat(server): 가입 엔드포인트 — GET/POST /api/auth/signup
+- `462d6db` docs: 가입 응답 규칙(ARCHITECTURE 5장) · 화면 문구는 합쇼체(CLAUDE.md)
+
+### 다음에 할 일
+- 가입 ④ 테스트(위 [설계]) → 메일 확인 · 다시 보내기.
 
 ---
 
