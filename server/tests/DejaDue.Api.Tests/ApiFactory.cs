@@ -24,7 +24,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Default", _db.GetConnectionString());
         builder.UseSetting("Accounts:SignupOpen", "true");        // appsettings.json은 false(운영 기본)
         builder.UseSetting("App:WebBaseUrl", "http://web.test");  // 메일 링크 앞부분
-        builder.ConfigureTestServices(s =>                        // Programs.cs 등록이 끝난 뒤에 덮어쓴다
+        builder.ConfigureTestServices(s =>                        // Program.cs 등록이 끝난 뒤에 덮어쓴다
         {
             s.RemoveAll<IMailSender>();
             s.AddSingleton<IMailSender>(Mail);
