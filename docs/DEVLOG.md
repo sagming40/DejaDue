@@ -7,9 +7,28 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API 가입 ④ 테스트 8건 중 4건 친 상태(6/6 통과, 코드 검수 전) |
-| 다음에 할 일 | 가입 ④ 남은 3메서드 — 비밀번호 규칙 같은 400 · 본문 형식 400(Theory 2건) · 가입 닫힘 403. 코드는 2026-12-03 (2)에 적은 설계대로, 다 치면 검수 · `dotnet test` 10건 → 메일 확인 · 다시 보내기 |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API 가입 끝(엔드포인트 + 테스트 8건, `dotnet test` 10/10) |
+| 다음에 할 일 | 메일 확인 · 다시 보내기 엔드포인트 + 테스트. 가입 테스트의 확인 메일 `code`를 그대로 쓴다(2026-12-03 (1) [설계]) |
 | 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)). `dotnet test`는 Docker Desktop이 켜져 있어야 한다(Testcontainers) |
+
+---
+
+## 2026-12-03 (3) · 가입 ④ 테스트 남은 3메서드 (노트북)
+
+### 한 일
+- **`SignupTests` 남은 3메서드**(사용자 타이핑, (2)의 설계대로) — 기호 없는 비밀번호로 새 메일 · 있는 메일 둘 다 400, `Assert.Single`로 오류 칸이 `password` 하나인지 보고 두 응답의 `errors["password"]`가 같은지 비교, 두 아이디 모두 행 안 생김 / `[Theory]` 본문 형식 2건(`{}` · `{"userName":"AB","email":"nope","password":"short"}`를 `StringContent`로 글자 그대로) 둘 다 400, 키 `email` · `password` · `userName` / `WithWebHostBuilder(b => b.UseSetting("Accounts:SignupOpen", "false"))` 두 번째 앱에서 GET `open:false`, POST 403 · 제목 "지금은 가입할 수 없습니다.", 행 안 생김.
+- 지난 검수에서 본 오타 2곳 고침: `ApiFactory` 주석 `Programs.cs` → `Program.cs`, `NoSymbolPassword` `battary` → `battery`.
+- **코드 검수**: Theory 두 번째 줄 키가 `"username"`(소문자 n)이었다. 그대로도 통과했는데, 테스트가 아무것도 못 잡는 상태였다 — 아래 막힌 것. `"userName"`으로 고침.
+- 관찰: `dotnet test server/DejaDue.slnx` 합계 10 · 성공 10(사용자 실행 14.4초, 고친 뒤 다시 돌려 8.5초).
+
+### 막힌 것
+- **틀린 키인데 통과**: 증상 — `"username"`으로 보낸 줄도 400 · 키 3개로 통과. 원인 — 웹 기본 JSON 설정이 칸 이름 대소문자를 가리지 않아 `username`이 `UserName`에 들어가고, 가렸더라도 빈 칸 `Required` 오류가 같은 `userName` 키로 나온다 — 어느 쪽이든 통과. 해결 — 키 이름을 맞춤. 배운 것 — 오류 "키"만 보는 테스트는 왜 틀렸는지(형식 vs 빈 칸)를 가르지 못한다. 그걸 가려야 할 때는 오류 문구까지 본다 *(판단)*.
+
+### 이번 세션 커밋
+- `d408a0f` test(server): 가입 테스트 남은 3메서드 — 약한 비밀번호 · 본문 형식 · 가입 닫힘
+
+### 다음에 할 일
+- 메일 확인 · 다시 보내기 엔드포인트 + 테스트.
 
 ---
 
