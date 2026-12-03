@@ -7,9 +7,31 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 5단계 계정 API의 가입 4조각 중 3(Identity 등록 · 메일 대기 줄 · 가입 엔드포인트) 끝 |
-| 다음에 할 일 | 가입 ④ 테스트 — 가짜 `IMailSender`로 보낸 메일을 잡고, 2026-12-03 (1) curl 시나리오를 `dotnet test`로 옮긴다 → 메일 확인 · 다시 보내기 |
-| 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)). 회사 PC는 다음 세션부터 회사 계정 3 — 기억은 이 문서 · CLAUDE.md로만 넘어간다 |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API 가입 ④ 테스트 8건 중 4건 친 상태(6/6 통과, 코드 검수 전) |
+| 다음에 할 일 | 가입 ④ 남은 3메서드 — 비밀번호 규칙 같은 400 · 본문 형식 400(Theory 2건) · 가입 닫힘 403. 코드는 2026-12-03 (2)에 적은 설계대로, 다 치면 검수 · `dotnet test` 10건 → 메일 확인 · 다시 보내기 |
+| 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)). `dotnet test`는 Docker Desktop이 켜져 있어야 한다(Testcontainers) |
+
+---
+
+## 2026-12-03 (2) · 가입 ④ 테스트 앞 4건 (회사 PC)
+
+### 한 일
+- **가짜 메일 발송기 · 테스트 호스트**(사용자 타이핑) — `FakeMailSender`(`ConcurrentQueue`에 모으고, `WaitForAsync(to, subject)`가 20ms 간격으로 최대 5초 기다린 뒤 `TimeoutException`). `ApiFactory`에 `Accounts:SignupOpen=true` · `App:WebBaseUrl=http://web.test`(`UseSetting`), `ConfigureTestServices`로 `IMailSender`를 가짜로 교체, `Mail` 속성으로 꺼내 본다.
+- **`SignupTests` 앞 4건**(사용자 타이핑) — 상태 `open:true` / 새 가입 202 · `Location` 없음 · 본문 빈 것 · `EmailConfirmed=false` · 확인 메일에 `http://web.test/confirm-email?userId=<id>&code=` / 대소문자만 다른 중복 메일 202 · 행 안 생김 · "DejaDue 가입 안내"에 `/find-id` / 중복 아이디 400 `userName` "이미 사용 중인 ID입니다.".
+- 관찰: `dotnet test server/DejaDue.slnx` 합계 6 · 성공 6(약 12초, health 2 + 가입 4). `UseSetting`이 `appsettings.json`의 `SignupOpen=false`를 덮어쓴다 — 열린 쪽 테스트가 202로 통과한 것으로 확인.
+- 코드 검수는 아직. 눈에 띈 것: `ApiFactory` 주석 `Programs.cs`(→ `Program.cs`), `NoSymbolPassword` 값 `battary`(오타지만 15자 이상 · 기호 없음이라 테스트 뜻은 그대로).
+
+### [설계]
+- 가짜 발송기는 대기 줄 → `MailSendingService`를 그대로 거친다. 발송이 요청보다 늦게 일어나서 기다리는 도우미를 둔다. 테스트 클래스끼리 동시에 돌고 팩토리 · 가짜 발송기를 같이 쓰니 아이디 · 메일은 테스트마다 새로 만들고(`"u" + Guid 12자`) 받는 주소로 골라낸다.
+- 400 경우에 "메일이 안 갔다"는 보지 않는다 — 안 온 것을 증명하려면 몇 초를 기다려야 한다. 대신 행이 안 생긴 것을 본다 *(판단)*.
+- 중복 검사와 `CreateAsync` 사이 경합(`DuplicateEmail` 길)은 재현이 어려워 테스트하지 않는다 *(판단)*.
+- 남은 3건: ① 기호 없는 비밀번호로 새 메일 · 있는 메일 둘 다 400, `errors`가 같고(traceId는 요청마다 달라 `errors`만 비교) 키는 `password` 하나, 행 안 생김. ② `{}` · `{"userName":"AB","email":"nope","password":"short"}` 둘 다 400, 키 `email` · `password` · `userName`. ③ `factory.WithWebHostBuilder(b => b.UseSetting("Accounts:SignupOpen", "false"))`로 두 번째 앱 — GET `open:false`, POST 403, 행 안 생김. 다 치면 합계 10.
+
+### 이번 세션 커밋
+- `ea72f40` test(server): 가입 테스트 앞 4건 — 가짜 메일 발송기 · 테스트 호스트 설정
+
+### 다음에 할 일
+- 가입 ④ 남은 3메서드 → 코드 검수 → `dotnet test` 10건 → 메일 확인 · 다시 보내기.
 
 ---
 
