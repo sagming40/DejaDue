@@ -1,5 +1,8 @@
 using DejaDue.Api.Data;
+using DejaDue.Api.Mail;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;                        // ConfigureTestServices
+using Microsoft.Extensions.DependencyInjection.Extensions;  // RemoveAll
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,10 +16,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:18.7").Build();  // compose와 같은 이미지
 
+    public FakeMailSender Mail { get; } = new();  // TEST가 보낸 메일을 꺼내 보는 곳
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");  // Development가 아니라서 user-secrets(개발 DB)를 읽지 않는다
         builder.UseSetting("ConnectionStrings:Default", _db.GetConnectionString());
+        builder.UseSetting("Accounts:SignupOpen", "true");        // appsettings.json은 false(운영 기본)
+        builder.UseSetting("App:WebBaseUrl", "http://web.test");  // 메일 링크 앞부분
+        builder.ConfigureTestServices(s =>                        // Programs.cs 등록이 끝난 뒤에 덮어쓴다
+        {
+            s.RemoveAll<IMailSender>();
+            s.AddSingleton<IMailSender>(Mail);
+        });
         builder.UseDefaultServiceProvider(o =>
         {
             o.ValidateOnBuild = true;       // App이 뜰 때 모든 부품을 미리 조립해 본다 ─ Development처럼
