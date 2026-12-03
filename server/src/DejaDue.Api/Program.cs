@@ -1,6 +1,7 @@
 using System.Text.Json;
 using DejaDue.Api.Accounts;
 using DejaDue.Api.Data;
+using DejaDue.Api.Mail;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Microsoft.AspNetCore.Identity;
@@ -38,6 +39,10 @@ builder.Services.AddIdentityCore<AppUser>(o =>
     .AddPasswordValidator<SpecialCharPasswordValidator>()  // 기본 검사기(길이)에 더해 기호
     .AddDefaultTokenProviders();                           // 메일 확인 · 재설정 토큰을 만드는 부품
 builder.Services.Configure<AccountOptions>(builder.Configuration.GetSection("Accounts"));
+builder.Services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
+builder.Services.AddSingleton<MailQueue>();                // App 전체에 줄 하나
+builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
+builder.Services.AddHostedService<MailSendingService>();   // App과 같이 뜨는 발송기
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db");  // DB가 꺼지면 503
 
 var app = builder.Build();
