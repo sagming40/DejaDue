@@ -34,4 +34,17 @@ public static class TestAccounts
         Assert.True(link.Success);
         return (link.Groups["userId"].Value, link.Groups["code"].Value);
     }
+
+    // 가입 → 메일 확인까지 끝낸 계정 ─ LOGIN TEST의 출발점
+    public static async Task<string> ConfirmedAccount(ApiFactory factory)
+    {
+        var name = NewName();
+        var (userId, code) = await SignupForLink(factory, name);
+        var res = await factory.CreateClient().PostAsJsonAsync("/api/auth/confirm-email", new { userId, code }, Ct);
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+        return name;
+    }
+
+    public static Task<HttpResponseMessage> Login(HttpClient client, string userName, string password, bool rememberMe = false) =>
+        client.PostAsJsonAsync("/api/auth/login", new { userName, password, rememberMe }, Ct);
 }

@@ -9,8 +9,8 @@ public static class SignupEndpoints
 {
     public static RouteGroupBuilder MapSignupEndpoints(this RouteGroupBuilder group)
     {
-        group.MapGet("/signup", GetStatus);   // 화면이 폼을 보일지 안내만 보일지
-        group.MapPost("/signup", Signup);
+        group.MapGet("/signup", GetStatus).AllowAnonymous();   // 화면이 폼을 보일지 안내만 보일지
+        group.MapPost("/signup", Signup).AllowAnonymous();
         return group;
     }
 

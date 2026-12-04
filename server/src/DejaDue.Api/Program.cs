@@ -6,6 +6,7 @@ using DejaDue.Api.Mail;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Antiforgery;  // RequireAntiforgeryTokenAttribute · IAntiforgeryValidationFeature
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,10 +36,23 @@ builder.Services.AddIdentityCore<AppUser>(o =>
     o.Password.RequireLowercase = false;
     o.Password.RequireUppercase = false;
     o.Password.RequireNonAlphanumeric = false;             // 공백 · 한글도 세는 기본 규칙 대신 아래 검사기로
+    o.Lockout.MaxFailedAccessAttempts = 5;                 // 기본 값과 같지만 TEST가 기대는 값이라 적어둔다
+    o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    o.SignIn.RequireConfirmedEmail = false;                // 켜면 틀린 비밀번호로도 "확인 전"이 샌다 ─ LOGIN에서 따로 본다
 })
     .AddEntityFrameworkStores<AppDbContext>()              // 사용자를 DbContext 표에 저장
     .AddPasswordValidator<SpecialCharPasswordValidator>()  // 기본 검사기(길이)에 더해 기호
-    .AddDefaultTokenProviders();                           // 메일 확인 · 재설정 토큰을 만드는 부품
+    .AddDefaultTokenProviders()                            // 메일 확인 · 재설정 토큰을 만드는 부품
+    .AddSignInManager();                                   // 비밀번호 확인 · 잠금 · COOKIE 발급 창구
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
+    .AddApplicationCookie()                                // Identity 앱 쿠키 하나만 ─ 보안 STAMP 검사가 같이 걸린다
+    .Configure(o =>
+    {
+        o.Cookie.SameSite = SameSiteMode.Strict;           // 다른 사이트에서 시작된 요청엔 COOKIE를 붙이지 않는다
+        o.Cookie.SecurePolicy = CookieSecurePolicy.Always; // HTTPS로만
+    });
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));  // 비밀번호를 바꾸면 다른 기기는 1분 안에 로그아웃 (0014)
+builder.Services.AddAuthorization();
 builder.Services.Configure<AccountOptions>(builder.Configuration.GetSection("Accounts"));
 builder.Services.Configure<AppOptions>(builder.Configuration.GetSection("App"));
 builder.Services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
@@ -60,10 +74,22 @@ if (app.Environment.IsDevelopment())
 }
 
 // ── ENDPOINT ──
-var api = app.MapGroup("/api");              // 모든 API는 /api 아래 (ARCHITECTURE 4장)
-api.MapHealthChecks("/health");
+var api = app.MapGroup("/api")               // 모든 API는 /api 아래 (ARCHITECTURE 4장)
+    .RequireAuthorization()                  // 기본은 LOGIN 필요 ─ 공개는 ENDPOINT마다 AllowAnonymous
+    .DisableCookieRedirect()                 // LOGIN 화면으로 302 대신 401
+    .WithMetadata(new RequireAntiforgeryTokenAttribute())  // .NET 11 기본 CSRF 판정을 켠다
+    .AddEndpointFilter(async (ctx, next) =>
+    {
+        // 판정은 기록만 된다 ─ 막는 건 여기서
+        var csrf = ctx.HttpContext.Features.Get<IAntiforgeryValidationFeature>();
+        if (csrf is { IsValid: false })
+            return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden, title: "허용되지 않은 요청입니다.");
+        return await next(ctx);
+    });
+api.MapHealthChecks("/health").AllowAnonymous();
 var auth = api.MapGroup("/auth");
 auth.MapSignupEndpoints();                   // /api/auth/signup
 auth.MapConfirmEmailEndpoints();             // /api/auth/confirm-email
+auth.MapLoginEndpoints();                    // /api/auth/login · logout · me
 
 app.Run();

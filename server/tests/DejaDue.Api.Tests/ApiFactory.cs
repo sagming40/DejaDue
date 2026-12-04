@@ -17,6 +17,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:18.7").Build();  // compose와 같은 이미지
 
     public FakeMailSender Mail { get; } = new();  // TEST가 보낸 메일을 꺼내 보는 곳
+    // Secure COOKIE는 https로만 돌려보낸다 ─ 테스트 client도 https로
+    public ApiFactory() => ClientOptions.BaseAddress = new Uri("https://localhost");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
