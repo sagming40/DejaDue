@@ -7,20 +7,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using static DejaDue.Api.Tests.TestAccounts;
 
 namespace DejaDue.Api.Tests;
 
 public class SignupTests(ApiFactory factory)
 {
-    const string GoodPassword = "correct horse battery!";            // 15자 이상 + 기호
-    const string NoSymbolPassword = "correct horse battery staple";  // 길이는 되지만 기호가 없다
     static CancellationToken Ct => TestContext.Current.CancellationToken;
-
-    // 다른 TEST와 동시에 돈다 ─ ID·MAIL을 매번 새로 만든다
-    static string NewName() => "u" + Guid.NewGuid().ToString("N")[..12];
-
-    static Task<HttpResponseMessage> Signup(HttpClient client, string userName, string email, string password) =>
-        client.PostAsJsonAsync("/api/auth/signup", new { userName, email, password }, Ct);
 
     async Task<AppUser?> FindUser(string userName)
     {

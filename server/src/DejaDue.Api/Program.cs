@@ -62,6 +62,8 @@ if (app.Environment.IsDevelopment())
 // ── ENDPOINT ──
 var api = app.MapGroup("/api");              // 모든 API는 /api 아래 (ARCHITECTURE 4장)
 api.MapHealthChecks("/health");
-api.MapGroup("/auth").MapSignupEndpoints();  // /api/auth/signup
+var auth = api.MapGroup("/auth");
+auth.MapSignupEndpoints();                   // /api/auth/signup
+auth.MapConfirmEmailEndpoints();             // /api/auth/confirm-email
 
 app.Run();
