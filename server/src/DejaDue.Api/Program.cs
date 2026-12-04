@@ -39,10 +39,12 @@ builder.Services.AddIdentityCore<AppUser>(o =>
     o.Lockout.MaxFailedAccessAttempts = 5;                 // 기본 값과 같지만 TEST가 기대는 값이라 적어둔다
     o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     o.SignIn.RequireConfirmedEmail = false;                // 켜면 틀린 비밀번호로도 "확인 전"이 샌다 ─ LOGIN에서 따로 본다
+    o.Tokens.PasswordResetTokenProvider = PasswordResetTokenProviderOptions.ProviderName;  // 재설정 TOKEN은 1시간짜리 공급자로
 })
     .AddEntityFrameworkStores<AppDbContext>()              // 사용자를 DbContext 표에 저장
     .AddPasswordValidator<SpecialCharPasswordValidator>()  // 기본 검사기(길이)에 더해 기호
-    .AddDefaultTokenProviders()                            // 메일 확인 · 재설정 토큰을 만드는 부품
+    .AddDefaultTokenProviders()                            // 메일 확인 TOKEN을 만드는 부품 (1 Days)
+    .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenProviderOptions.ProviderName)  // 재설정 TOKEN (1 Hours)
     .AddSignInManager();                                   // 비밀번호 확인 · 잠금 · COOKIE 발급 창구
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
     .AddApplicationCookie()                                // Identity 앱 쿠키 하나만 ─ 보안 STAMP 검사가 같이 걸린다

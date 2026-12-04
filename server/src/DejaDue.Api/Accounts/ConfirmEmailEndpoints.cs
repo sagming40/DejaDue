@@ -1,8 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 using DejaDue.Api.Mail;
 
@@ -22,15 +20,9 @@ public static class ConfirmEmailEndpoints
         UserManager<AppUser> users)
     {
         // 틀린 이유(ID 형식 · 없는 계정 · 깨진 code · 만료)를 가르지 않고 1가지 400으로
-        if (!Guid.TryParse(req.UserId, out _)) return BadLink();  // FindByIdAsync는 GUID가 아니면 예외
-        var user = await users.FindByIdAsync(req.UserId);
-        if (user is null) return BadLink();
+        if (await AccountLinks.ReadAsync(users, req.UserId, req.Code) is not { } link) return BadLink();  // null이 아니면 꺼내서 link로
 
-        string token;
-        try { token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(req.Code)); }
-        catch (FormatException) { return BadLink(); }
-
-        var result = await users.ConfirmEmailAsync(user, token); // STAMP를 바꾸지 않아서 동일한 LINK를 다시 눌러도 성공
+        var result = await users.ConfirmEmailAsync(link.User, link.Token);  // STAMP를 바꾸지 않아서 동일한 LINK를 다시 눌러도 성공
         return result.Succeeded ? TypedResults.NoContent() : BadLink();
     }
 
