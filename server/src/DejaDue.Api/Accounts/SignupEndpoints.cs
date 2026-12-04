@@ -1,8 +1,6 @@
-using System.Text;
 using DejaDue.Api.Mail;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 
 namespace DejaDue.Api.Accounts;
@@ -63,23 +61,13 @@ public static class SignupEndpoints
         }
 
         // 4. 확인 메일
-        var token = await users.GenerateEmailConfirmationTokenAsync(user);
-        var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-        mail.Enqueue(ConfirmMail(req.Email, $"{baseUrl}/confirm-email?userId={user.Id}&code={code}"));
+        mail.Enqueue(await AccountMails.ConfirmAsync(users, user, baseUrl));
         return TypedResults.Accepted((string?)null);
     }
 
     static ValidationProblem Invalid(string field, IEnumerable<IdentityError> errors) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]>
             { [field] = errors.Select(e => e.Description).ToArray() });
-
-    static OutgoingMail ConfirmMail(string to, string link) => new(to, "DejaDue 가입 확인",
-        $"""
-        아래 링크를 열어 메일 주소를 확인해 주세요.
-        {link}
-
-        가입 시도를 한 적이 없으면 이 메일은 무시하셔도 됩니다.
-        """);
 
     static OutgoingMail AlreadyRegisteredMail(string to, string baseUrl) => new(to, "DejaDue 가입 안내",
         $"""

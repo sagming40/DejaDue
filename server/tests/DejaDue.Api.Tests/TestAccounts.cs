@@ -24,7 +24,13 @@ public static class TestAccounts
         Assert.Equal(HttpStatusCode.Accepted, res.StatusCode);
 
         var mail = await factory.Mail.WaitForAsync(email, "DejaDue 가입 확인", Ct);
-        var link = Regex.Match(mail.Body, @"confirm-email\?userId=(?<userId>[^&\s]+)&code=(?<code>\S+)");
+        return ParseLink(mail.Body);
+    }
+
+    // 확인 메일 본문에서 userId·code를 꺼낸다
+    public static (string UserId, string Code) ParseLink(string body)
+    {
+        var link = Regex.Match(body, @"confirm-email\?userId=(?<userId>[^&\s]+)&code=(?<code>\S+)");
         Assert.True(link.Success);
         return (link.Groups["userId"].Value, link.Groups["code"].Value);
     }

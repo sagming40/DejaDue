@@ -14,7 +14,7 @@ public sealed class FakeMailSender : IMailSender  // SMTP 대신 보낸 메일�
     }
 
     // 발송은 대기 줄을 거쳐 조금 늦게 일어나서 올 때까지 기다린다
-    public async Task<OutgoingMail> WaitForAsync(string to, string subject, CancellationToken ct)
+    public async Task<OutgoingMail> WaitForAsync(string to, string subject, CancellationToken ct, int nth = 1)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(5));
@@ -22,7 +22,7 @@ public sealed class FakeMailSender : IMailSender  // SMTP 대신 보낸 메일�
         {
             while (true)
             {
-                var mail = _sent.FirstOrDefault(m => m.To == to && m.Subject == subject);
+                var mail = _sent.Where(m => m.To == to && m.Subject == subject).Skip(nth - 1).FirstOrDefault();
                 if (mail is not null) return mail;
                 await Task.Delay(20, timeout.Token);
             }
@@ -32,4 +32,6 @@ public sealed class FakeMailSender : IMailSender  // SMTP 대신 보낸 메일�
             throw new TimeoutException($"{to}에 '{subject}' 메일이 5초 안에 오지 않았다.");
         }
     }
+
+    public int Count(string to, string subject) => _sent.Count(m => m.To == to && m.Subject == subject);
 }
