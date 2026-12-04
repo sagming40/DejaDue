@@ -7,9 +7,45 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API 가입 끝(엔드포인트 + 테스트 8건, `dotnet test` 10/10) |
-| 다음에 할 일 | 메일 확인 · 다시 보내기 엔드포인트 + 테스트. 가입 테스트의 확인 메일 `code`를 그대로 쓴다(2026-12-03 (1) [설계]) |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API 가입 · 메일 확인 · 다시 보내기 끝(`dotnet test` 19/19). 로그인 설계는 거의 확정(2026-12-04 (1) [설계]) |
+| 다음에 할 일 | 로그인 설계 최종 확인(CSRF는 .NET 11 기본 검사 · 쿠키 Strict) → 코드 → 테스트 약 10건. 집 PC · 노트북에서 이어 한다 |
 | 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)). `dotnet test`는 Docker Desktop이 켜져 있어야 한다(Testcontainers) |
+
+---
+
+## 2026-12-04 (1) · 메일 확인 · 다시 보내기, 로그인 설계 (회사 PC)
+
+### 한 일
+- **메일 확인**(사용자 타이핑) — `POST /api/auth/confirm-email` `{ userId, code }`. 성공 204, 틀린 이유(ID 형식 · 없는 계정 · 깨진 code · 남의 code · 만료)는 가르지 않고 400 하나("확인 링크가 올바르지 않거나 만료되었습니다."), 빈 본문은 내장 검증 400 `userId` · `code`. 테스트 도우미(`NewName` · `Signup` · `SignupForLink`)를 `TestAccounts`로 옮김. 검수: `SignupTests`에 옛 도우미 사본 두 개가 남아 있었다 — 클래스 안 메서드가 `using static`보다 먼저 잡혀 빌드는 됐지만 사본이 둘인 상태, 지움.
+- **확인 메일 다시 보내기**(사용자 타이핑) — `POST /api/auth/confirm-email/resend` `{ userName }`, 언제나 202. 계정이 있고 확인 전일 때만 등록된 주소로 새 링크. 확인 메일 만들기를 `AccountMails.ConfirmAsync`로 꺼내 가입과 같이 쓴다. `FakeMailSender.WaitForAsync`에 `nth` · `Count` 추가, `TestAccounts.ParseLink`.
+- 관찰: `dotnet test server/DejaDue.slnx` 15/15(메일 확인 후) → 19/19(다시 보내기 후), 빌드 경고 0. 개발 서버 curl — 확인: 맞는 링크 204 · 같은 링크 다시 204 · 틀린 GUID · `!!!` 400 같은 제목 · `{}` 400 칸 2개, DB `email_confirmed = t`. 다시 보내기: 확인 전 202 → Mailpit "가입 확인" 2통째 · 그 링크 204 / 없는 ID 202 / `{}` 400 `userName` / 확인한 계정 202 · 2초 뒤에도 메일 2통 그대로. 시험 계정 2개 · Mailpit 메일 지움.
+- **로그인 설계**(아래 [설계]) — 사용자가 "거의 확정"이라 함. 코드는 아직 안 보여 줌.
+
+### [설계]
+- **메일 확인을 POST로**: 메일 검사기 · 미리보기가 링크를 먼저 열어도 확인되지 않게 링크는 화면만 연다 *(판단)*. Identity 소스(`release/11.0`)에서 `ConfirmEmailAsync`는 보안 스탬프를 안 바꾼다 → 같은 링크를 다시 열어도, 다시 보내기 뒤 앞의 링크도 만료 전까지 204. 토큰 유효 시간은 기본 1일(`DataProtectionTokenProviderOptions.TokenLifespan`) — 재설정도 같은 부품이라 재설정 차례에 따로 정한다. `FindByIdAsync`는 GUID가 아니면 예외, `Base64UrlDecode`는 `FormatException` → 둘 다 먼저 걸러 400. 테스트에서 그 두 줄이 빠지면 500이 나서 실패한다(지난번처럼 틀려도 통과하는 테스트가 아님을 따져 봄).
+- **감수** *(판단)*: 없는 userId는 해시 없이 빨리 400(UUID v7을 맞혀야 아는 정보), 정확히 같은 순간 두 기기 확인 시 한쪽 `ConcurrencyFailure` 400(다른 쪽이 확인은 끝냄), 만료 테스트 없음(검사기가 `DateTimeOffset.UtcNow`를 직접 읽음).
+- **다시 보내기를 ID로**: 로그인 화면 · `/signup/sent`가 아는 것이 ID이고, ID가 있는지는 가입 화면이 이미 알려 준다 *(판단)*. 횟수 제한은 요청 횟수 제한 칸에서 같이(사용자 결정).
+- **"안 보냈다"를 기다리지 않고 증명**: 발송기는 줄에서 한 통씩 차례로 보낸다(`MailSendingService`) → 같은 주소로 뒤에 넣은 "가입 안내"가 오면 앞의 것은 이미 다 갔다. 그때 "가입 확인" 수를 센다.
+- **로그인 설계 — 사용자 최종 확인 전**(소스는 `dotnet/aspnetcore` `release/11.0`, 2026-12-04):
+  - 엔드포인트: `POST /api/auth/login` `{ userName, password, rememberMe }` 204 + 쿠키 / `POST /api/auth/logout` 언제나 204 / `GET /api/auth/me` 200 `{ userName, email }`, 쿠키 없으면 401. 로그인 실패: 빈 칸 400 + `errors` · 틀린 비밀번호와 없는 ID는 같은 400 "ID 또는 비밀번호가 올바르지 않습니다." · 비밀번호는 맞고 확인 전 403 "메일 확인이 필요합니다." · 잠김 429 "로그인 시도가 너무 많습니다. 5분 뒤에 다시 시도해 주세요.". 401은 "로그인 안 됨" 뜻으로만 둔다(인터셉터가 `/login`으로 보냄).
+  - **사전 검증에서 발견**: `CheckPasswordSignInCoreAsync`는 `PreSignInCheck`(→ `CanSignInAsync`)를 비밀번호보다 먼저 본다 — `RequireConfirmedEmail`을 켜면 틀린 비밀번호로도 확인 전 계정임이 샌다. 그 옵션은 끄고 `CheckPasswordSignInAsync(user, pw, lockoutOnFailure: true)` 통과 뒤 `EmailConfirmed`를 보고 403 또는 `SignInAsync`.
+  - 잠금도 `PreSignInCheck`에서 비밀번호보다 먼저 — 잠긴 동안 맞는 비밀번호도 429, 5번째 실패가 바로 LockedOut(1 ~ 4번째 400). 남이 ID로 5분 잠글 수 있는 것은 감수, 요청 횟수 제한 칸에서 다시 본다 *(판단)*.
+  - 쿠키(기본값은 `CookieAuthenticationOptions` 소스): HttpOnly 그대로, SameSite Lax → **Strict** *(판단 — SPA는 연 뒤 같은 출처로 API를 부른다)*, Secure SameAsRequest → **Always**(개발 `http://localhost`는 프론트 단계에서 확인), 14일 · 쓰면 연장 그대로, "이 기기에서 로그인 유지"를 끄면 세션 쿠키. 보안 스탬프 검사 30분 → 1분(0014).
+  - **CSRF는 .NET 11 기본 기능**: `WebApplication`이 `CsrfProtectionMiddleware`(`DefaultCsrfProtection` — `Sec-Fetch-Site`가 `same-origin` · `none`이 아니면 거부, 헤더 없으면 `Origin` vs `Host`, 둘 다 없으면 허용)를 자동으로 붙인다. 단 판정만 기록하고 실제 거부는 Minimal API가 **폼을 읽을 때뿐**(`RequestDelegateFactory`) → `/api` 묶음에 `RequireAntiforgeryTokenAttribute` 표시 + 묶음 필터에서 판정이 거짓이면 403. `EndpointMiddleware`는 CSRF 미들웨어가 돌았으면 `UseAntiforgery` 없이도 통과. 토큰 방식(Angular `XSRF-TOKEN`)보다 코드가 적고, `sagming.com` 다른 하위 주소(`same-site`) · 본문 없는 로그아웃도 막는다. M6 리버스 프록시에서 옛 브라우저용 Origin vs Host 비교가 Host · scheme 전달에 기대는 것은 그때 확인.
+  - `/api` 묶음에 `RequireAuthorization()` + `DisableCookieRedirect()`(소스 확인), 공개 엔드포인트(가입 · 확인 · 다시 보내기 · 로그인 · 로그아웃 · health)는 엔드포인트마다 `AllowAnonymous()` — 묶음에 걸면 안에서 되돌릴 수 없다.
+  - 그 밖 *(판단)*: ID 대소문자는 정규화돼 `ABC`로도 로그인, 지워진 계정 쿠키로 `/me`는 401 + 쿠키 지움, 없는 ID에 더미 해시는 안 함(ID는 공개), 새 비밀값은 DataProtection 키뿐(개발은 기본 위치, 운영은 M6).
+  - 코드: `Program.cs`(`AddSignInManager` · 쿠키 · 옵션 · 1분 · `AddAuthorization` · 묶음 설정), 새 `Accounts/LoginEndpoints.cs`, 기존 4개 + health에 `AllowAnonymous()`, 테스트 호스트 기본 주소 `https://localhost`(`CookieContainer`는 Secure 쿠키를 http로 안 보낸다), `TestAccounts`에 "확인까지 끝낸 계정" 도우미. 새 패키지 없음.
+  - 테스트 약 10건(합계 약 29): 로그인 204 + 쿠키 속성 → `/me` 200 / 로그인 유지면 만료 붙음 / 쿠키 없이 `/me` 401 / 틀린 비밀번호 · 없는 ID 같은 400 / 확인 전 맞는 비밀번호 403 · 틀린 비밀번호 400 / 4번 400 → 5번째 429 → 맞아도 429 / 로그아웃 → `/me` 401 / `Sec-Fetch-Site: cross-site` · `same-site` 403(Theory) / 빈 본문 400 칸 2개.
+- **남은 질문**: 메일을 잘못 쳐서 가입하면 확인 못 한 계정이 그 ID를 계속 쥔다 — 확인 안 된 계정을 지울지(언제 · 어떻게)는 아직 안 정함.
+
+### 이번 세션 커밋
+- `782d91f` feat(server): 메일 확인 엔드포인트 — POST /api/auth/confirm-email
+- `b740599` docs: 메일 확인 규칙(ARCHITECTURE 5장) — POST로 받기 · 204/400 · 토큰 1일
+- `e40a002` feat(server): 확인 메일 다시 보내기 — POST /api/auth/confirm-email/resend
+- `02a096e` docs: 확인 메일 다시 보내기 규칙(ARCHITECTURE 5장) — ID로 받기 · 언제나 202
+
+### 다음에 할 일
+- 로그인 설계 최종 확인(CSRF를 .NET 11 기본 검사에 기대기 · 쿠키 Strict) → 코드 보여 주기 → 타이핑 · 검수 → `dotnet test` 약 29건. 확정되면 ARCHITECTURE 5장에 옮긴다.
 
 ---
 
