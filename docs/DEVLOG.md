@@ -7,9 +7,42 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API 가입 · 메일 확인 · 다시 보내기 끝(`dotnet test` 19/19). 로그인 설계는 거의 확정(2026-12-04 (1) [설계]) |
-| 다음에 할 일 | 로그인 설계 최종 확인(CSRF는 .NET 11 기본 검사 · 쿠키 Strict) → 코드 → 테스트 약 10건. 집 PC · 노트북에서 이어 한다 |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API 가입 · 메일 확인 · 다시 보내기 · 로그인 · 로그아웃 · 나 · 잠금 끝(`dotnet test` 30/30). 찾기 · 재설정은 설계 확정(0015), 코드 전 |
+| 다음에 할 일 | 찾기 · 재설정 ① 토큰 공급자 · 링크 도우미 코드 보여 주기(2026-12-04 (2) "다음에 할 일"에 내용) → 타이핑 · 30/30 그대로 → ② 엔드포인트 → ③ 테스트 약 12건(합계 약 42) |
 | 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)). `dotnet test`는 Docker Desktop이 켜져 있어야 한다(Testcontainers) |
+
+---
+
+## 2026-12-04 (2) · 로그인 · 로그아웃 · 나 · 잠금, 찾기 · 재설정 설계 (집 PC)
+
+### 한 일
+- **로그인 설계 최종 확인** — 확정 전 사용자 요청으로 한 번 더 따져 봄. `release/11.0` 소스로 다시 확인: `DefaultCsrfProtection` 판정 순서 · `CsrfProtectionMiddleware`가 `IAntiforgeryValidationFeature`에 기록만 함 · `[RequireAntiforgeryToken]`이 미니멀 API에서 켜짐(aspnetcore `CsrfProtectionIntegrationTests`) · `LockoutOptions` 5회 · 5분 · `CookieAuthenticationEvents`의 `DisableCookieRedirect` → 401. 바꾼 것 하나: `AddIdentityCookies`(스킴 4개) 대신 `AddApplicationCookie()`(앱 쿠키 하나 + 스탬프 검사). 대안 `MapIdentityApi` · Bearer · `XSRF-TOKEN` · 로그인 응답 200은 뺌(ARCHITECTURE 5장).
+- **① 등록**(사용자 타이핑) — `AddSignInManager` · 앱 쿠키(Strict · Always) · 스탬프 1분 · 잠금 옵션 명시 · `RequireConfirmedEmail=false` · `AddAuthorization`, `/api` 묶음 `RequireAuthorization` · `DisableCookieRedirect` · `RequireAntiforgeryTokenAttribute` + CSRF 판정 필터(403), 가입 · 확인 · 다시 보내기 · health에 `AllowAnonymous`. 관찰: `dotnet test` 19/19 그대로. 개발 서버 curl(`/confirm-email/resend`, 없는 ID): 헤더 없음 · `Sec-Fetch-Site: same-origin` · `Origin: http://localhost:5210` 202, `cross-site` · `same-site` · `Origin: http://evil.test` 403 "허용되지 않은 요청입니다.", cross-site + `{}`는 400(검증 필터가 먼저), `/api/health` 비로그인 200.
+- **② `LoginEndpoints`**(사용자 타이핑) — login · logout · me. 검수: 클래스 이름 `LoginEndPoints` → `LoginEndpoints`. `SignOutAsync`는 등록된 스킴만 지움 · 비밀번호 맞힐 때 실패 횟수 초기화가 동시 수정으로 실패하면 `Failed`(소스).
+- **③ `LoginTests` 11건**(사용자 타이핑) + `ApiFactory` 기본 주소 `https://localhost` + `TestAccounts.ConfirmedAccount` · `Login`. 검수: 주석 "게정" 오타. 관찰: `dotnet test` 30/30(사용자 6.5초, 고친 뒤 다시 돌려 30/30), 빌드 경고 0.
+- **로그아웃 범위**(사용자 결정) — 큰 서비스들의 방식(이 기기만 + 따로 "모든 기기에서 로그아웃", 기기 목록에서 끊기, 국내 금융 앱의 중복 로그인 차단 — 오늘 각 서비스 화면을 연 것은 아님)을 견줘 보고 **이 기기만**, 전체 끊기는 이미 계획에 있던 "다른 기기 로그아웃"으로.
+- **찾기 · 재설정 설계 확정** → [decisions/0015](decisions/0015-recovery-unconfirmed-reset-token.md), ARCHITECTURE 5장 줄 고침. ① 코드(토큰 공급자 · 링크 도우미 · 리팩터)를 보여 줬고 타이핑은 다른 기기에서.
+
+### [설계]
+- **사전 검증에서 발견**: 0013의 "확인 안 된 메일로는 ID를 안 보냄"이면 확인 전 + ID를 잊은 사람은 막힌다(다시 가입 → "ID 찾기를 이용해 주세요" → ID 찾기가 아무것도 안 보냄, 다시 보내기는 ID로 받음). → 확인 전 계정도 찾기 메일을 받고(ID 찾기 메일엔 확인 링크도), 재설정 성공을 메일 확인으로 친다(0015).
+- 재설정 링크 1시간 · 확인 링크 1일: `DataProtectorTokenProvider`가 이름 없는 `IOptions<DataProtectionTokenProviderOptions>`를 받아서, 옵션 형식이 다른 공급자를 하나 더 등록한다. `Name`이 달라 보호 목적도 갈린다.
+- `ResetPasswordAsync`: 토큰 검사 → 비밀번호 규칙 → 스탬프 변경. 한 번 쓴 링크 · 그 전 링크 무효, 약한 비밀번호로 실패하면 같은 링크 다시 사용 가능. 잠금은 안 건드림 → 성공 시 직접 풀기.
+- 테스트에서 "재설정하면 다른 기기 `/me` 401"은 테스트 호스트만 `SecurityStampValidatorOptions.ValidationInterval = 0`으로 본다. 만료는 테스트 못 함.
+- 안 넣은 것: "비밀번호가 바뀌었습니다" 알림 메일(재설정은 메일함 주인이 한 일, 설정의 비밀번호 바꾸기에서 다시 본다) *(판단)*, 요청 횟수 제한(따로 차례).
+
+### 이번 세션 커밋
+- `2244797` feat(server): 로그인 · 로그아웃 · 나 · 잠금 — POST /api/auth/login · logout, GET /api/auth/me
+- `1f915f4` docs: 로그인 · CSRF · 쿠키 규칙(ARCHITECTURE 4 · 5장) — 로그아웃은 이 기기만
+- `4b1185e` docs: 찾기 · 재설정 설계(0015 · ARCHITECTURE 5장) — 확인 전 계정도 찾기 메일, 재설정 링크 1시간
+
+### 다음에 할 일
+- **찾기 · 재설정 ①**(동작을 안 바꾸는 조각 — `dotnet test` 30/30 그대로가 기준). 이 세션에서 보여 준 내용:
+  - 새 `Accounts/PasswordResetTokenProvider.cs` — `DataProtectorTokenProvider<AppUser>`를 상속(생성자 `IOptions<PasswordResetTokenProviderOptions>`, 공변이라 그대로 넘김) + `PasswordResetTokenProviderOptions : DataProtectionTokenProviderOptions`(`const ProviderName = "PasswordReset"`, 생성자에서 `Name` · `TokenLifespan = 1시간`).
+  - 새 `Accounts/AccountLinks.cs` — `Encode(token)`(Base64Url), `ReadAsync(users, userId, code)` → `(AppUser User, string Token)?`(GUID 아님 · 없는 계정 · 깨진 code면 null).
+  - `ConfirmEmailEndpoints`는 `is not { } link`로 도우미를 쓰고, `AccountMails`는 `AccountLinks.Encode` — 두 파일의 `System.Text` · `WebUtilities` using 삭제.
+  - `Program.cs`: `o.Tokens.PasswordResetTokenProvider = ...ProviderName`, 사슬에 `.AddTokenProvider<PasswordResetTokenProvider>(...ProviderName)`.
+  - 검수 때 개발 서버에서 재설정 토큰이 새 공급자로 만들어지는지 따로 확인한다(③ 테스트로는 수명을 못 본다).
+- ② `find-id` · `forgot-password` · `reset-password` 엔드포인트 + 메일 두 종류(ID 안내 · 재설정) → ③ 테스트 약 12건(0015 · ARCHITECTURE 5장, 목록은 오늘 대화의 설계: ID 찾기 3 · 재설정 흐름 · 두 번째 사용 · 틀린 링크 · 약한 비밀번호 후 재시도 · 다른 기기 401 · 잠금 해제 · 확인 처리 · 빈 본문 Theory).
 
 ---
 
