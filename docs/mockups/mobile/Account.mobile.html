@@ -22,17 +22,18 @@
   <section class="sheet" data-sheet="email">
     <h3>메일 바꾸기</h3>
     <div class="field"><label>새 메일</label><div class="input ph">new@example.com</div></div>
+    <div class="field"><label>지금 비밀번호</label><div class="input ph">••••••••</div></div>
     <div class="muted" style="margin:-6px 0 12px">새 주소로 확인 메일을 보내요. 확인하기 전까지는 지금 주소로 아이디 · 비밀번호 찾기 메일을 받아요.</div>
     <div class="btns"><span class="btn">취소</span><span class="btn primary">확인 메일 보내기</span></div>
-    <div class="memo">알림 메일 주소(설정 > 알림)는 따로다 — 처음에만 가입 메일로 채운다(DATA_MODEL 2장).</div>
+    <div class="memo">알림 메일 주소(설정 > 알림)는 따로다 — 처음에만 가입 메일로 채운다(DATA_MODEL 2장). 지금 비밀번호는 쿠키만 훔친 사람이 메일을 바꿔 계정을 가져가지 못하게(0016). 확정하면 옛 주소로 "바뀌었습니다" 안내.</div>
   </section>
 
   <section class="sheet" data-sheet="password">
     <h3>비밀번호 바꾸기</h3>
     <div class="field"><label>지금 비밀번호</label><div class="input ph">••••••••</div></div>
-    <div class="field"><label>새 비밀번호</label><div class="input ph">12자 이상</div></div>
+    <div class="field"><label>새 비밀번호</label><div class="input ph">15자 이상</div></div>
     <div class="btns"><span class="btn">취소</span><span class="btn primary">바꾸기</span></div>
-    <div class="memo">바꾸면 다른 기기 로그인은 끊기고 이 기기는 유지된다(보안 스탬프, ARCHITECTURE 5장).</div>
+    <div class="memo">바꾸면 다른 기기 로그인은 끊기고 이 기기는 유지된다(보안 스탬프, ARCHITECTURE 5장). 지금 비밀번호를 5번 틀리면 5분 잠김 · 바꾸면 안내 메일(0016).</div>
   </section>
 
   <section class="dialog" data-sheet="delete" style="width:340px">
