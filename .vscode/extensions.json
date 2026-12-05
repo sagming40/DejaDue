@@ -6,6 +6,8 @@
     "ms-ossdata.vscode-pgsql",
     "ms-azuretools.vscode-containers",
     "github.vscode-github-actions",
-    "editorconfig.editorconfig"
+    "editorconfig.editorconfig",
+    "vitest.explorer",
+    "esbenp.prettier-vscode"
   ]
 }
