@@ -1,0 +1,82 @@
+// 개발 환경 한 번에 ─ DB · MAIL CONTAINER · SERVER + WEB. Ctrl+C로 둘 다 끈다 (0007)
+// 실행: 저장소 안 어디서든 dotnet scripts/dev.cs
+using System.Diagnostics;
+
+var root = FindRoot(Directory.GetCurrentDirectory());
+if (root is null)
+{
+    Console.Error.WriteLine("[dev] 저장소 안에서 실행해 주세요 (global.json을 찾지 못함)");
+    return 1;
+}
+if (!Directory.Exists(Path.Combine(root, "web", "node_modules")))
+{
+    Console.Error.WriteLine("[dev] web/에서 npm ci를 먼저 실행해 주세요");
+    return 1;
+}
+
+// 1. DB · 메일 ─ --wait: healthcheck가 통과할 때까지 기다린다
+Console.WriteLine("[dev] DB · 메일 띄우는 중…");
+var compose = Process.Start(new ProcessStartInfo("docker", "compose up -d --wait") { WorkingDirectory = root })!;
+await compose.WaitForExitAsync();
+if (compose.ExitCode != 0)
+{
+    Console.Error.WriteLine("[dev] docker compose 실패 ─ Docker Desktop이 켜져 있는지 확인하세요");
+    return 1;
+}
+
+// SERVER + WEB ─ ng는 npm을 거치지 않고 직접 (Windows에서 npm 껍데기가 끄기를 막는다)
+var children = new[]
+{
+    Start("api", "dotnet", "run --project server/src/DejaDue.Api", root),
+    Start("web", "node", "node_modules/@angular/cli/bin/ng.js serve", Path.Combine(root, "web")),
+};
+Console.WriteLine("[dev] 웹 http://localhost:4200 · API 문서 http://localhost:5210/scalar · 메일 http://localhost:8025");
+
+// 3. Ctrl+C를 누르거나 둘 중 하나가 끝나면 나머지도 끈다
+var stop = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =>
+{
+    e.Cancel = true;  // 이 SCRIPT는 바로 죽지 않고 아래 정리까지 간다
+    stop.Cancel();
+};
+try
+{
+    await Task.WhenAny(children.Select(p => p.WaitForExitAsync(stop.Token)));
+}
+catch (OperationCanceledException) { }
+
+Console.WriteLine("[dev] 끄는 중…");
+foreach (var p in children)
+    if (!p.HasExited) p.Kill(entireProcessTree: true);  // 자식의 자식(BUILD · SERVER exe)까지
+foreach (var p in children)
+    await p.WaitForExitAsync();
+Console.WriteLine("[dev] 끝 (DB · MAIL CONTAINER는 그대로 ─ 종료: docker compose stop)");
+return 0;
+
+// 출력 줄마다 [api] · [web]을 붙여 섞여도 구분되도록
+static Process Start(string tag, string file, string args, string dir)
+{
+    var p = new Process
+    {
+        StartInfo = new ProcessStartInfo(file, args)
+        {
+            WorkingDirectory = dir,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        },
+    };
+    p.OutputDataReceived += (_, e) => { if (e.Data is not null) Console.WriteLine($"[{tag}] {e.Data}"); };
+    p.ErrorDataReceived += (_, e) => { if (e.Data is not null) Console.WriteLine($"[{tag}] {e.Data}"); };
+    p.Start();
+    p.BeginOutputReadLine();  // 출력을 이벤트로 받기 시작
+    p.BeginErrorReadLine();
+    return p;
+}
+
+// global.json이 있는 폴더 = 저장소 루트
+static string? FindRoot(string dir)
+{
+    for (var d = new DirectoryInfo(dir); d is not null; d = d.Parent)
+        if (File.Exists(Path.Combine(d.FullName, "global.json"))) return d.FullName;
+    return null;
+}
