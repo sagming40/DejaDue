@@ -42,8 +42,8 @@ M2에서 만들 때의 모양이다. 생성기가 만드는 이름에 따라 달
 
 | 어디 | 무엇 |
 |---|---|
-| `server/` | ASP.NET Core 솔루션 — API 프로젝트 하나와 테스트 프로젝트 하나 |
-| `web/` | Angular 앱. 서버 OpenAPI 문서에서 Orval이 만든 API 클라이언트는 따로 폴더에 두고 손으로 고치지 않는다(0003) |
+| `server/` | ASP.NET Core 솔루션 — API 프로젝트 하나와 테스트 프로젝트 하나. `server/openapi/DejaDue.Api.json`은 빌드가 쓰는 OpenAPI 문서(커밋, 0020) |
+| `web/` | Angular 앱. 서버 OpenAPI 문서에서 Orval이 만든 API 클라이언트는 `web/src/app/api/`에 두고 손으로 고치지 않는다 — `npm run api`로 다시 만든다(0003 · 0020) |
 | `scripts/` | C# 파일 스크립트 — DB 띄우기 · 개발 서버 · 테스트 · 클라이언트 생성 · 배포(0007) |
 | `compose.yaml` | 개발용 PostgreSQL |
 | `docs/` | 이 문서들 |
@@ -83,7 +83,7 @@ DESIGN 2장의 이동을 주소로 옮긴 것이다. 폰 · PC가 같다.
 
 ## 4. API 계약
 
-모든 엔드포인트가 지키는 규칙이다. 목록 · 모양은 OpenAPI 문서(개발 서버의 Scalar 화면)에서 본다.
+모든 엔드포인트가 지키는 규칙이다. 목록 · 모양은 OpenAPI 문서(`server/openapi/DejaDue.Api.json` · 개발 서버의 Scalar 화면)에서 본다. 엔드포인트마다 `.WithName("동사…")`(→ Orval 메서드 이름), 묶음마다 `.WithTags("…")`(→ 서비스 하나)를 붙인다(0020).
 
 - **주소**: 모두 `/api` 아래. 자원 묶음은 인증 · 내 설정 · 구독(가격 이력 포함) · 피드(달 단위) · 결제 회차(확인 · 건너뜀 · 되돌리기) · 카테고리 · 결제수단 · 푸시 기기 · 백업 · 상태 확인.
 - **모양**: JSON, 이름은 camelCase. 날짜만 있는 값은 `2026-12-31`, 시각은 UTC ISO 8601(`2026-12-16T00:12:00Z`), 통화는 ISO 4217 세 글자. 금액은 숫자로 보내되 프론트는 더하거나 곱하지 않는다(1장).
@@ -192,7 +192,6 @@ M6에서 정한다(0007). 지금 정해진 것만 적는다.
 |---|---|
 | `user_settings` 표, NodaTime | M3 |
 | 복합 외래 키 · 행 버전의 EF Core 설정, NodaTime의 JSON · EF Core 설정 | M3 |
-| Orval 출력이 TypeScript 6.0 · Angular 22와 맞는지 | M2 |
 | 차트 도구 | M4 |
 | 서비스 워커의 API 캐시 범위, 메일 업체, 실제 폰에서 푸시 | M5 |
 | 서버 · 인증서 · 백업, DataProtection 키 두는 곳(컨테이너를 다시 띄워도 메일 확인 · 재설정 링크 · 로그인 쿠키가 살아 있게), 리버스 프록시의 Host · scheme 전달(5장 CSRF), 요청 IP 전달(`ForwardedHeaders` — 믿을 프록시만, 안 하면 횟수 제한이 모든 사용자를 한 칸으로 센다, 0018) | M6 |

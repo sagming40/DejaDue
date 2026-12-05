@@ -14,7 +14,7 @@
 | [0004](0004-backend-parts-jobs.md) | 백엔드 부품 — PostgreSQL 18, 예약 작업은 BackgroundService + DB 표로 직접, NodaTime | 채택 |
 | [0005](0005-auth-identity-cookie.md) | 인증은 ASP.NET Core Identity + 쿠키, 같은 도메인 | 채택 (가입 안 염은 0012) |
 | [0006](0006-notifications-push-mail.md) | 알림은 웹 푸시(WebPush + SwPush)와 메일(MailKit SMTP), 업체는 M4(지금 번호로 M5, PLAN 2장) | 채택 |
-| [0007](0007-commands-ci-cd.md) | 명령은 C# 파일 스크립트 하나로, CI는 GitHub Actions, 배포는 사람이 시작 | 채택 |
+| [0007](0007-commands-ci-cd.md) | 명령은 C# 파일 스크립트 하나로, CI는 GitHub Actions, 배포는 사람이 시작 | 채택 (`audit` job의 npm 범위는 0020) |
 | [0008](0008-home-feed-top-menu.md) | 홈은 한 달 세로 피드(E), 큰 이동은 폰 탭 3개 · PC 위쪽 메뉴(홈 · 구독 · 설정) | 채택 (PC 보조 칸은 0011) |
 | [0009](0009-design-night-almanac.md) | 디자인 방향은 "밤하늘의 일력" — 어두운 바탕 · 민트 · 큰 명조 날짜(시안 G1) | 채택 |
 | [0010](0010-ui-spartan-native-motion.md) | 화면 재료는 Spartan(brain + helm, 폰 시트는 Drawer), 움직임은 브라우저 기본 기능 | 채택 |
@@ -27,3 +27,4 @@
 | [0017](0017-delete-account.md) | 탈퇴는 `POST delete-account` + 비밀번호 · 잠금, 바로 지우고 그 주소로 안내 메일, 백업 버튼은 M5, 남는 행은 DB 목록으로 테스트 | 채택 |
 | [0018](0018-rate-limits.md) | 요청 횟수 제한 — IP · 사용자 기준 토큰 버킷 3정책 + 받는 주소 제한(조용히), 429 + Retry-After, 수치는 설정 · 상태는 메모리 | 채택 |
 | [0019](0019-theme-css-system-red-fonts.md) | G1 테마 — Spartan 변수에 꽂고 어둡게는 CSS 미디어 쿼리, 빨강은 오류 · 되돌릴 수 없는 버튼에만, 글꼴은 npm 조각 | 채택 |
+| [0020](0020-openapi-build-time-orval.md) | OpenAPI 문서는 빌드할 때 만들어 커밋(`server/openapi/`), 이름은 `WithName` · 태그는 묶음마다, Orval `httpClient` 모드로 `web/src/app/api/` | 채택 |
