@@ -124,7 +124,15 @@ ASP.NET Core Identity + HttpOnly 쿠키(0005), 계정 기능은 [decisions/0012]
 
 - 메일은 요청 안에서 보내지 않고 대기 줄(`Channel`)에 넣은 뒤 바로 응답한다. `BackgroundService`가 MailKit으로 보낸다 — 계정이 있든 없든 응답 시간이 같다(0014). 개발 중에는 Mailpit이 받는다(8장).
 - 로그인이 필요한 요청은 302가 아니라 401이다 — `/api` 묶음에 `DisableCookieRedirect()`(0014).
-- 확인 메일 다시 보내기 · 찾기 · 로그인 · 가입은 내장 `RateLimiting`으로 횟수를 제한한다. 수치는 구현할 때 여기에 적는다.
+- **요청 횟수 제한**([0018](decisions/0018-rate-limits.md)) — 내장 `RateLimiting`, 토큰 버킷, 수치는 설정 `RateLimits` 절, 상태는 메모리:
+  - `auth-mail` 가입 · 확인 메일 다시 보내기 · ID 찾기 · 비밀번호 찾기 — IP당 5회, 5분마다 1회 채움.
+  - `auth-try` 로그인 · 메일 확인 · 재설정 · 메일 변경 확정 — IP당 10회, 6초마다 1회.
+  - `account` 비밀번호 바꾸기 · 다른 기기 로그아웃 · 메일 바꾸기 요청 · 다시 보내기 · 탈퇴 — 로그인 사용자당 5회, 1분마다 1회.
+  - 제한 없음: 상태 확인 · `/me` · 로그아웃 · 가입 열림 확인.
+  - 넘으면 429 + `Retry-After`, "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." — 엔드포인트는 돌지 않는다(기본값 503을 바꾼다).
+  - **받는 주소 제한**: 요청으로 나가는 메일(가입 확인 · ID 안내 · 재설정 · 새 주소 확인 · "이미 사용 중" 안내)은 같은 주소로 1분에 1통 · 하루 10통, 넘으면 응답은 그대로 202에 메일만 안 보낸다(가입 여부가 새지 않게). 보안 안내(비밀번호 · 메일 변경 완료 · 탈퇴)는 제한하지 않는다 *(판단)*.
+  - IP 칸: IPv4 그대로, IPv6는 /64, IPv4-mapped는 IPv4, 없으면 한 칸 *(판단)*. 테스트 호스트는 IP가 비어 있어 기본 테스트 앱은 수치를 크게 두고, 제한 테스트만 작은 수치 + 시험용 IP로 본다.
+  - 남이 ID로 5분 잠그는 것은 IP 제한 안이라 막지 못한다 — 감수, 패스키 · 2단계(S)에서 다시 본다 *(판단)*.
 - **쿠키**: Identity 앱 쿠키 하나만 붙인다(`AddAuthentication(IdentityConstants.ApplicationScheme).AddApplicationCookie()` — 보안 스탬프 검사가 같이 걸린다. 2단계 인증 쿠키는 M7). HttpOnly 그대로, SameSite **Strict**(SPA는 연 뒤 같은 출처로 API를 부른다 — 메일 링크로 들어와도 첫 HTML만 쿠키 없이 받는다), Secure **Always**, 수명 14일 · 쓰면 연장(기본값 그대로). "이 기기에서 로그인 유지"를 끄면 만료 없는 세션 쿠키. 개발 `http://localhost`에서 Secure 쿠키가 붙는지는 프론트 단계에서 확인한다. 테스트 호스트는 `https://localhost`로 부른다 — 테스트 client는 Secure 쿠키를 http로 돌려보내지 않는다.
 - **CSRF**: .NET 11 `WebApplication`이 자동으로 붙이는 `CsrfProtectionMiddleware`에 맡긴다. 판정(`DefaultCsrfProtection`): 안전한 메서드는 통과 → `Sec-Fetch-Site`가 `same-origin` · `none`이면 통과 → CORS 정책이 자격 증명과 함께 허용한 출처면 통과 → 그 밖의 `Sec-Fetch-Site`(`cross-site` · `same-site`)는 거부 → 헤더가 없으면 `Origin` vs 요청의 scheme + Host → 둘 다 없으면(브라우저가 아님) 통과. 미들웨어는 엔드포인트에 `IAntiforgeryMetadata`(`RequiresValidation`)가 있을 때만 돌고, 판정을 `IAntiforgeryValidationFeature`에 **기록만** 한다(미니멀 API가 스스로 거부하는 것은 폼을 읽을 때뿐). 그래서 `/api` 묶음에 `RequireAntiforgeryTokenAttribute`를 붙이고, 묶음 엔드포인트 필터가 판정이 거짓이면 403을 낸다(소스 `release/11.0`, 2026-12-04). 토큰 방식(Angular `XSRF-TOKEN`)보다 코드가 적고, `sagming.com`의 다른 하위 주소(`same-site`)와 본문 없는 로그아웃도 막는다.
   - **지킬 것**: CORS를 붙이지 않는다 — `AllowCredentials()` 정책이 허용한 출처는 CSRF 판정도 통과한다. 설정 `DisableCsrfProtection=true` 하나로 판정 전체가 꺼지니 넣지 않는다(테스트의 cross-site 403이 잡는다).
@@ -187,4 +195,4 @@ M6에서 정한다(0007). 지금 정해진 것만 적는다.
 | Orval 출력이 TypeScript 6.0 · Angular 22와 맞는지 | M2 |
 | 차트 도구 | M4 |
 | 서비스 워커의 API 캐시 범위, 메일 업체, 실제 폰에서 푸시 | M5 |
-| 서버 · 인증서 · 백업, DataProtection 키 두는 곳(컨테이너를 다시 띄워도 메일 확인 · 재설정 링크 · 로그인 쿠키가 살아 있게), 리버스 프록시의 Host · scheme 전달(5장 CSRF) | M6 |
+| 서버 · 인증서 · 백업, DataProtection 키 두는 곳(컨테이너를 다시 띄워도 메일 확인 · 재설정 링크 · 로그인 쿠키가 살아 있게), 리버스 프록시의 Host · scheme 전달(5장 CSRF), 요청 IP 전달(`ForwardedHeaders` — 믿을 프록시만, 안 하면 횟수 제한이 모든 사용자를 한 칸으로 센다, 0018) | M6 |
