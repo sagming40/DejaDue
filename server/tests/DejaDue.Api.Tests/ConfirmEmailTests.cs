@@ -1,10 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using DejaDue.Api.Accounts;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
 using static DejaDue.Api.Tests.TestAccounts;
 
 namespace DejaDue.Api.Tests;
@@ -19,13 +16,6 @@ public class ConfirmEmailTests(ApiFactory factory)
 
     static Task<HttpResponseMessage> Resend(HttpClient client, string userName) =>
         client.PostAsJsonAsync("/api/auth/confirm-email/resend", new { userName }, Ct);
-
-    async Task<bool> IsConfirmed(string userName)
-    {
-        using var scope = factory.Services.CreateScope();
-        var user = await scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>().FindByNameAsync(userName);
-        return user!.EmailConfirmed;
-    }
 
     async Task AssertBadLink(HttpResponseMessage res)
     {
@@ -43,7 +33,7 @@ public class ConfirmEmailTests(ApiFactory factory)
         var res = await Confirm(factory.CreateClient(), userId, code);
 
         Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
-        Assert.True(await IsConfirmed(name));
+        Assert.True(await IsConfirmed(factory, name));
     }
 
     [Fact]
@@ -64,7 +54,7 @@ public class ConfirmEmailTests(ApiFactory factory)
         var (_, otherCode) = await SignupForLink(factory, NewName());
 
         await AssertBadLink(await Confirm(factory.CreateClient(), myId, otherCode));  // TOKEN은 그 USER에게만 맞는다
-        Assert.False(await IsConfirmed(mine));
+        Assert.False(await IsConfirmed(factory, mine));
     }
 
     [Fact]
@@ -78,7 +68,7 @@ public class ConfirmEmailTests(ApiFactory factory)
         await AssertBadLink(await Confirm(client, Guid.CreateVersion7().ToString(), code));  // 없는 계정
         await AssertBadLink(await Confirm(client, userId, "!!!"));                           // Base64Url이 아니다
         await AssertBadLink(await Confirm(client, userId, "abc"));                           // 풀리지만 TOKEN이 아니다
-        Assert.False(await IsConfirmed(name));
+        Assert.False(await IsConfirmed(factory, name));
     }
 
     [Fact]
@@ -105,7 +95,7 @@ public class ConfirmEmailTests(ApiFactory factory)
         var second = await factory.Mail.WaitForAsync($"{name}@example.com", "DejaDue 가입 확인", Ct, nth: 2);
         var (userId, code) = ParseLink(second.Body);
         Assert.Equal(HttpStatusCode.NoContent, (await Confirm(client, userId, code)).StatusCode);
-        Assert.True(await IsConfirmed(name));
+        Assert.True(await IsConfirmed(factory, name));
     }
 
     [Fact]

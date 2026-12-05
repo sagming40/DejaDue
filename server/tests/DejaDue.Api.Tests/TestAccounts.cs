@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
+using DejaDue.Api.Accounts;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DejaDue.Api.Tests;
 
@@ -27,11 +30,11 @@ public static class TestAccounts
         return ParseLink(mail.Body);
     }
 
-    // 확인 메일 본문에서 userId·code를 꺼낸다
-    public static (string UserId, string Code) ParseLink(string body)
+    // 메일 본문에서 userId·code를 꺼낸다 ─ path로 확인 · 재설정 링크를 가른다
+    public static (string UserId, string Code) ParseLink(string body, string path = "confirm-email")
     {
-        var link = Regex.Match(body, @"confirm-email\?userId=(?<userId>[^&\s]+)&code=(?<code>\S+)");
-        Assert.True(link.Success);
+        var link = Regex.Match(body, $@"/{path}\?userId=(?<userId>[^&\s]+)&code=(?<code>\S+)");  // 앞의 /까지 맞춰 경로 오타를 잡는다
+        Assert.True(link.Success, $"메일에 /{path} 링크가 없다");
         return (link.Groups["userId"].Value, link.Groups["code"].Value);
     }
 
@@ -47,4 +50,11 @@ public static class TestAccounts
 
     public static Task<HttpResponseMessage> Login(HttpClient client, string userName, string password, bool rememberMe = false) =>
         client.PostAsJsonAsync("/api/auth/login", new { userName, password, rememberMe }, Ct);
+
+    public static async Task<bool> IsConfirmed(ApiFactory factory, string userName)
+    {
+        using var scope = factory.Services.CreateScope();
+        var user = await scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>().FindByNameAsync(userName);
+        return user!.EmailConfirmed;
+    }
 }
