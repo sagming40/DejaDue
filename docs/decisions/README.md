@@ -24,3 +24,4 @@
 | [0014](0014-account-api-handwritten.md) | 계정 API는 `MapIdentityApi` 없이 직접 짜고, 메일은 대기 줄로 보낸다. 첫 계정은 가입을 잠깐 열어 만든다 | 채택 |
 | [0015](0015-recovery-unconfirmed-reset-token.md) | 확인 전 계정도 찾기 메일을 받는다. 재설정 링크는 1시간, 성공하면 메일 확인 · 잠금 해제 | 채택 |
 | [0016](0016-change-password-email.md) | 비밀번호 · 메일 바꾸기는 지금 비밀번호 + 로그인 잠금, 새 메일은 확인 대기 칸, 확정하면 다른 기기 끊기, 바뀌면 안내 메일 | 채택 |
+| [0017](0017-delete-account.md) | 탈퇴는 `POST delete-account` + 비밀번호 · 잠금, 바로 지우고 그 주소로 안내 메일, 백업 버튼은 M5, 남는 행은 DB 목록으로 테스트 | 채택 |
