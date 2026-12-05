@@ -7,9 +7,46 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 6개 끝. 계정 API(`dotnet test` 95/95) · `web/`(프록시 · G1 테마 · Orval 클라이언트) 끝 |
-| 다음에 할 일 | 계정 화면 — 설계 확정([decisions/0021](decisions/0021-account-screens-signal-forms-session.md), 문구 DESIGN 3장). 순서: 서버 문구 "지금 → 현재 · 바뀌다 → 변경" → helm 부품 생성 → 세션 · 가드 · 인터셉터 → 로그인 → 가입 → 찾기 · 재설정 → 설정 > 계정 → 테스트 · 브라우저 확인 → README 첫 문단. 열린 질문: 확인 안 된 계정을 지울지 |
-| 기기별로 할 일 | 노트북 · 회사 PC: `npm install -g @angular/cli@22.3.0` · `web/`에서 `npm ci`. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`. `dotnet test`는 Docker Desktop이 켜져 있어야 한다 |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 6개 끝. 계정 화면 🔄: 설계(0021) · helm 부품 · `core/auth`(세션 · 가드 · 401) 끝, 화면은 아직. `scripts/dev.cs` 끝 |
+| 다음에 할 일 | 주소 뼈대(화면 11개 생성 · `app.routes.ts` · 임시 홈 · 설정 — 묶음 · 가드는 아래 2026-12-05 (4) "다음에 할 일", 주소 목록은 ARCHITECTURE 3장) → 로그인 → 가입 → 찾기 · 재설정 → 설정 > 계정 → 테스트 · 브라우저 확인 → README 첫 문단. 열린 질문: 확인 안 된 계정을 지울지 |
+| 기기별로 할 일 | 노트북 · 회사 PC: `git pull` 뒤 `web/`에서 `npm ci`(helm 의존성 3개가 새로 들어옴), `npm install -g @angular/cli@22.3.0`, `dotnet tool restore`. 그 뒤로는 루트에서 `dotnet scripts/dev.cs` 한 줄. `dotnet test`는 Docker Desktop이 켜져 있어야 한다 |
+
+---
+
+## 2026-12-05 (4) · 계정 화면 설계 · helm 부품 · 인증 밑바탕 · `scripts/dev.cs` (집 PC)
+
+### 한 일
+- **계정 화면 설계 확정** → [decisions/0021](decisions/0021-account-screens-signal-forms-session.md), DESIGN 3장(화면별 규칙 · 문구), ARCHITECTURE 2 · 3 · 4 · 5장(프론트 폴더 · `returnUrl` 검사 · 오류 문구를 보이는 규칙 · 이동 순서). 폼은 Signal Forms(22.0 `@publicApi`), 세션 하나 · 가드 둘 · 401 인터셉터, 오류 문구는 서버 것을 그대로. 문구는 사용자가 고름 — "바꾸다 → 변경하다", 로그인 부제는 와이어 문구 그대로, 가입 닫힘은 "지금은 가입을 받지 않습니다".
+- **서버 문구**(사용자 타이핑) — "현재 사용 중인 비밀번호를 입력해 주세요." · "현재 비밀번호가 올바르지 않습니다." · "계정 정보가 변경되었습니다.", "지금은 가입할 수 없습니다."는 그대로. `dotnet test` 95/95.
+- **Spartan helm 부품**(사용자가 생성기) — `ng g @spartan-ng/cli:ui` × 11 → `web/libs/ui/` 13개(+ separator · textarea · utils), `components.json`(`libs/ui` · `@spartan-ng/helm` · `vega`). 새 의존성 `class-variance-authority` 0.7 · `@ng-icons/core` · `lucide` 32.5.0. `npm audit --omit=dev` 0.
+- **helm 기본값을 DESIGN으로**(사용자 타이핑) — 입력칸 `bg-field` · `h-11`(44px, 사용자 확정 — DESIGN 4장) · `rounded-lg`, 버튼 44px · 12px, 카드 · 대화상자 `rounded-card`, 카드 선 1px, 시트 `bg-card` · `rounded-t-sheet`.
+- **`core/auth/`**(사용자 타이핑) — `problem.ts`(Problem Details → 문장 · 칸별 오류 · `Retry-After`, 연결 안 됨 · 5xx 문구 둘로 나눔 — 사용자 확정), `session.ts`(`/me` signal, 처음 한 번만, 한 번 안내), `guards.ts`(로그인 필요 · 로그인 전 화면 · `safeReturnUrl`), `unauthorized.interceptor.ts`. `app.config`에 `withComponentInputBinding` · 인터셉터 · `provideSpartanHlm`. `tsc` 0 · `ng test` 2/2 · `ng build` 501.76 kB(420 → 늘어난 것은 CDK 오버레이로 본다 *(판단, 재 보지 않음)*).
+- **`scripts/dev.cs`**(사용자 타이핑 · 0007의 첫 스크립트) — `docker compose up -d --wait` → `dotnet ef database update`(로그는 실패할 때만) → `dotnet run --no-build` + `ng serve`를 자식 프로세스로, 출력에 `[api]` · `[web]`, Ctrl+C 한 번에 둘 다 끔. 사용자 실행: "MIGRATION 최신" → 둘 다 뜸 → Ctrl+C 뒤 `netstat` 5210 · 4200 없음. README "로컬에서 띄우기"에 한 줄.
+
+### [설계]
+- 한 번 안내(재설정 · 탈퇴 · 만료)는 라우터 navigation state가 아니라 세션이 들고 있다가 로그인 화면이 꺼낸다 — `history.state`에 남으면 뒤로 가기로 다시 뜬다 *(판단)*.
+- `dev.cs`에 마이그레이션 단계를 넣었다 — 서버가 시작할 때 마이그레이션을 돌리지 않아서, 다른 기기에서 pull한 마이그레이션을 잊으면 새 칸을 쓰는 요청에서 DB 오류가 난다. 이미 최신이어도 ef가 서버를 빌드해 6.3초 — 서버 실행을 `--no-build`로 해서 그 빌드를 다시 쓴다.
+
+### 막힌 것
+- **`cn`이 우리 글자 크기를 색으로 봄**(겪음) — 증상: `cn('text-sm text-primary-foreground', 'text-body')` → `'text-sm text-body'`, 크기는 안 바뀌고 글자 색이 사라진다. 원인: helm의 `hlm`(= `cn` 0.5.2, tailwind-merge 계열)이 `@theme`에 더한 이름을 모른다. 해결: `createCn({ extend: { classGroups } })`에 글자 크기 7개 · 모서리 3개. 배운 것: Tailwind 테마에 이름을 더하면 클래스 합치기 도구에도 알려야 한다.
+- **`npm`을 거치면 끈 뒤 `ng serve`가 남음**(겪음, scratchpad 시험본) — 증상: `npm.cmd`를 바로 띄우면 `web\node_modules\npm\bin\npm-cli.js`를 찾다 죽고, `cmd /c npm start`로 띄우면 `Kill(entireProcessTree)` 뒤에도 node(약 950MB)가 4200을 잡고 남았다. 원인: 중간 껍데기(cmd · npm)가 먼저 사라져 부모 · 자식 연결이 끊긴다 *(판단)*. 해결: `node node_modules/@angular/cli/bin/ng.js serve`로 직접. 배운 것: Windows에서 자식 프로세스를 끌 계획이면 `.cmd` 껍데기를 거치지 않는다.
+- 사전 검증에서 발견(설계 때): Android가 ID 첫 글자를 대문자로 바꿔 가입 400 → `autocapitalize="none"`, 와이어 "12자" ↔ 서버 15자 · 기호, `errors`가 있는 400의 `title`은 기본 문장, 확인 링크 실패 화면은 ID가 없어 다시 보낼 수 없음, `/signup/sent` 새로고침, `returnUrl` `//` · `/\`, 로그아웃 · 탈퇴 뒤 세션을 먼저 비우기, 로그인 뒤 `/me`를 먼저 읽기.
+- 루트에서 `npx tsc`를 쳐서 npm의 `tsc` 패키지(TypeScript 쪽 사람들이 이름만 맡아 둔 안내용)가 받아짐 — 해 없음. 명령은 어느 폴더에서 치는지 같이 적는다.
+
+### 이번 세션 커밋
+- `851291a` docs: 계정 화면 설계 — 0021, DESIGN 3장 문구, ARCHITECTURE
+- `ef69fae` docs: DESIGN 로그인 부제는 와이어 문구 그대로
+- `0dc53a8` fix(api): 계정 오류 문구 — 현재 (사용 중인) 비밀번호
+- `1d85430` feat(web): Spartan helm 부품 13개(libs/ui)
+- `7e9e3c6` fix(web): helm 기본값을 DESIGN으로 · hlm에 @theme 이름
+- `fafdbd3` feat(web): core/auth — Problem Details · 세션 · 가드 · 401 인터셉터
+- `b334b47` feat(scripts): dev.cs
+- `d811bc1` feat(scripts): dev.cs에 마이그레이션 적용 단계
+- `32b58b0` feat(scripts): dev.cs 마이그레이션 로그는 실패할 때만
+
+### 다음에 할 일
+- 노트북: 주소 뼈대 — 화면 11개 `ng g c … --style=none --skip-tests`, `app.routes.ts`(로그인 전 묶음 `guestGuard` · 링크 둘 · 로그인 묶음 `authGuard` · `**`), `app.html`을 `<router-outlet />`만, `app.ts` · `app.spec.ts`에서 임시 화면 걷기, 임시 홈 · 설정에 링크. 확인: 비로그인으로 `/` → `/login?returnUrl=%2F`, `/settings/account` → `returnUrl`, `/confirm-email`은 그대로 열림.
+- 그다음 로그인 → 가입 → 찾기 · 재설정 → 설정 > 계정 → 테스트 · 브라우저 확인 → README 첫 문단.
 
 ---
 
