@@ -7,9 +7,48 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API 가입 · 메일 확인 · 다시 보내기 · 로그인 · 로그아웃 · 나 · 잠금 끝(`dotnet test` 30/30). 찾기 · 재설정은 설계 확정(0015), 코드 전 |
-| 다음에 할 일 | 찾기 · 재설정 ① 토큰 공급자 · 링크 도우미 코드 보여 주기(2026-12-04 (2) "다음에 할 일"에 내용) → 타이핑 · 30/30 그대로 → ② 엔드포인트 → ③ 테스트 약 12건(합계 약 42) |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API는 가입부터 찾기 · 재설정 · 비밀번호 · 메일 바꾸기 · 다른 기기 로그아웃까지 끝(`dotnet test` 70/70). 남은 건 탈퇴 · 요청 횟수 제한 |
+| 다음에 할 일 | 탈퇴 설계(지울 것 · 비밀번호 확인 · 쿠키 · 메일 대기 줄에 남은 메일) → 코드. 그다음 요청 횟수 제한. 확인 안 된 계정을 지울지는 아직 안 정함 |
 | 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)). `dotnet test`는 Docker Desktop이 켜져 있어야 한다(Testcontainers) |
+
+---
+
+## 2026-12-05 (1) · 찾기 · 재설정, 비밀번호 · 메일 바꾸기 · 다른 기기 로그아웃 (집 PC)
+
+### 한 일
+- **찾기 · 재설정 ①**(사용자 타이핑) — `PasswordResetTokenProvider`(1시간, 이름 `PasswordReset`) · `AccountLinks`(Base64Url · 링크 읽기), 확인 · 메일 코드가 도우미를 씀. 관찰: `dotnet test` 30/30 그대로. 재설정 토큰이 새 공급자로 만들어지는지는 임시 테스트로 확인하고 지움.
+- **찾기 · 재설정 ②**(사용자 타이핑) — `find-id` · `forgot-password`(언제나 202) · `reset-password`(204, 틀린 링크 400 "재설정 링크가 올바르지 않거나 만료되었습니다.", 비밀번호 규칙 오류는 `newPassword` 키). 성공하면 잠금 해제 · 메일 확인. 검수에서 잡은 것: 빌드 오류 3개(record 매개변수 소문자 · 괄호 위치 · `StartWith`), 확인 링크 만들 때 재설정 토큰을 쓰던 버그, 경로 오타 `/reset-pasword`, 안 쓰는 using(`Identity.Data`의 `ResetPasswordRequest`와 이름 충돌). 메일 끝 문구는 "…요청한 적이 없으시다면 이 메일을 무시해 주세요."로 맞춤(사용자).
+- **찾기 · 재설정 ③** 테스트 14건 → `dotnet test` 44/44.
+- **비밀번호 · 메일 바꾸기 · 다른 기기 로그아웃 설계 확정** → [decisions/0016](decisions/0016-change-password-email.md), ARCHITECTURE 3 · 4 · 5장, DATA_MODEL(확인 대기 메일), DESIGN · 와이어 Account(메일 시트에 지금 비밀번호).
+- **① 비밀번호 바꾸기 · 다른 기기 로그아웃**(사용자 타이핑) — `AccountProblems`(429 잠김 · 400 지금 비밀번호 틀림 · 409 그사이 바뀜) · `CurrentUser` · `PasswordEndpoints`. 지금 비밀번호는 `CheckPasswordSignInAsync(lockoutOnFailure: true)`로 먼저 본 뒤 `ChangePasswordAsync`, 이 기기는 `RefreshSignInAsync`로 유지, 바뀌면 안내 메일. 테스트 11건 → 55/55.
+- **② 메일 바꾸기**(사용자 타이핑) — `users.pending_email` 마이그레이션 `AddPendingEmail`(사용자가 `dotnet ef migrations add`), `POST /email`(202) · `email/resend` · `change-email`(204). 이미 다른 계정이 쓰는 주소면 링크 대신 안내 메일만. 확정하면 대기 칸 비우고 스탬프 변경, 연 브라우저가 본인이면 쿠키 다시 발급, 옛 주소로 변경 안내. `/me`에 `pendingEmail`. 테스트 15건 → **70/70**. 오류 · 메일 문구는 사용자가 다듬음("현재 사용 중인 메일 주소입니다." · "다른 계정에서 이미 사용 중인 메일 주소입니다."), ARCHITECTURE를 거기에 맞춤.
+- 개발 서버 관찰(메일 바꾸기, node fetch): 틀린 비밀번호 400 `password` · 지금 주소(대문자) 400 `newEmail` · 비로그인 401 · 요청 202 → `/me` pendingEmail → 새 주소 메일 링크 `/change-email?userId=…&code=…` → PC 쿠키로 확정 204 + 새 쿠키 → 같은 링크 다시 400 → `/me` 새 주소 · pendingEmail null, 폰 쿠키는 1분 안이라 200 → 옛 주소로 "메일 주소 변경 완료 안내". 개발 DB에 마이그레이션 2개 적용 확인. 시험 계정 · Mailpit 메일 지움.
+- **테스트가 정말 잡는지**(일부러 코드를 망가뜨려 봄): 재설정 성공 시 잠금 해제 · 확인 처리를 빼면 2건 실패, 링크 경로 오타면 7건 실패, `RefreshSignInAsync`를 빼고 잠금을 끄면 5건 실패. 되돌린 뒤 통과. 메일 바꾸기 테스트는 이 확인을 안 함.
+
+### [설계]
+- 비밀번호 · 메일 바꾸기 모두 **지금 비밀번호 + 로그인과 같은 잠금**(5번 · 5분): 쿠키만 훔친 사람이 메일을 바꿔 계정을 가져가지 못하게(0016). `ChangePasswordAsync`는 실패 횟수를 안 세서 먼저 따로 확인한다(소스).
+- 새 메일은 바로 바꾸지 않고 확인 대기 칸에 둔다. 확인 전까지 찾기 메일은 옛 주소로. 토큰 목적이 `ChangeEmail:<새 주소>`라 A→B 링크로 C를 확정할 수 없고, 스탬프가 바뀌면(비밀번호 바꾸기 · 다른 기기 로그아웃) 안 쓴 링크가 무효가 된다.
+- 사전 검증에서 발견: 확정 링크를 다른 사용자가 로그인해 둔 브라우저에서 열 수 있다 → 쿠키 다시 발급은 로그인한 사람이 그 계정 주인일 때만.
+- 다른 기기가 끊기는 건 스탬프 검사 주기 1분 뒤. 테스트는 주기 0인 두 번째 앱으로 본다(`TestAccounts.StampCheckedEveryRequest`).
+
+### 막힌 것
+- 일부러 망가뜨린 걸 되돌릴 때 `git checkout`이 아직 추적 안 된 새 파일(`PasswordEndpoints.cs`)은 되돌리지 않음 → 미리 떠 둔 사본으로 되돌리고 55/55 다시 확인. 배운 것: 새 파일을 망가뜨려 볼 때는 사본부터.
+- 확인 스크립트를 bash heredoc에 넣었더니 정규식 `\s`의 역슬래시가 빠짐 → 파일로 두고 node로 실행. Mailpit 검색에 한글 제목을 curl 주소로 넣는 것도 깨져서 node fetch로 옮김.
+
+### 이번 세션 커밋
+- `6c6590e` refactor(server): 재설정 토큰 공급자(1시간) · 링크 도우미 — 동작은 그대로
+- `c94218a` feat(server): 아이디 · 비밀번호 찾기 · 재설정 — POST /api/auth/find-id · forgot-password · reset-password
+- `113d391` docs: 재설정 규칙(ARCHITECTURE 5장) — 비밀번호 오류 키는 newPassword
+- `79d54f0` test(server): 찾기 · 재설정 테스트 14건
+- `d89ee8d` docs: 비밀번호 · 메일 바꾸기 · 다른 기기 로그아웃 설계(0016 · ARCHITECTURE 5장)
+- `82df4bb` feat(server): 비밀번호 바꾸기 · 다른 기기 로그아웃 — POST /api/auth/password · logout-others
+- `f804e56` docs: 화면 경로에 /change-email(ARCHITECTURE 3장)
+- `b26c27a` feat(server): 메일 주소 바꾸기 — POST /api/auth/email · email/resend · change-email
+
+### 다음에 할 일
+- **탈퇴** 설계: 비밀번호 확인 · 잠금, 함께 지울 것(지금은 Identity 표뿐, M3부터 구독 등), 쿠키 끊기, 대기 줄에 남은 메일, 탈퇴 안내 메일을 보낼지. 와이어 Account의 탈퇴 대화상자(유예 없이 바로 지움 *(판단)*)와 맞춘다.
+- 그다음 요청 횟수 제한(찾기 · 다시 보내기 · 메일 바꾸기 요청이 메일 폭탄이 되지 않게).
+- 메일 문구 손볼 곳(사용자 선택): "사용중입니다. 변경할 수 없습니다." 띄어쓰기, "ID/비밀번호" vs "ID · 비밀번호".
 
 ---
 
