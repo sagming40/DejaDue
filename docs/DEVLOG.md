@@ -7,9 +7,50 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 5개 끝. 계정 API 다 끝(탈퇴 · 요청 횟수 제한까지, `dotnet test` 95/95) |
-| 다음에 할 일 | `web/` — `ng new`(TS 6.0) · `/api` 프록시 · Tailwind · Spartan · Orval(PLAN M2). 시작 전에 Angular CLI 설치 · 의존성 목록을 먼저 보여 준다. 열린 질문: 확인 안 된 계정을 지울지 |
-| 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)). `dotnet test`는 Docker Desktop이 켜져 있어야 한다(Testcontainers) |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 6개 끝. 계정 API(`dotnet test` 95/95) · `web/`(프록시 · G1 테마 · Orval 클라이언트) 끝 |
+| 다음에 할 일 | 계정 화면 7개 + 설정 > 계정, 로그인 가드 · 401 인터셉터. 시작 전에 화면 순서 · helm 부품 목록을 먼저 보여 준다. 열린 질문: 확인 안 된 계정을 지울지 |
+| 기기별로 할 일 | 노트북 · 회사 PC: `npm install -g @angular/cli@22.3.0` · `web/`에서 `npm ci`. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`. `dotnet test`는 Docker Desktop이 켜져 있어야 한다 |
+
+---
+
+## 2026-12-05 (3) · `web/` — Angular 뼈대 · 프록시 · G1 테마 · Orval (집 PC)
+
+### 한 일
+- **설치 · 뼈대**(사용자가 침) — `npm install -g @angular/cli@22.3.0`(전역 `ng`는 프로젝트 안 CLI에 넘긴다 — `@angular/cli` `lib/init.js`에서 확인) → `ng new dejadue --directory web --style=tailwind --routing --ssr=false --zoneless --test-runner=vitest --package-manager=npm --skip-git --ai-config=none`. 설치된 것: Angular 22.3.2 · TypeScript 6.0.3(strict는 6.0부터 기본값 — TS 소스) · Tailwind 4.3.5 · Vitest 5.1.2. `ng build` 223.82 kB, `ng test` 2/2. DEVTOOLS.md(전역 · 드라이브 사본) 집 PC 절에 CLI를 적음.
+- **VS Code**(사용자 요청으로 Claude) — 루트 `.vscode/settings.json`: TS · HTML · CSS만 저장 시 Prettier, `prettier.requireConfig`로 `.prettierrc`가 있는 `web/`에서만(목업 HTML은 "설정 파일 없음"). 추천 확장에 Vitest · Prettier.
+- **`/api` 프록시**(사용자 타이핑) — `web/proxy.conf.json`(`/api` → `http://localhost:5210`, `changeOrigin` 없음) + `angular.json` `serve.options.proxyConfig`. 브라우저(4200)에서 `fetch`: 로그인 204 → `/me` 200 → 로그아웃 204 → `/me` 401, `document.cookie` 빈 값, 응답 쿠키 `secure; samesite=strict; httponly`. 같은 프록시로 `Sec-Fetch-Site: same-site` 로그아웃 403. → ARCHITECTURE 5장의 "Secure 쿠키가 `http://localhost`에서 붙는지"를 겪음으로 바꿈.
+- **Spartan · G1 테마**(사용자가 설치 · 생성기 · 타이핑) → [decisions/0019](decisions/0019-theme-css-system-red-fonts.md). `ng g @spartan-ng/cli:init --theme=neutral`이 쓴 `styles.css`의 값을 DESIGN 4장으로 바꾸고(변수 29개 대조 0건 틀림), `dark:`를 `prefers-color-scheme` 미디어 쿼리로 덮고, 빨강 · 글꼴 · `@theme`(모서리 · 글자 크기 7단계 · 카테고리)을 더함. 확인용 임시 화면(`app.html`)에서 잼 — 어둡게 대비 16.53 · 5.81 · 12.12 · 11.72 · 7.08 · 11.2 · 7.08, 밝게 15.67 · 5.61 · 5.22 · 5.43 · 5.81 · 5.22 · 6.57, 글꼴 8조각 188KB, 명조 숫자 `11` · `00` · `88` 모두 36.6px.
+- **Orval 클라이언트**(사용자 타이핑 + `WithName` 6개 파일은 사용자 요청으로 Claude) → [decisions/0020](decisions/0020-openapi-build-time-orval.md). 서버: `Microsoft.Extensions.ApiDescription.Server` 11.0.0 · `OpenApiDocumentsDirectory` → `server/openapi/DejaDue.Api.json`(3.2.0, operationId 16개, 태그 `Auth` 하나), 빌드 +0.55초, 다시 빌드해도 해시 같음, `dotnet test` 95/95. 웹: Orval 8.51.0 · `orval.config.ts` · `npm run api` → `AuthService`(메서드 16개) · 모델 14개. `tsc -p tsconfig.app.json --noEmit`(TS 6.0.3 strict) 오류 0, 다시 생성해도 diff 0, `provideHttpClient()`.
+- PLAN `web/` 줄 [x].
+
+### [설계]
+- 사용자가 전역 "설계 문서는 출발점" 원칙을 다시 짚어 Orval 설계를 0003 · 0007 없이 처음부터 따짐 → `withFetch()` 뺌(Angular 22 기본이 `FetchBackend` — 소스), 생성 코드를 시험하는 `HttpTestingController` 테스트 뺌(Orval을 시험하는 셈 — 실제 서버와 맞는지는 계정 화면에서). 생성기 사용 · Orval(ng-openapi-gen은 3.1까지 · `httpResource` 없음) · 문서 커밋 · `httpClient` 모드는 따져 보고 그대로.
+- 테마 전환은 `.dark` 클래스(Spartan 기본) 대신 CSS 미디어 쿼리 — JS · 첫 화면 깜빡임 · M6 CSP 인라인 예외가 없다. 덮어쓰기는 Tailwind `compile`로 먼저 돌려 봄(`.dark\:bg-primary:is(.dark *)` → `@media (prefers-color-scheme: dark)`).
+- 빨강은 오류 · 되돌릴 수 없는 버튼에만, 밝게에서 호박색과 가까워(1.21) 오류는 문장 · 아이콘을 같이. `destructive-foreground`는 설계에서 빠뜨렸다가 확인용 화면 코드를 쓰며 발견 — 어둡게 빨강 위 흰 글자 약 2.8.
+- 밝게 입력칸 테두리는 바탕 위 2.88 — 입력칸은 면(카드 · 시트) 위에 둔다(DESIGN 4장).
+- 사전 검증에서 발견: 0007 CI `audit` job을 `npm audit` 그대로 돌리면 개발 의존성(`@spartan-ng/cli` · Orval의 nx · ts-morph · zod) 경고 11건으로 늘 실패 → `--omit=dev`(앱 쪽 0건). 0020에 적고 0007 README 칸에서 가리킴.
+
+### 막힌 것
+- `ng new`가 작업 폴더 파일을 CRLF로 씀(저장소 `.gitattributes`는 `eol=lf`, 커밋본은 LF) → Prettier 검사가 모든 파일에서 경고. 바뀐 내용이 없는 걸 보고 커밋본에서 다시 꺼냄(CRLF 19 → 0). 배운 것: 생성기 뒤에는 `git ls-files --eol`로 작업 폴더를 본다.
+- 프록시를 붙였는데 4200 `/api/health`가 `index.html`을 돌려줌 — 개발 서버를 `angular.json`을 고치기 전에 켰다. `angular.json`은 켤 때만 읽는다 → 다시 켬.
+- 확인용 화면 코드의 자리 표시 `〔①〕`를 괄호째 침 — 내 표기가 헷갈렸다. 배운 것: 넣을 값은 코드에 바로 넣어 보여 준다. `w-[68px]`도 내가 준 코드 — Tailwind 확장이 `w-17`(4px 단위)을 제안.
+- Orval 설정 이름: 8.x는 `formatter: 'prettier'`(내가 처음 말한 `prettier: true`는 옛 이름) — 설치된 `@orval/core` 타입 파일로 확인.
+
+### 이번 세션 커밋
+- `a1d9b97` chore(web): Angular 앱 뼈대 — ng new
+- `7a7d279` chore: VS Code — web/ 파일만 저장 시 Prettier, 추천 확장
+- `3a40da3` chore(web): 개발 서버 /api 프록시(4200 → 5210)
+- `fc0d3ac` feat(web): Spartan 설치 · G1 테마
+- `df7bea1` feat(web): 테마 확인용 임시 화면
+- `de5cc7e` docs: 0019 G1 테마 결정, DESIGN 4장
+- `8848c7b` feat(server): OpenAPI 문서를 빌드할 때 server/openapi/에
+- `ed42d83` feat(web): Orval 8.51.0 클라이언트
+- `cfef6b4` feat(web): provideHttpClient() · docs: 0020
+
+### 다음에 할 일
+- 계정 화면 7개 + 설정 > 계정, 로그인 가드 · 401 인터셉터(PLAN M2). 시작 전에 화면 순서 · 쓸 helm 부품 목록을 먼저 보여 준다. 확인용 임시 화면(`app.html`)은 라우터 화면으로 바꾸고 `app.spec.ts`도 같이.
+- 실제 서버와 Orval 클라이언트가 맞는지는 로그인 화면이 `AuthService.login()`을 부를 때 본다.
+- 노트북 · 회사 PC: `npm install -g @angular/cli@22.3.0`, `web/`에서 `npm ci`.
 
 ---
 
