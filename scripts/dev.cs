@@ -1,4 +1,4 @@
-// 개발 환경 한 번에 ─ DB · MAIL CONTAINER · SERVER + WEB. Ctrl+C로 둘 다 끈다 (0007)
+// 개발 환경 한 번에 ─ DB · MAIL CONTAINER → MIGRATION → SERVER + WEB. Ctrl+C로 둘 다 끈다 (0007)
 // 실행: 저장소 안 어디서든 dotnet scripts/dev.cs
 using System.Diagnostics;
 
@@ -14,7 +14,7 @@ if (!Directory.Exists(Path.Combine(root, "web", "node_modules")))
     return 1;
 }
 
-// 1. DB · 메일 ─ --wait: healthcheck가 통과할 때까지 기다린다
+// 1. DB · MAIL ─ --wait: healthcheck가 통과할 때까지 기다린다
 Console.WriteLine("[dev] DB · 메일 띄우는 중…");
 var compose = Process.Start(new ProcessStartInfo("docker", "compose up -d --wait") { WorkingDirectory = root })!;
 await compose.WaitForExitAsync();
@@ -24,15 +24,26 @@ if (compose.ExitCode != 0)
     return 1;
 }
 
-// SERVER + WEB ─ ng는 npm을 거치지 않고 직접 (Windows에서 npm 껍데기가 끄기를 막는다)
+// 2. MIGRATION ─ 다른 기기에서 pull한 것까지 DB에 적용 (이미 최신이면 그냥 넘어간다)
+//    ef가 SERVER를 BUILD 하므로 아래 SERVER 실행은 --no-build로 그 결과를 쓴다
+Console.WriteLine("[dev] MIGRATION 적용 중…");
+var migrate = Process.Start(new ProcessStartInfo("dotnet", "ef database update --project server/src/DejaDue.Api") { WorkingDirectory = root })!;
+await migrate.WaitForExitAsync();
+if (migrate.ExitCode != 0)
+{
+    Console.Error.WriteLine("[dev] MIGRATION 실패 ─ dotnet tool restore로 복원했는지, 위 오류(BUILD · 연결 문자열)를 확인하세요");
+    return 1;
+}
+
+// 3. SERVER + WEB ─ ng는 npm을 거치지 않고 직접 (Windows에서 npm 껍데기가 끄기를 막는다)
 var children = new[]
 {
-    Start("api", "dotnet", "run --project server/src/DejaDue.Api", root),
+    Start("api", "dotnet", "run --no-build --project server/src/DejaDue.Api", root),
     Start("web", "node", "node_modules/@angular/cli/bin/ng.js serve", Path.Combine(root, "web")),
 };
 Console.WriteLine("[dev] 웹 http://localhost:4200 · API 문서 http://localhost:5210/scalar · 메일 http://localhost:8025");
 
-// 3. Ctrl+C를 누르거나 둘 중 하나가 끝나면 나머지도 끈다
+// 4. Ctrl+C를 누르거나 둘 중 하나가 끝나면 나머지도 끈다
 var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
 {
