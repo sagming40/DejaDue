@@ -1,3 +1,143 @@
-/* You can add global styles to this file, and also import other style files */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
 
-@import 'tailwindcss';
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
+/* 글꼴 — 화면에 나온 글자가 든 조각만 받는다(unicode-range) */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource/noto-serif-kr/900.css';
+
+/* dark: 를 .dark 클래스 대신 시스템 설정으로 — 프리셋 정의를 덮는다 */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* 변수 이름에 없는 G1 값 → bg-missed · text-cat-coral 같은 클래스로 */
+@theme inline {
+  --color-missed: var(--missed);
+  --color-missed-foreground: var(--missed-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-field: var(--field);
+  --color-cat-coral: var(--cat-coral);
+  --color-cat-rose: var(--cat-rose);
+  --color-cat-orchid: var(--cat-orchid);
+  --color-cat-violet: var(--cat-violet);
+  --color-cat-indigo: var(--cat-indigo);
+  --color-cat-blue: var(--cat-blue);
+  --color-cat-green: var(--cat-green);
+  --color-cat-lime: var(--cat-lime);
+}
+
+/* 모양 · 글자 크기 — DESIGN 4장 (rounded-card, text-hero …) */
+@theme {
+  --font-serif: 'Noto Serif KR', serif;
+
+  --radius-card: 18px;
+  --radius-sheet: 24px;
+  --radius-badge: 6px;
+
+  --text-hero: 2.75rem;
+  --text-hero--line-height: 1.1;
+  --text-day: 1.875rem;
+  --text-day--line-height: 1.05;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.3;
+  --text-title: 1.0625rem;
+  --text-title--line-height: 1.4;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+}
+
+/* 밝게 */
+:root {
+  color-scheme: light;
+
+  --font-sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --radius: 12px;
+
+  --background: #eef1f6;
+  --foreground: #131824;
+  --card: #ffffff;
+  --card-foreground: #131824;
+  --popover: #ffffff;
+  --popover-foreground: #131824;
+  --primary: #0a7a6e;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f7fa;
+  --secondary-foreground: #131824;
+  --muted: #f5f7fa;
+  --muted-foreground: #5f6879;
+  --accent: #dde2ea;
+  --accent-foreground: #131824;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #dde2ea;
+  --input: #858fa0;
+  --ring: #0a7a6e;
+
+  --missed: #b54708;
+  --missed-foreground: #ffffff;
+  --field: #f5f7fa;
+
+  --cat-coral: #ac5853;
+  --cat-rose: #a65778;
+  --cat-orchid: #915e9c;
+  --cat-violet: #7468b0;
+  --cat-indigo: #5472b5;
+  --cat-blue: #297cae;
+  --cat-green: #47854a;
+  --cat-lime: #737c24;
+}
+
+/* 어둡게 — 이 방향의 본모습 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --background: #090c12;
+    --foreground: #e8ecf4;
+    --card: #121722;
+    --card-foreground: #e8ecf4;
+    --popover: #121722;
+    --popover-foreground: #e8ecf4;
+    --primary: #5eead4;
+    --primary-foreground: #06231f;
+    --secondary: #171d2a;
+    --secondary-foreground: #e8ecf4;
+    --muted: #171d2a;
+    --muted-foreground: #8a93a6;
+    --accent: #232a39;
+    --accent-foreground: #e8ecf4;
+    --destructive: #f87171;
+    --destructive-foreground: #090c12;
+    --border: #232a39;
+    --input: #5e6880;
+    --ring: #5eead4;
+
+    --missed: #fbbf24;
+    --missed-foreground: #090c12;
+    --field: #171d2a;
+
+    --cat-coral: #e59b94;
+    --cat-rose: #df99b4;
+    --cat-orchid: #cb9fd5;
+    --cat-violet: #b0a8e7;
+    --cat-indigo: #95b0eb;
+    --cat-blue: #7bb9e5;
+    --cat-green: #8dc18e;
+    --cat-lime: #afb875;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
