@@ -10,9 +10,9 @@ public static class LoginEndpoints
 {
     public static RouteGroupBuilder MapLoginEndpoints(this RouteGroupBuilder group)
     {
-        group.MapPost("/login", Login).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthTry);
-        group.MapPost("/logout", Logout).AllowAnonymous();             // COOKIE가 없어도 같은 204
-        group.MapGet("/me", Me);                                       // 묶음 기본값: LOGIN 필요 ─ 없으면 401
+        group.MapPost("/login", Login).WithName("Login").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthTry);
+        group.MapPost("/logout", Logout).WithName("Logout").AllowAnonymous();             // COOKIE가 없어도 같은 204
+        group.MapGet("/me", Me).WithName("GetMe");                                        // 묶음 기본값: LOGIN 필요 ─ 없으면 401
         return group;
     }
 

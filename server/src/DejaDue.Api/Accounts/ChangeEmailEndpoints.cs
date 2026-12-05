@@ -12,9 +12,9 @@ public static class ChangeEmailEndpoints  // 메일 주소 바꾸기 ─ 요청 
 {
     public static RouteGroupBuilder MapChangeEmailEndpoints(this RouteGroupBuilder group)
     {
-        group.MapPost("/email", RequestChange).RequireRateLimiting(RateLimitPolicies.Account);                    // LOGIN 필요
-        group.MapPost("/email/resend", Resend).RequireRateLimiting(RateLimitPolicies.Account);                    // LOGIN 필요
-        group.MapPost("/change-email", Confirm).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthTry);  // LINK는 폰 메일 앱에서 열리는 일이 많다
+        group.MapPost("/email", RequestChange).WithName("RequestEmailChange").RequireRateLimiting(RateLimitPolicies.Account);                    // LOGIN 필요
+        group.MapPost("/email/resend", Resend).WithName("ResendEmailChange").RequireRateLimiting(RateLimitPolicies.Account);                    // LOGIN 필요
+        group.MapPost("/change-email", Confirm).WithName("ConfirmEmailChange").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthTry);  // LINK는 폰 메일 앱에서 열리는 일이 많다
         return group;
     }
 

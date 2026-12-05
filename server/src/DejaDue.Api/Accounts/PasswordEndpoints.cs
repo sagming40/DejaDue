@@ -12,8 +12,8 @@ public static class PasswordEndpoints  // 비밀번호 바꾸기 · 다른 기�
 {
     public static RouteGroupBuilder MapPasswordEndpoints(this RouteGroupBuilder group)
     {
-        group.MapPost("/password", ChangePassword).RequireRateLimiting(RateLimitPolicies.Account);
-        group.MapPost("/logout-others", LogoutOthers).RequireRateLimiting(RateLimitPolicies.Account);
+        group.MapPost("/password", ChangePassword).WithName("ChangePassword").RequireRateLimiting(RateLimitPolicies.Account);
+        group.MapPost("/logout-others", LogoutOthers).WithName("LogoutOthers").RequireRateLimiting(RateLimitPolicies.Account);
         return group;
     }
 

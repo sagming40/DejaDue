@@ -92,13 +92,13 @@ var api = app.MapGroup("/api")               // 모든 API는 /api 아래 (ARCHI
         return await next(ctx);
     });
 api.MapHealthChecks("/health").AllowAnonymous();
-var auth = api.MapGroup("/auth");
-auth.MapSignupEndpoints();                   // /api/auth/signup
-auth.MapConfirmEmailEndpoints();             // /api/auth/confirm-email
-auth.MapLoginEndpoints();                    // /api/auth/login · logout · me
-auth.MapRecoveryEndpoints();                 // /api/auth/find-id · forgot-password · reset-password
-auth.MapPasswordEndpoints();                 // /api/auth/password · logout-others
-auth.MapChangeEmailEndpoints();              // /api/auth/email · email/resend · change-email
-auth.MapDeleteAccountEndpoints();            // /api/auth/delete-account
+var auth = api.MapGroup("/auth").WithTags("Auth");  // OpenAPI 태그 → Orval 서비스 하나 (AuthService)
+auth.MapSignupEndpoints();                          // /api/auth/signup
+auth.MapConfirmEmailEndpoints();                    // /api/auth/confirm-email
+auth.MapLoginEndpoints();                           // /api/auth/login · logout · me
+auth.MapRecoveryEndpoints();                        // /api/auth/find-id · forgot-password · reset-password
+auth.MapPasswordEndpoints();                        // /api/auth/password · logout-others
+auth.MapChangeEmailEndpoints();                     // /api/auth/email · email/resend · change-email
+auth.MapDeleteAccountEndpoints();                   // /api/auth/delete-account
 
 app.Run();

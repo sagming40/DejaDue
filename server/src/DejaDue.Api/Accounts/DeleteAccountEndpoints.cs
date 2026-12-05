@@ -11,7 +11,7 @@ public static class DeleteAccountEndpoints  // 탈퇴 (0017) ─ 묶음 기본�
 {
     public static RouteGroupBuilder MapDeleteAccountEndpoints(this RouteGroupBuilder group)
     {
-        group.MapPost("/delete-account", DeleteAccount).RequireRateLimiting(RateLimitPolicies.Account);  // DELETE가 아니라 POST ─ 본문에 비밀번호
+        group.MapPost("/delete-account", DeleteAccount).WithName("DeleteAccount").RequireRateLimiting(RateLimitPolicies.Account);  // DELETE가 아니라 POST ─ 본문에 비밀번호
         return group;
     }
 
