@@ -67,6 +67,7 @@ DESIGN 2장의 이동을 주소로 옮긴 것이다. 폰 · PC가 같다.
 | `/confirm-email` | 메일의 확인 링크가 여는 곳(링크의 토큰을 서버에 보내고 결과를 보인다) |
 | `/find-id` | 아이디 찾기(가입한 메일로 보내 줌) |
 | `/forgot-password` · `/reset-password` | 비밀번호 찾기 · 메일 링크가 여는 재설정 |
+| `/change-email` | 새 메일 주소의 확인 링크가 여는 곳(로그인 없이 열린다, 5장) |
 | `/` | 홈 — 이번 달 피드. `?month=2026-11`로 다른 달 |
 | `/subscriptions` | 구독 목록 |
 | `/subscriptions/new` · `/subscriptions/:id/edit` | 구독 추가 · 수정 폼 |
