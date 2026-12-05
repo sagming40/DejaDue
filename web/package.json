@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "api": "orval"
   },
   "private": true,
   "packageManager": "npm@11.12.1",
@@ -33,6 +34,7 @@
     "@spartan-ng/cli": "^1.11.2",
     "@tailwindcss/postcss": "^4.1.12",
     "jsdom": "^31.0.0",
+    "orval": "^8.51.0",
     "postcss": "^8.5.3",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.1.12",
