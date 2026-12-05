@@ -27,13 +27,27 @@ if (compose.ExitCode != 0)
 // 2. MIGRATION ─ 다른 기기에서 pull한 것까지 DB에 적용 (이미 최신이면 그냥 넘어간다)
 //    ef가 SERVER를 BUILD 하므로 아래 SERVER 실행은 --no-build로 그 결과를 쓴다
 Console.WriteLine("[dev] MIGRATION 적용 중…");
-var migrate = Process.Start(new ProcessStartInfo("dotnet", "ef database update --project server/src/DejaDue.Api") { WorkingDirectory = root })!;
+var migrate = Process.Start(new ProcessStartInfo("dotnet", "ef database update --project server/src/DejaDue.Api")
+{
+    WorkingDirectory = root,
+    RedirectStandardOutput = true, // 화면 대신 문자열로 받는다
+    RedirectStandardError = true,
+})!;
+// 두 출력을 동시에 읽어야 한다 — 하나만 기다리면 다른 쪽이 가득 차서 멈출 수 있다
+var outText = migrate.StandardOutput.ReadToEndAsync();
+var errText = migrate.StandardError.ReadToEndAsync();
 await migrate.WaitForExitAsync();
+var log = await outText + await errText;
+
 if (migrate.ExitCode != 0)
 {
+    Console.Error.WriteLine(log); // 실패할 때만 전체 로그
     Console.Error.WriteLine("[dev] MIGRATION 실패 ─ dotnet tool restore로 복원했는지, 위 오류(BUILD · 연결 문자열)를 확인하세요");
     return 1;
 }
+// 성공하면 새로 적용한 것만 한 줄씩 (없으면 "최신")
+var applied = log.Split('\n').Where(l => l.Contains("Applying migration")).Select(l => l.Trim()).Distinct().ToList();
+Console.WriteLine(applied.Count == 0 ? "[dev] MIGRATION 최신" : "[dev] " + string.Join("\n[dev] ", applied));
 
 // 3. SERVER + WEB ─ ng는 npm을 거치지 않고 직접 (Windows에서 npm 껍데기가 끄기를 막는다)
 var children = new[]
