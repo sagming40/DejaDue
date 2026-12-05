@@ -7,9 +7,31 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 6개 끝. 계정 화면 🔄: 설계(0021) · helm 부품 · `core/auth`(세션 · 가드 · 401) 끝, 화면은 아직. `scripts/dev.cs` 끝 |
-| 다음에 할 일 | 주소 뼈대(화면 11개 생성 · `app.routes.ts` · 임시 홈 · 설정 — 묶음 · 가드는 아래 2026-12-05 (4) "다음에 할 일", 주소 목록은 ARCHITECTURE 3장) → 로그인 → 가입 → 찾기 · 재설정 → 설정 > 계정 → 테스트 · 브라우저 확인 → README 첫 문단. 열린 질문: 확인 안 된 계정을 지울지 |
-| 기기별로 할 일 | 노트북 · 회사 PC: `git pull` 뒤 `web/`에서 `npm ci`(helm 의존성 3개가 새로 들어옴), `npm install -g @angular/cli@22.3.0`, `dotnet tool restore`. 그 뒤로는 루트에서 `dotnet scripts/dev.cs` 한 줄. `dotnet test`는 Docker Desktop이 켜져 있어야 한다 |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 6개 끝. 계정 화면 🔄: 설계(0021) · helm 부품 · `core/auth` · 주소 뼈대(화면 11개 · 가드 묶음) 끝, 화면 내용은 아직. `scripts/dev.cs` 끝 |
+| 다음에 할 일 | 로그인 화면(시작 전에 helm 부품 · Signal Forms 폼 모양 · `login()` → `session.refresh()` → `returnUrl` 순서를 먼저 보여 준다) → 가입 → 찾기 · 재설정 → 설정 > 계정 → 테스트 · 브라우저 확인 → README 첫 문단. 열린 질문: 확인 안 된 계정을 지울지 |
+| 기기별로 할 일 | 회사 PC: `git pull` 뒤 `web/`에서 `npm ci`, `npm install -g @angular/cli@22.3.0`, `dotnet tool restore`(노트북 · 집 PC는 됨). 그 뒤로는 루트에서 `dotnet scripts/dev.cs` 한 줄. `dotnet test`는 Docker Desktop이 켜져 있어야 한다 |
+
+---
+
+## 2026-12-05 (5) · 주소 뼈대 — 화면 11개 · 가드 묶음 (노트북)
+
+### 한 일
+- 노트북 준비가 이미 되어 있음을 봄 — `node_modules`에 helm 의존성, 전역 Angular CLI 22.3.0, `dotnet-ef` 11.0.0. `ng` 첫 실행 때 생긴 `angular.json` `cli.analytics: false`를 커밋(다른 기기에서 다시 묻지 않게).
+- **주소 뼈대**(사용자 타이핑 · 생성기, 로그인 묶음 위치 옮기기만 사용자 요청으로 Claude) — `ng g c … --style=none --skip-tests` × 11(`account/` 8 · `home` · `settings` · `settings/account`, 새 파일 22개 모두 LF). `app.routes.ts`: 로그인 묶음(`authGuard`, 홈 · 설정 · 계정) → 로그인 전 묶음(`guestGuard`, 6개) → 메일 링크 둘(가드 없음) → `**` → `''`. 모두 `loadComponent`. `app.html`은 `<router-outlet />`만, `app.ts` · `app.spec.ts`에서 테마 확인용 임시 화면을 걷음. 임시 홈 · 설정에 `RouterLink`.
+- 검수에서 잡은 것: `confirm-email` 경로가 `ChangeEmail`을 불러오고 `change-email` 경로가 빠짐(사용자가 화면에서 먼저 봄), `settings.ts`에 `RouterLink`가 없음(빌드 오류 없이 `href`가 안 생김).
+- 브라우저 확인(비로그인): `/` · `/abc` → `/login?returnUrl=%2F`, `/settings/account` → `/login?returnUrl=%2Fsettings%2Faccount`, `/confirm-email` · `/change-email` · `/signup/sent`는 그대로. 시험 계정(가입 API → Mailpit 확인 링크 → 브라우저 `fetch` 로그인 204 · `/me` 200)으로: `/login` → `/` "홈 (임시)", 홈 → 설정 → 계정 링크 클릭 이동, 뒤로 가기 `/settings`, `/confirm-email`은 로그인해도 열림. 시험 계정은 탈퇴 API로 지움(204 → `/me` 401). `tsc` 0 · `ng test` 1/1 · `ng build` 504.41 kB · Prettier 통과. → `core/auth` 가드의 브라우저 확인(지난 블록에서 미룬 것)도 이것으로.
+
+### 막힌 것
+- **비로그인 `/`가 빈 화면**(겪음) — 증상: `/` · `/abc`가 주소 `/`에서 아무것도 안 그림, 콘솔은 `/me` 401뿐. 라우터 이벤트를 찍으니 `GuardsCheckEnd` → `NavigationEnd`로 끝나고 화면 조각을 안 불러옴, 맞은 경로는 `"" [guestGuard 묶음]`에 자식 없음. 원인: 남은 주소가 비면 `path: ''` 묶음은 맞는 자식이 없어도 맞은 것으로 친다 — 로그인 전 묶음이 앞에 있어 `/`를 잡고, 비로그인이라 `guestGuard`가 통과시킴. 해결: 홈(`''` 자식)이 있는 로그인 묶음을 맨 앞으로(`router.resetConfig`로 순서만 바꿔 먼저 확인), 이유를 주석에. 배운 것: 컴포넌트 없는 `''` 묶음을 여럿 둘 때는 순서가 뜻을 가진다. "맞는 자식이 없으면 건너뛴다"는 내 설명이 틀렸다.
+- 개발 서버의 라우터를 콘솔에서 꺼내는 법: Vite가 미리 묶은 `@angular_router.js`를 `import()`해 `ng.getInjector(app-root).get(Router)` — 같은 모듈 인스턴스라 `events`를 구독할 수 있다.
+
+### 이번 세션 커밋
+- `b9d3f3d` chore(web): Angular CLI 사용 통계 끔(analytics: false)
+- `3b5c98b` feat(web): 주소 뼈대 — 화면 11개 생성, app.routes.ts, 임시 홈 · 설정
+
+### 다음에 할 일
+- 로그인 화면 — helm 부품 목록 · Signal Forms 폼 · 오류 문구(`problem.ts`) · 한 번 안내(`takeNotice`) · `returnUrl`(`safeReturnUrl`)을 먼저 보여 준다. 실제 서버와 Orval `AuthService.login()`이 맞는지도 여기서.
+- 그다음 가입 → 찾기 · 재설정 → 설정 > 계정 → 테스트(가드 · 라우트 순서 포함) · 브라우저 확인 → README 첫 문단.
 
 ---
 
