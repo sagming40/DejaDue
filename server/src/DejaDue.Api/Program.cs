@@ -94,5 +94,6 @@ auth.MapSignupEndpoints();                   // /api/auth/signup
 auth.MapConfirmEmailEndpoints();             // /api/auth/confirm-email
 auth.MapLoginEndpoints();                    // /api/auth/login · logout · me
 auth.MapRecoveryEndpoints();                 // /api/auth/find-id · forgot-password · reset-password
+auth.MapPasswordEndpoints();                 // /api/auth/password · logout-others
 
 app.Run();

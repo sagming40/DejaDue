@@ -25,9 +25,7 @@ public static class LoginEndpoints
 
         // 잠금 → 비밀번호 순으로 본다 ─ 5번째 실패에서 바로 LockedOut
         var check = await signIn.CheckPasswordSignInAsync(user, req.Password, lockoutOnFailure: true);
-        if (check.IsLockedOut)
-            return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests,
-                title: "로그인 시도가 너무 많습니다. 5분 뒤에 다시 시도해 주세요.");
+        if (check.IsLockedOut) return AccountProblems.Locked();
         if (!check.Succeeded) return WrongCredentials();
 
         // 비밀번호를 맞힌 사람에게만 "확인 전"을 알려 준다
@@ -53,12 +51,7 @@ public static class LoginEndpoints
         UserManager<AppUser> users,
         SignInManager<AppUser> signIn)
     {
-        var user = await users.GetUserAsync(principal);
-        if (user is null)                                             // COOKIE는 살아 있는데 계정이 지워졌다
-        {
-            await signIn.SignOutAsync();
-            return TypedResults.Unauthorized();
-        }
+        if (await CurrentUser.FindAsync(principal, users, signIn) is not { } user) return TypedResults.Unauthorized();
         return TypedResults.Ok(new MeResponse(user.UserName!, user.Email!));
     }
 }

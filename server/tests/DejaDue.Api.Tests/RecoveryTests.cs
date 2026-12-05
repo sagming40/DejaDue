@@ -1,10 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.TestHost;                // ConfigureTestServices
-using Microsoft.Extensions.DependencyInjection;
 using static DejaDue.Api.Tests.TestAccounts;
 
 namespace DejaDue.Api.Tests;
@@ -137,11 +134,9 @@ public class RecoveryTests(ApiFactory factory)
     public async Task Reset_logs_out_other_devices()
     {
         // 이 TEST만 STAMP를 요청마다 검사한다 ─ 운영은 1분 (0014)
-        await using var app = factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
-            s.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero)));
+        await using var app = StampCheckedEveryRequest(factory);
         var name = await ConfirmedAccount(factory);
-        var phone = app.CreateClient();
-        Assert.Equal(HttpStatusCode.NoContent, (await Login(phone, name, GoodPassword)).StatusCode);
+        var phone = await LoggedInClient(app, name);
         Assert.Equal(HttpStatusCode.OK, (await phone.GetAsync("/api/auth/me", Ct)).StatusCode);
 
         var (userId, code) = await ForgotForLink(name);

@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using DejaDue.Api.Accounts;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;   // WebApplicationFactory
+using Microsoft.AspNetCore.TestHost;      // ConfigureTestServices
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DejaDue.Api.Tests;
@@ -57,4 +59,17 @@ public static class TestAccounts
         var user = await scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>().FindByNameAsync(userName);
         return user!.EmailConfirmed;
     }
+
+    // 로그인까지 한 client ─ COOKIE를 들고 다닌다. app은 기본 팩토리 또는 StampCheckedEveryRequest
+    public static async Task<HttpClient> LoggedInClient(WebApplicationFactory<Program> app, string name, bool rememberMe = false)
+    {
+        var client = app.CreateClient();
+        Assert.Equal(HttpStatusCode.NoContent, (await Login(client, name, GoodPassword, rememberMe)).StatusCode);
+        return client;
+    }
+
+    // STAMP를 요청마다 검사하는 두 번째 앱 ─ "다른 기기 401"을 1분 기다리지 않고 본다 (운영은 1분, 0014)
+    public static WebApplicationFactory<Program> StampCheckedEveryRequest(ApiFactory factory) =>
+        factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
+            s.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero)));
 }

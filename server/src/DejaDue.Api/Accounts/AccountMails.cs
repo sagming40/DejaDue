@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace DejaDue.Api.Accounts;
 
-public static class AccountMails  // 계정 메일 ─ 가입 확인 · ID 안내 · 비밀번호 재설정
+public static class AccountMails  // 계정 메일 ─ 가입 확인 · ID 안내 · 비밀번호 재설정 · 비밀번호 변경 안내
 {
     public static async Task<OutgoingMail> ConfirmAsync(UserManager<AppUser> users, AppUser user, string baseUrl)
     {
@@ -49,6 +49,14 @@ public static class AccountMails  // 계정 메일 ─ 가입 확인 · ID 안�
         비밀번호 찾기를 요청한 적이 없으시다면 이 메일을 무시해 주세요. 비밀번호는 변경되지 않습니다.
         """);
     }
+
+    public static OutgoingMail PasswordChanged(AppUser user, string baseUrl) => new(user.Email!, "DejaDue 비밀번호 변경 안내",
+        $"""
+        {user.UserName} 계정의 비밀번호가 바뀌었습니다. 다른 기기의 로그인은 1분 안에 끊어집니다.
+
+        직접 바꾸지 않으셨다면 아래 링크에서 비밀번호를 재설정해 주세요.
+        {baseUrl}/forgot-password
+        """);
 
     static async Task<string> ConfirmLinkAsync(UserManager<AppUser> users, AppUser user, string baseUrl)
     {
