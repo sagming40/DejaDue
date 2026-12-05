@@ -95,5 +95,6 @@ auth.MapConfirmEmailEndpoints();             // /api/auth/confirm-email
 auth.MapLoginEndpoints();                    // /api/auth/login · logout · me
 auth.MapRecoveryEndpoints();                 // /api/auth/find-id · forgot-password · reset-password
 auth.MapPasswordEndpoints();                 // /api/auth/password · logout-others
+auth.MapChangeEmailEndpoints();              // /api/auth/email · email/resend · change-email
 
 app.Run();

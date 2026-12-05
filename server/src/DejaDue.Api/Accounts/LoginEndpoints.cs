@@ -52,7 +52,7 @@ public static class LoginEndpoints
         SignInManager<AppUser> signIn)
     {
         if (await CurrentUser.FindAsync(principal, users, signIn) is not { } user) return TypedResults.Unauthorized();
-        return TypedResults.Ok(new MeResponse(user.UserName!, user.Email!));
+        return TypedResults.Ok(new MeResponse(user.UserName!, user.Email!, user.PendingEmail));
     }
 }
 
@@ -61,4 +61,4 @@ public record LoginRequest(
     [Required(ErrorMessage = "비밀번호를 입력해 주세요.")] string Password,
     bool RememberMe);
 
-public record MeResponse(string UserName, string Email);
+public record MeResponse(string UserName, string Email, string? PendingEmail);  // 계정 화면의 "확인 대기"

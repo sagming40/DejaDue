@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             u.ToTable("users");
             u.HasIndex(x => x.NormalizedUserName).HasDatabaseName("ux_users_normalized_user_name");
             u.HasIndex(x => x.NormalizedEmail).IsUnique().HasDatabaseName("ux_users_normalized_email");  // Identity 기본은 유일이 아니다 ─ 동시 가입 막기
+            u.Property(x => x.PendingEmail).HasMaxLength(256);  // Email 칸과 같은 길이
         });
         builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
         builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
