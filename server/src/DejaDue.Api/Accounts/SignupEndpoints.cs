@@ -42,7 +42,7 @@ public static class SignupEndpoints
         if (await users.FindByEmailAsync(req.Email) is not null)
         {
             users.PasswordHasher.HashPassword(user, req.Password);  // 새 가입과 응답 시간을 맞추는 더미 해시
-            mail.Enqueue(AlreadyRegisteredMail(req.Email, baseUrl));
+            mail.EnqueueRequested(AlreadyRegisteredMail(req.Email, baseUrl));
             return TypedResults.Accepted((string?)null);            // Location 없는 202
         }
 
@@ -52,7 +52,7 @@ public static class SignupEndpoints
         {
             if (created.Errors.Any(e => e.Code == "DuplicateEmail"))  // 2와 3 사이에 같은 메일이 먼저 가입
             {
-                mail.Enqueue(AlreadyRegisteredMail(req.Email, baseUrl));
+                mail.EnqueueRequested(AlreadyRegisteredMail(req.Email, baseUrl));
                 return TypedResults.Accepted((string?)null);
             }
             if (created.Errors.Any(e => e.Code == "DuplicateUserName"))
@@ -62,7 +62,7 @@ public static class SignupEndpoints
         }
 
         // 4. 확인 메일
-        mail.Enqueue(await AccountMails.ConfirmAsync(users, user, baseUrl));
+        mail.EnqueueRequested(await AccountMails.ConfirmAsync(users, user, baseUrl));
         return TypedResults.Accepted((string?)null);
     }
 

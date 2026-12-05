@@ -26,7 +26,7 @@ public static class RecoveryEndpoints  // ID 찾기 · 비밀번호 찾기 · �
     {
         var user = await users.FindByEmailAsync(req.Email);
         if (user is not null)  // 확인 전이어도 보낸다 (0015)
-            mail.Enqueue(await AccountMails.FindIdAsync(users, user, app.Value.WebBaseUrl));
+            mail.EnqueueRequested(await AccountMails.FindIdAsync(users, user, app.Value.WebBaseUrl));
         return TypedResults.Accepted((string?)null);
     }
 
@@ -38,7 +38,7 @@ public static class RecoveryEndpoints  // ID 찾기 · 비밀번호 찾기 · �
     {
         var user = await users.FindByEmailAsync(req.Email);
         if (user is not null)
-            mail.Enqueue(await AccountMails.ResetAsync(users, user, app.Value.WebBaseUrl));
+            mail.EnqueueRequested(await AccountMails.ResetAsync(users, user, app.Value.WebBaseUrl));
         return TypedResults.Accepted((string?)null);
     }
 

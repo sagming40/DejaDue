@@ -40,7 +40,7 @@ public static class ChangeEmailEndpoints  // 메일 주소 바꾸기 ─ 요청 
         user.PendingEmail = req.NewEmail;  // STAMP는 그대로 ─ 확정 전까지 옛 주소가 그대로다
         if (!(await users.UpdateAsync(user)).Succeeded) return AccountProblems.Changed();
 
-        mail.Enqueue(await AccountMails.ChangeEmailAsync(users, user, app.Value.WebBaseUrl));
+        mail.EnqueueRequested(await AccountMails.ChangeEmailAsync(users, user, app.Value.WebBaseUrl));
         return TypedResults.Accepted((string?)null);
     }
 
@@ -54,7 +54,7 @@ public static class ChangeEmailEndpoints  // 메일 주소 바꾸기 ─ 요청 
         if (await CurrentUser.FindAsync(principal, users, signIn) is not { } user) return TypedResults.Unauthorized();
 
         if (user.PendingEmail is not null)  // 대기 주소가 없으면 보낼 곳이 없다 ─ 응답은 같은 202
-            mail.Enqueue(await AccountMails.ChangeEmailAsync(users, user, app.Value.WebBaseUrl));
+            mail.EnqueueRequested(await AccountMails.ChangeEmailAsync(users, user, app.Value.WebBaseUrl));
         return TypedResults.Accepted((string?)null);
     }
 

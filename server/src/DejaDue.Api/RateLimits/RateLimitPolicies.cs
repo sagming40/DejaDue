@@ -16,6 +16,7 @@ public static class RateLimitPolicies  // 정책 이름 · 칸 나누기 · 429 
     public static IServiceCollection AddAppRateLimits(this IServiceCollection services, IConfiguration config)
     {
         services.Configure<RateLimitOptions>(config.GetSection("RateLimits"));
+        services.AddSingleton<MailThrottle>();  // 칸들을 앱 전체가 같이 쓴다
         return services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;  // 기본값은 503

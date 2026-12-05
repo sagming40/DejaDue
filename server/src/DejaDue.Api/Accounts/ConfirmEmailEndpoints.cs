@@ -39,7 +39,7 @@ public static class ConfirmEmailEndpoints
     {
         var user = await users.FindByNameAsync(req.UserName);
         if (user is { EmailConfirmed: false })  // null이 아니고 확인 전일 때만 ─ 나머지는 보내지 않고 같은 202
-            mail.Enqueue(await AccountMails.ConfirmAsync(users, user, app.Value.WebBaseUrl));
+            mail.EnqueueRequested(await AccountMails.ConfirmAsync(users, user, app.Value.WebBaseUrl));
         return TypedResults.Accepted((string?)null);
     }
 }
