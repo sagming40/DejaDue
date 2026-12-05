@@ -57,7 +57,14 @@
 
 ## 문서
 
-- 무엇을 만드나: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
-- 어디까지 왔나: [docs/PLAN.md](docs/PLAN.md) · [docs/DEVLOG.md](docs/DEVLOG.md)
-- 화면 · 구조 · 데이터: [docs/DESIGN.md](docs/DESIGN.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DATA_MODEL.md](docs/DATA_MODEL.md)
-- 왜 이렇게 정했나: [docs/decisions/](docs/decisions/README.md)
+| 문서 | 내용 |
+|---|---|
+| [요구사항](docs/REQUIREMENTS.md) | 무엇을 만들고 무엇을 만들지 않는지 — 기능 번호 · 우선순위, 외부 데이터(환율 · 웹 푸시 · 메일) 조건, 구현 전에 따라가 본 경우 |
+| [아키텍처](docs/ARCHITECTURE.md) | 코드 구조, 화면 경로, API 계약(인증 · 오류 규칙 · 요청 횟수 제한), 인증 흐름, 개발 환경 |
+| [데이터 모델](docs/DATA_MODEL.md) | 무엇을 어디에 왜 저장하는지, 저장하지 않고 계산하는 것 |
+| [화면 설계](docs/DESIGN.md) | 화면 목록 · 이동 · 화면별 규칙, 색 · 글꼴 · 움직임 ([목업](docs/mockups/README.md)) |
+| [개발 계획](docs/PLAN.md) | 단계(M0 ~ M7)와 완료 기준, 진행 현황 |
+| [결정 기록](docs/decisions/README.md) | 왜 이렇게 정했는지 — 결정 하나 = 파일 하나 |
+| [DEVLOG](docs/DEVLOG.md) | 날짜별 작업 기록, 막힌 것 · 배운 것 ([지난 기록](docs/archive/README.md)) |
+
+> 엔드포인트 목록은 서버가 만드는 OpenAPI 문서(`server/openapi/DejaDue.Api.json`)와 개발 서버의 Scalar 화면(`/scalar`)으로 대신한다.
