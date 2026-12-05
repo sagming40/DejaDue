@@ -8,7 +8,7 @@
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
 | 진행 중 | M2 — PLAN M2 작업 8개 중 6개 끝. 계정 API(`dotnet test` 95/95) · `web/`(프록시 · G1 테마 · Orval 클라이언트) 끝 |
-| 다음에 할 일 | 계정 화면 7개 + 설정 > 계정, 로그인 가드 · 401 인터셉터. 시작 전에 화면 순서 · helm 부품 목록을 먼저 보여 준다. 열린 질문: 확인 안 된 계정을 지울지 |
+| 다음에 할 일 | 계정 화면 — 설계 확정([decisions/0021](decisions/0021-account-screens-signal-forms-session.md), 문구 DESIGN 3장). 순서: 서버 문구 "지금 → 현재 · 바뀌다 → 변경" → helm 부품 생성 → 세션 · 가드 · 인터셉터 → 로그인 → 가입 → 찾기 · 재설정 → 설정 > 계정 → 테스트 · 브라우저 확인 → README 첫 문단. 열린 질문: 확인 안 된 계정을 지울지 |
 | 기기별로 할 일 | 노트북 · 회사 PC: `npm install -g @angular/cli@22.3.0` · `web/`에서 `npm ci`. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`. `dotnet test`는 Docker Desktop이 켜져 있어야 한다 |
 
 ---

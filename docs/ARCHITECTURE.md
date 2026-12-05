@@ -53,7 +53,10 @@ M2에서 만들 때의 모양이다. 생성기가 만드는 이름에 따라 달
 - **Repository 층은 따로 두지 않는다.** SubLog의 Repository가 하던 일은 EF Core `DbContext`가 이미 한다. 소유자 조건처럼 빠뜨리면 안 되는 것만 한곳에 모은다(4장).
 - **시간은 주입한다.** "지금"을 코드가 직접 읽지 않고 시계를 받아 쓴다(NodaTime `IClock`). 테스트에서 시계를 돌려 말일 · 자정 · 서버가 쉬었다 켜진 경우를 재현한다.
 
-**프론트 안** — 화면(홈 · 구독 · 설정 · 로그인) 폴더와 공용(API 클라이언트 · 인증 · 부품) 폴더. 세부는 M2에서 `ng new`가 만든 것을 같이 읽으며 정한다.
+**프론트 안**(`web/src/app/`) — 화면은 기능 폴더, 공용은 따로([decisions/0021](decisions/0021-account-screens-signal-forms-session.md)):
+- `core/auth/` — 세션(`/me` 결과를 signal로 들고 있고 처음 한 번만 부른다) · 가드 두 개(로그인 필요 · 로그인했으면 홈으로) · 401 인터셉터 · Problem Details 읽기(`status` · `title` · `errors` · `Retry-After`).
+- `account/` 로그인 전 화면 8개, `settings/` 설정 · 계정(시트 · 대화상자의 폼은 컴포넌트 하나씩), `home/` · 뒤로 구독 화면들. 주소마다 `loadComponent`로 필요할 때 불러온다.
+- `api/` Orval이 만든 클라이언트(손대지 않음, 0020). helm 부품은 `web/libs/ui/`(Spartan 생성기 기본 경로, `@spartan-ng/helm/*`로 가져온다).
 
 ## 3. 화면 경로
 
@@ -78,7 +81,7 @@ DESIGN 2장의 이동을 주소로 옮긴 것이다. 폰 · PC가 같다.
 
 - 시트 · 대화상자는 주소가 없다. 뒤로 가기로 닫히게 할지는 화면 재료를 고를 때 정한다.
 - 예외는 알림에서 들어오는 길이다: `/?month=2026-11&confirm=<회차 ID>`가 그 달 피드와 확인 시트를 같이 연다. 며칠 전 알림은 아직 회차가 없으므로 `/subscriptions/:id`로 보낸다.
-- 로그인하지 않은 채 어느 주소로 오든 `/login`으로 보내고, 로그인하면 오려던 주소로 돌려보낸다. 예외는 계정 화면 일곱(`/login` · `/signup` · `/signup/sent` · `/confirm-email` · `/find-id` · `/forgot-password` · `/reset-password`)이고, 로그인한 채 이 주소로 오면 홈으로 보낸다(`/confirm-email`은 메일을 바꾸는 중일 수 있어 로그인해도 연다).
+- 로그인하지 않은 채 어느 주소로 오든 `/login?returnUrl=<오려던 주소>`로 보내고, 로그인하면 그 주소로 돌려보낸다. `returnUrl`은 `/`로 시작하고 `//`로 시작하지 않을 때만 따르고 아니면 홈 — 밖으로 내보내는 링크가 되지 않게(사전 검증에서 발견). 링크의 `userId` · `code` · `returnUrl`은 `withComponentInputBinding()`으로 화면의 `input()`에 들어온다. 예외는 계정 화면 일곱(`/login` · `/signup` · `/signup/sent` · `/confirm-email` · `/find-id` · `/forgot-password` · `/reset-password`)이고, 로그인한 채 이 주소로 오면 홈으로 보낸다(`/confirm-email`은 메일을 바꾸는 중일 수 있어 로그인해도 연다).
 - 서버는 `/api`로 시작하지 않는 모든 주소에 SPA의 `index.html`을 준다. 새로고침해도 화면이 뜬다.
 
 ## 4. API 계약
@@ -92,7 +95,7 @@ DESIGN 2장의 이동을 주소로 옮긴 것이다. 폰 · PC가 같다.
 - **소유자**: 모든 조회 · 수정에 로그인한 사용자 조건이 걸린다. 남의 ID로 요청하면 있는지조차 알려 주지 않고 **404**다. 요청 본문에 든 카테고리 · 결제수단 ID가 남의 것이어도 404(DATA_MODEL 5장).
 - **검증 실패**: **400**, 어느 칸이 왜 틀렸는지 칸 이름별로 돌려준다. 프론트는 그 문구를 칸 아래에 붙인다.
 - **동시 편집**: 고칠 수 있는 자원은 응답에 `version`이 있고, 수정 요청은 읽었을 때의 `version`을 같이 보낸다. 그 사이 바뀌었으면 **409**(DATA_MODEL 4장).
-- **오류 모양**: 모든 4xx · 5xx는 Problem Details(RFC 9457) 한 가지 모양이다. ASP.NET Core 기본 기능(`AddProblemDetails` · `UseExceptionHandler` · `UseStatusCodePages`)을 쓴다 — 없는 주소 404 · 예외 500이 `application/problem+json`으로 나오는 것을 M2에서 겪음. 5xx는 내부 메시지를 내보내지 않는다.
+- **오류 모양**: 모든 4xx · 5xx는 Problem Details(RFC 9457) 한 가지 모양이다. ASP.NET Core 기본 기능(`AddProblemDetails` · `UseExceptionHandler` · `UseStatusCodePages`)을 쓴다 — 없는 주소 404 · 예외 500이 `application/problem+json`으로 나오는 것을 M2에서 겪음. 5xx는 내부 메시지를 내보내지 않는다. 사용자가 읽는 문구는 `title`(400 · 403 · 409 · 429) 또는 `errors`의 칸별 문장이고 모두 합쇼체 한국어다 — 화면은 이 문장을 그대로 보인다. `errors`가 있는 400(`ValidationProblem`)의 `title`은 ASP.NET Core 기본 문장이라 보이지 않는다(0021).
 - **같은 요청을 두 번 보내도 안전하게**: 회차 확인 · 건너뜀 · 되돌리기는 "이 상태로 만든다"는 뜻이라 두 번 눌러도 결과가 같다. 버전이 달라졌으면 409로 알린다.
 - **목록은 나누지 않는다.** 구독은 수십 개, 피드는 달 단위라 페이지가 필요 없다. 구독 상세의 결제 기록만 "더 보기"로 끊는다.
 
@@ -100,9 +103,9 @@ DESIGN 2장의 이동을 주소로 옮긴 것이다. 폰 · PC가 같다.
 
 ASP.NET Core Identity + HttpOnly 쿠키(0005), 계정 기능은 [decisions/0012](decisions/0012-accounts-signup-reset.md), 아이디 로그인은 [0013](decisions/0013-login-id-find-id.md).
 
-1. 앱이 뜨면 "나는 누구인가"를 한 번 묻는다. 401이면 `/login`.
+1. 앱이 뜨면 "나는 누구인가"를 한 번 묻는다(가드가 세션의 첫 `/me`를 기다린다 — 결과는 기억해 다시 부르지 않는다). 401이면 비로그인으로 정하고 `/login`.
 2. 로그인하면 서버가 쿠키를 심는다. JavaScript는 쿠키를 읽지 못한다.
-3. 그 뒤 모든 요청에 브라우저가 쿠키를 붙인다. 어느 요청이든 401이 오면(만료 · 다른 기기에서 비밀번호 변경) 프론트의 인터셉터가 `/login`으로 보낸다.
+3. 그 뒤 모든 요청에 브라우저가 쿠키를 붙인다. 어느 요청이든 401이 오면(만료 · 다른 기기에서 비밀번호 변경 · 탈퇴) 프론트의 인터셉터가 세션을 비우고 `/login?returnUrl=…`로 보내며 "로그인이 만료되었습니다" 안내를 한 번 보인다. `/me`의 401은 가드가 다루므로 인터셉터는 건너뛴다. 로그인은 성공하면 `/me`를 다시 읽은 **뒤에** 이동하고, 로그아웃 · 탈퇴는 세션을 **먼저** 비운 뒤 `/login`으로 간다 — 순서가 거꾸로면 가드가 되돌려 보낸다(사전 검증에서 발견).
 4. 비밀번호를 바꾸거나 재설정하면 다른 기기의 로그인을 끊는다(F-01) — Identity의 보안 스탬프로 한다. 쿠키의 스탬프 검사 간격 기본값이 30분이라 **1분**으로 줄인다(0014). 설정 > 계정의 "다른 기기 로그아웃"도 같은 방법이다.
 
 **계정 흐름**(F-01, 0012) — 모든 계정 엔드포인트를 `UserManager` · `SignInManager`로 직접 짠다. `MapIdentityApi`는 쓰지 않는다([0014](decisions/0014-account-api-handwritten.md)).
@@ -117,7 +120,7 @@ ASP.NET Core Identity + HttpOnly 쿠키(0005), 계정 기능은 [decisions/0012]
 | 아이디 찾기 | `POST /api/auth/find-id` `{ email }` → 언제나 202 본문 없음, 계정이 있든 없든 같은 화면("메일을 보냈어요"). 계정이 있으면 그 메일로 ID를 보낸다 — **확인 전이어도** 보내고, 그때는 확인 링크를 같은 메일에 넣는다([0015](decisions/0015-recovery-unconfirmed-reset-token.md)) |
 | 비밀번호 찾기 | `POST /api/auth/forgot-password` `{ email }` → 언제나 202 본문 없음(**계정이 있든 없든 같은 응답 · 같은 화면** — 계정이 있는지 새지 않게). 계정이 있으면(확인 전이어도, 0015) 재설정 링크 `/reset-password?userId=…&code=…`를 보낸다. ID는 몰라도 된다(목업) |
 | 재설정 | `/reset-password` 화면이 `POST /api/auth/reset-password` `{ userId, code, newPassword }` → 204. 링크가 틀렸거나 · 만료 · 이미 썼으면 400 하나("재설정 링크가 올바르지 않거나 만료되었습니다." → 화면 `expired`), 새 비밀번호가 규칙에 안 맞으면 400 `newPassword` — 길이(내장 검증)와 기호(검사기) 오류가 같은 칸으로 모인다(이때는 스탬프가 그대로라 같은 링크를 다시 쓸 수 있다). 링크는 **1시간**(재설정 전용 토큰 공급자, 확인 링크는 1일 그대로, 0015). `ResetPasswordAsync`가 보안 스탬프를 바꿔서 한 번 쓴 링크 · 그 전에 받은 링크는 무효가 되고 다른 기기는 1분 안에 끊긴다(소스 `release/11.0`, 2026-12-04). 성공하면 잠금을 풀고(실패 횟수 0 · 잠금 끝 비움 — 재설정은 스스로 풀지 않는다) 확인 전 메일은 확인한 것으로 한다(0015). 자동 로그인은 하지 않고 로그인 화면으로 |
-| 비밀번호 바꾸기 | `POST /api/auth/password` `{ currentPassword, newPassword }` → 204 + 새 쿠키. 지금 비밀번호는 `CheckPasswordSignInAsync(lockoutOnFailure: true)`로 먼저 본다 — `ChangePasswordAsync`는 실패 횟수 · 잠금을 안 건드려서 그대로면 무제한으로 맞혀 볼 수 있다(소스 `release/11.0`, 2026-12-05, [0016](decisions/0016-change-password-email.md)). 틀리면 400 `currentPassword`("지금 비밀번호가 올바르지 않습니다."), 5번째부터 429(로그인과 같은 잠금 · 문구). 새 비밀번호가 규칙에 안 맞으면 400 `newPassword`, 동시 수정은 409. 성공하면 스탬프가 바뀌고 `RefreshSignInAsync`로 이 기기 쿠키를 다시 낸다(로그인 유지 여부 그대로) — 다른 기기는 1분 안에 끊긴다. 그 계정 주소로 "비밀번호가 바뀌었습니다" 안내 메일. 지금과 같은 새 비밀번호도 막지 않는다 *(판단)* |
+| 비밀번호 바꾸기 | `POST /api/auth/password` `{ currentPassword, newPassword }` → 204 + 새 쿠키. 지금 비밀번호는 `CheckPasswordSignInAsync(lockoutOnFailure: true)`로 먼저 본다 — `ChangePasswordAsync`는 실패 횟수 · 잠금을 안 건드려서 그대로면 무제한으로 맞혀 볼 수 있다(소스 `release/11.0`, 2026-12-05, [0016](decisions/0016-change-password-email.md)). 틀리면 400 `currentPassword`("현재 비밀번호가 올바르지 않습니다."), 5번째부터 429(로그인과 같은 잠금 · 문구). 새 비밀번호가 규칙에 안 맞으면 400 `newPassword`, 동시 수정은 409. 성공하면 스탬프가 바뀌고 `RefreshSignInAsync`로 이 기기 쿠키를 다시 낸다(로그인 유지 여부 그대로) — 다른 기기는 1분 안에 끊긴다. 그 계정 주소로 "비밀번호가 바뀌었습니다" 안내 메일. 지금과 같은 새 비밀번호도 막지 않는다 *(판단)* |
 | 다른 기기 로그아웃 | `POST /api/auth/logout-others` → 204 + 새 쿠키. `UpdateSecurityStampAsync` + `RefreshSignInAsync` — 이 기기는 유지, 다른 기기는 1분 안에 끊긴다. 토큰 안에 스탬프가 들어 있어서 아직 안 쓴 메일 링크(재설정 · 메일 바꾸기)도 무효가 된다(0016) |
 | 메일 주소 바꾸기 | 요청: `POST /api/auth/email` `{ newEmail, password }` → 202. 지금 비밀번호 확인은 비밀번호 바꾸기와 같다(400 `password` · 429). 지금 주소와 같으면(정규화해서) 400 `newEmail`("현재 사용 중인 메일 주소입니다."). 새 주소를 `users`의 확인 대기 칸에 두고(스탬프는 그대로) 새 주소로 링크 `/change-email?userId=…&code=…`(`GenerateChangeEmailTokenAsync`, 목적 `ChangeEmail:<새 주소>`, 1일). 새 주소가 다른 계정의 메일이면 같은 202에 그 주소로 "이미 다른 계정에서 쓰는 주소" 안내 — 가입 여부가 새지 않게(0016). 다시 보내기: `POST /api/auth/email/resend` → 언제나 202, 대기 주소가 있으면 같은 규칙으로 다시 보낸다. 확정: `/change-email` 화면이 `POST /api/auth/change-email` `{ userId, code }`(열림 — 폰 메일 앱에서 여는 일이 많다) → 204. 링크가 틀렸거나 · 대기 주소가 없거나 · 토큰이 안 맞으면(만료 · 이미 씀 · 그 뒤 다른 주소를 요청함 · 스탬프가 바뀜) 400 하나("메일 변경 링크가 올바르지 않거나 만료되었습니다."), 그사이 그 주소로 누가 가입했으면 400("다른 계정에서 이미 사용 중인 메일 주소입니다."). `ChangeEmailAsync`가 메일 · 확인 · 스탬프를 바꾸고 대기 칸을 비운다 — 다른 기기는 끊기고, 링크를 연 브라우저가 같은 사용자로 로그인해 있으면 `RefreshSignInAsync`로 유지. **옛 주소로** "로그인 메일이 바뀌었습니다" 안내. 확정 전까지는 옛 주소가 그대로다(아이디 · 비밀번호 찾기 메일도 옛 주소). `GET /api/auth/me`가 `pendingEmail`을 같이 준다. 알림 메일 주소는 설정에서 따로(DATA_MODEL 2장) |
 | 탈퇴 | `POST /api/auth/delete-account` `{ password }` → 204, 쿠키 지움([0017](decisions/0017-delete-account.md)). DELETE가 아니라 POST — 본문에 비밀번호를 담는다 *(판단)*. 비밀번호 확인은 비밀번호 바꾸기와 같다(400 `password` · 429). `DeleteAsync` 한 번으로 `users` 행을 지우고 나머지는 DB의 함께 지우기(cascade)가 같은 문장에서 지운다(DATA_MODEL 2장) — 동시 수정이면 409(소스 `UserStore.DeleteAsync`, 2026-12-05). 되돌리기 유예는 없다 *(판단)*. 지운 뒤 그 계정의 메일 주소로 탈퇴 안내(운영은 가입이 닫혀 있어 "다시 가입"은 안내하지 않는다). 다른 기기 쿠키는 스탬프 검사에서 사용자를 못 찾아 1분 안에 끊기고, `CurrentUser`를 쓰는 엔드포인트는 바로 401 — **M3부터 데이터 API도 `CurrentUser`를 거치거나 외래 키 위반을 401로 바꾼다** *(판단)*. 백업 권유 버튼은 백업이 생기는 M5부터. 운영 DB 백업 파일에는 보관 기간 동안 남는다(M6). 테스트는 `user_id` 칸이 있는 모든 표를 DB 목록에서 찾아 남은 행 0건을 보고, `users`를 가리키는 외래 키가 모두 CASCADE인지 본다(`DeleteAccountTests`) |
