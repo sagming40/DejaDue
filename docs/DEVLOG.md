@@ -7,9 +7,46 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 4개 끝. 계정 API는 가입부터 찾기 · 재설정 · 비밀번호 · 메일 바꾸기 · 다른 기기 로그아웃까지 끝(`dotnet test` 70/70). 남은 건 탈퇴 · 요청 횟수 제한 |
-| 다음에 할 일 | 탈퇴 설계(지울 것 · 비밀번호 확인 · 쿠키 · 메일 대기 줄에 남은 메일) → 코드. 그다음 요청 횟수 제한. 확인 안 된 계정을 지울지는 아직 안 정함 |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 5개 끝. 계정 API 다 끝(탈퇴 · 요청 횟수 제한까지, `dotnet test` 95/95) |
+| 다음에 할 일 | `web/` — `ng new`(TS 6.0) · `/api` 프록시 · Tailwind · Spartan · Orval(PLAN M2). 시작 전에 Angular CLI 설치 · 의존성 목록을 먼저 보여 준다. 열린 질문: 확인 안 된 계정을 지울지 |
 | 기기별로 할 일 | 세 기기 모두 세팅 끝. 새 클론은 `dotnet ef` 전에 `dotnet restore server/DejaDue.slnx`(2026-12-02 (6)). `dotnet test`는 Docker Desktop이 켜져 있어야 한다(Testcontainers) |
+
+---
+
+## 2026-12-05 (2) · 탈퇴, 요청 횟수 제한 — 계정 API 끝 (집 PC)
+
+### 한 일
+- **탈퇴 설계 확정** → [decisions/0017](decisions/0017-delete-account.md), ARCHITECTURE 5장, DESIGN · 와이어 Account(백업 버튼은 M5), PLAN 뒤 단계 칸. 소스(`release/11.0`): `UserStore.DeleteAsync`는 `Remove` 후 저장, 동시 수정이면 `ConcurrencyFailure` · 스탬프는 안 바꿈, 스탬프 검사기는 사용자가 없으면 쿠키 거절.
+- **탈퇴 ①**(사용자 타이핑) — `POST /api/auth/delete-account` `{ password }`: 비밀번호 + 잠금 → `DeleteAsync`(나머지는 DB cascade) → 이 기기 쿠키 지움 → "DejaDue 탈퇴 완료 안내". 개발 서버: 비로그인 401 · 빈 본문 400 `password` · 틀린 비번 400 · cross-site 403 · 탈퇴 204(`Set-Cookie` 1970 만료) · 같은 쿠키로 다시 401 · 폰 `/me` 401 · 로그인 400 · 탈퇴 전 재설정 링크 400 · 안내 메일 · 같은 ID · 메일로 다시 가입 202(새 userId).
+- **탈퇴 ②** 테스트 12건 → 82/82. 남는 행은 `information_schema`에서 `user_id` 칸이 있는 표를 모두 세고(Identity 표 3개에 행을 하나씩 넣어 두고), `pg_constraint`로 `users`를 가리키는 외래 키가 모두 CASCADE인지 본다 — M3 표가 늘어도 테스트를 안 고친다. 검수에서 EF1002(보간 문자열을 `SqlQueryRaw`에 바로) → 문자열을 변수로 먼저 만들어 해결. 일부러 잠금 끄기 + `SignOutAsync` 빼기 → 2건 실패.
+- **메일 문구 정리**(사용자) — 주체 높임 '-시-'를 뺌: "없으시다면" → "없다면", "않으셨다면" → "않았다면", "가입하신" → "가입한", "바꾸지" → "변경하지". 탈퇴 메일 둘째 문단은 후보 A("…다른 서비스가 있다면 해당 비밀번호도 변경할 것을 권장합니다.")로.
+- **요청 횟수 제한 설계 확정** → [decisions/0018](decisions/0018-rate-limits.md), ARCHITECTURE 5 · 8장, DESIGN(메일 보내는 버튼 60초). 소스: 거절 기본 503, 정책은 엔드포인트 표시 하나만 읽음, 토큰 버킷은 `RetryAfter`를 줌, 자동 미들웨어는 라우팅 → 인증 → 권한 → CSRF → `Program.cs` 순, 테스트 호스트는 IP를 비워 둠.
+- **횟수 제한 ①**(사용자 타이핑 + 엔드포인트 표시 13곳은 사용자 요청으로 Claude) — `RateLimitOptions`(appsettings `RateLimits`) · `RateLimitPolicies`(auth-mail · auth-try IP, account 사용자, IPv6 /64 · IPv4-mapped → IPv4), 429 + `Retry-After` + "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."(사용자 확정). 테스트 앱은 Limit 100000 → 82/82 그대로. 개발 서버: 비밀번호 찾기 6번째 429 `Retry-After: 300`, 같은 정책인 ID 찾기도 429(정책 + IP마다 통 하나 — 메일 보내는 엔드포인트 넷이 IP당 5회를 같이 씀), 로그인 11번째 429 `Retry-After: 6`, `/me` · health 그대로.
+- **횟수 제한 ②**(사용자 타이핑) — `MailThrottle`(1분 토큰 버킷 + 하루 고정 윈도를 `CreateChained`) · `MailQueue.EnqueueRequested`, 요청 메일 8곳만, 보안 안내 3곳은 `Enqueue` 그대로. 검수: 가입 경합 경로(55줄) 한 곳이 빠짐 · 파일 이름 `MailThrottles.cs` → 고침. 개발 서버: 가입 → 바로 다시 보내기 → 대문자 주소로 비밀번호 찾기 모두 202, Mailpit은 가입 확인 1통 · 재설정 0통, 로그 2줄(제목만).
+- **횟수 제한 ③** 테스트 13건(`TestIpStartupFilter` — 시험용 헤더로 요청 IP, 테스트마다 작은 수치의 앱) → **95/95**, 빌드 경고 0. 일부러 받는 주소 제한 끄기 · /64 지우기 빼기 · forgot-password 정책 빼기 → 6건 실패. 검수: 파일 이름 `TestlpStartupFilter`(소문자 l) → 고침.
+
+### [설계]
+- 탈퇴는 `POST` — 본문에 비밀번호, DELETE 본문은 규격상 의미가 없다. ID 따라 치기는 없음, 백업 버튼은 백업이 생기는 M5부터. M3부터 데이터 API는 `CurrentUser`를 거치거나 외래 키 위반을 401로(다른 기기 쿠키 1분 틈) *(판단)*.
+- 받는 주소 제한은 **조용히** — 429를 주면 그 주소로 최근 메일이 갔다는 것, 곧 가입 여부가 샌다. 보안 안내는 제한하지 않는다 *(판단)*.
+- 사전 검증에서 발견: 테스트 호스트는 IP가 비어 82건이 한 칸으로 세인다 → 기본 테스트 앱은 수치를 크게, 제한 테스트만 작은 수치 + 시험용 IP. 기존 다시 보내기 테스트(같은 주소 두 통)도 받는 주소 제한에 걸린다 → 기본 앱에서는 Recipient도 크게.
+- "메일이 안 갔다"는 다른 주소로 한 통 더 보내고 그게 온 뒤 센다 — 메일 줄이 순서대로라 기다려 보기보다 빠르고 흔들리지 않는다.
+- 감수: 남이 ID로 5분 잠그는 것(IP 제한 안), 가입 직후 1분 안의 비밀번호 찾기는 받는 주소 제한에 걸린다(칸이 메일 종류가 아니라 주소), 서버를 다시 켜면 카운트 0. 리버스 프록시 뒤 `ForwardedHeaders`는 M6.
+
+### 막힌 것
+- 망가뜨리기 확인에서 `sed`로 `if` 줄을 바꿨더니 다음 줄 `else`만 남아 빌드가 깨짐 → `if (… || true)`로 바꿔 다시 돌림. 배운 것: 망가뜨릴 때는 문법을 유지하는 식으로.
+
+### 이번 세션 커밋
+- `3bac273` docs: 탈퇴 설계(0017 · ARCHITECTURE 5장)
+- `7aae029` feat(server): 탈퇴 — POST /api/auth/delete-account
+- `546cf82` docs: 요청 횟수 제한 설계(0018 · ARCHITECTURE 5 · 8장)
+- `8e3d4e9` feat(server): 요청 횟수 제한 — auth-mail · auth-try · account 토큰 버킷 정책, 429 + Retry-After
+- `2934edf` feat(server): 받는 주소 제한 — 요청 메일은 같은 주소로 1분 1통 · 하루 10통
+- `b43b66e` test(server): 요청 횟수 제한 테스트 13건
+
+### 다음에 할 일
+- `web/` 시작: Angular CLI 설치 · `ng new`(TypeScript 6.0) 전에 받을 도구 · 의존성 목록과 이유를 먼저 보여 준다(사용자가 직접 설치). `/api` 프록시 · Tailwind · Spartan(G1 테마) · Orval이 TS 6.0 · Angular 22와 맞는지.
+- 열린 질문: 확인 안 된 계정을 지울지(언제 · 몇 일 뒤).
+- 남은 메일 문구(사용자 선택): "사용중입니다. 변경할 수 없습니다." 띄어쓰기, "ID/비밀번호" vs "ID · 비밀번호".
 
 ---
 
