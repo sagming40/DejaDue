@@ -101,7 +101,7 @@ public record ChangeEmailRequest(
     [EmailAddress(ErrorMessage = "이메일 형식이 올바르지 않습니다.")]
     [StringLength(256, ErrorMessage = "이메일 주소가 너무 깁니다.")]   // pending_email 칸 길이
     string NewEmail,
-    [Required(ErrorMessage = "지금 비밀번호를 입력해 주세요.")] string Password);
+    [Required(ErrorMessage = "현재 사용 중인 비밀번호를 입력해 주세요.")] string Password);
 
 public record ChangeEmailConfirmRequest(
     [Required(ErrorMessage = "메일 변경 링크가 올바르지 않습니다.")] string UserId,

@@ -62,7 +62,7 @@ public static class PasswordEndpoints  // 비밀번호 바꾸기 · 다른 기�
 }
 
 public record ChangePasswordRequest(
-    [Required(ErrorMessage = "지금 비밀번호를 입력해 주세요.")] string CurrentPassword,
+    [Required(ErrorMessage = "현재 사용 중인 비밀번호를 입력해 주세요.")] string CurrentPassword,
     [Required(ErrorMessage = "새 비밀번호를 입력해 주세요.")]
     [StringLength(128, MinimumLength = 15, ErrorMessage = "비밀번호는 15 ~ 128자로 입력해 주세요.")]
     string NewPassword);

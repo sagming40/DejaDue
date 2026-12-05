@@ -10,9 +10,9 @@ public static class AccountProblems  // 계정 엔드포인트가 같이 쓰는 
         title: "로그인 시도가 너무 많습니다. 5분 뒤에 다시 시도해 주세요.");
 
     public static ValidationProblem WrongPassword(string field) => TypedResults.ValidationProblem(
-        new Dictionary<string, string[]> { [field] = ["지금 비밀번호가 올바르지 않습니다."] });
+        new Dictionary<string, string[]> { [field] = ["현재 비밀번호가 올바르지 않습니다."] });
 
     public static ProblemHttpResult Changed() => TypedResults.Problem(
         statusCode: StatusCodes.Status409Conflict,
-        title: "계정 정보가 그사이 바뀌었습니다. 다시 시도해 주세요.");
+        title: "계정 정보가 변경되었습니다. 다시 시도해 주세요.");
 }

@@ -39,4 +39,4 @@ public static class DeleteAccountEndpoints  // 탈퇴 (0017) ─ 묶음 기본�
 }
 
 public record DeleteAccountRequest(
-    [Required(ErrorMessage = "지금 비밀번호를 입력해 주세요.")] string Password);
+    [Required(ErrorMessage = "현재 사용 중인 비밀번호를 입력해 주세요.")] string Password);
