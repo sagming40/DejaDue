@@ -75,6 +75,6 @@ public static class SignupEndpoints
         ID가 기억나지 않을 경우, ID 찾기를 이용해 주세요.
         {baseUrl}/find-id
 
-        가입 시도를 한 적이 없으면 이 메일은 무시하셔도 됩니다.
+        가입 시도를 한 적이 없으시다면 이 메일을 무시해 주세요.
         """);
 }
