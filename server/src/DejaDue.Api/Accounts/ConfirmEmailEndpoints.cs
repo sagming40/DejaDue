@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using DejaDue.Api.Mail;
+using DejaDue.Api.RateLimits;
 
 namespace DejaDue.Api.Accounts;
 
@@ -10,8 +11,8 @@ public static class ConfirmEmailEndpoints
 {
     public static RouteGroupBuilder MapConfirmEmailEndpoints(this RouteGroupBuilder group)
     {
-        group.MapPost("/confirm-email", ConfirmEmail).AllowAnonymous();   // LINK는 화면을 열고, 확인은 화면이 POST로
-        group.MapPost("/confirm-email/resend", Resend).AllowAnonymous();  // 가입 직후 · LOGIN 화면에서
+        group.MapPost("/confirm-email", ConfirmEmail).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthTry);   // LINK는 화면을 열고, 확인은 화면이 POST로
+        group.MapPost("/confirm-email/resend", Resend).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthMail);  // 가입 직후 · LOGIN 화면에서
         return group;
     }
 

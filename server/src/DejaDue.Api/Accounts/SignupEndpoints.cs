@@ -2,6 +2,7 @@ using DejaDue.Api.Mail;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using DejaDue.Api.RateLimits;
 
 namespace DejaDue.Api.Accounts;
 
@@ -10,7 +11,7 @@ public static class SignupEndpoints
     public static RouteGroupBuilder MapSignupEndpoints(this RouteGroupBuilder group)
     {
         group.MapGet("/signup", GetStatus).AllowAnonymous();   // 화면이 폼을 보일지 안내만 보일지
-        group.MapPost("/signup", Signup).AllowAnonymous();
+        group.MapPost("/signup", Signup).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthMail);
         return group;
     }
 

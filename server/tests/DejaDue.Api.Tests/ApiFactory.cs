@@ -36,6 +36,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             o.ValidateOnBuild = true;       // App이 뜰 때 모든 부품을 미리 조립해 본다 ─ Development처럼
             o.ValidateScopes = true;        // 요청 단위 부품(DbContext)을 오래 사는 부품이 잡으면 오류
         });
+        foreach (var policy in new[] { "AuthMail", "AuthTry", "Account" })  // 테스트는 IP가 비어 한 칸을 같이 쓴다 ─ 넉넉히
+            builder.UseSetting($"RateLimits:{policy}:Limit", "100000");
     }
 
     public async ValueTask InitializeAsync()

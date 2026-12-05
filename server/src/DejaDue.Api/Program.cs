@@ -3,6 +3,7 @@ using DejaDue.Api;
 using DejaDue.Api.Accounts;
 using DejaDue.Api.Data;
 using DejaDue.Api.Mail;
+using DejaDue.Api.RateLimits;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Microsoft.AspNetCore.Identity;
@@ -62,12 +63,14 @@ builder.Services.AddSingleton<MailQueue>();                // App 전체에 줄 
 builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
 builder.Services.AddHostedService<MailSendingService>();   // App과 같이 뜨는 발송기
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db");  // DB가 꺼지면 503
+builder.Services.AddAppRateLimits(builder.Configuration);  // 요청 횟수 제한 (0018)
 
 var app = builder.Build();
 
 // ── MIDDLEWARE: 위에서부터 차례로 요청이 지나간다 ──
 app.UseExceptionHandler();                   // 맨 앞: 뒤에서 터진 예외를 500 Problem Detail로, 내부 메시지는 숨긴다
 app.UseStatusCodePages();                    // 본문 없는 404 등에도 Problem Details 본문을 채운다
+app.UseRateLimiter();                        // 인증 뒤에 돈다 ─ 사용자 칸을 나눌 수 있다
 
 if (app.Environment.IsDevelopment())
 {

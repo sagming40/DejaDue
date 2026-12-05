@@ -4,6 +4,7 @@ using DejaDue.Api.Mail;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using DejaDue.Api.RateLimits;
 
 namespace DejaDue.Api.Accounts;
 
@@ -11,8 +12,8 @@ public static class PasswordEndpoints  // 비밀번호 바꾸기 · 다른 기�
 {
     public static RouteGroupBuilder MapPasswordEndpoints(this RouteGroupBuilder group)
     {
-        group.MapPost("/password", ChangePassword);
-        group.MapPost("/logout-others", LogoutOthers);
+        group.MapPost("/password", ChangePassword).RequireRateLimiting(RateLimitPolicies.Account);
+        group.MapPost("/logout-others", LogoutOthers).RequireRateLimiting(RateLimitPolicies.Account);
         return group;
     }
 

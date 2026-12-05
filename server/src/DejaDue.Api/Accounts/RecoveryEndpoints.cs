@@ -3,6 +3,7 @@ using DejaDue.Api.Mail;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using DejaDue.Api.RateLimits;
 
 namespace DejaDue.Api.Accounts;
 
@@ -10,9 +11,9 @@ public static class RecoveryEndpoints  // ID 찾기 · 비밀번호 찾기 · �
 {
     public static RouteGroupBuilder MapRecoveryEndpoints(this RouteGroupBuilder group)
     {
-        group.MapPost("/find-id", FindId).AllowAnonymous();
-        group.MapPost("/forgot-password", ForgotPassword).AllowAnonymous();
-        group.MapPost("/reset-password", ResetPassword).AllowAnonymous();  // LINK는 화면을 열고, 재설정은 화면이 POST로
+        group.MapPost("/find-id", FindId).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthMail);
+        group.MapPost("/forgot-password", ForgotPassword).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthMail);
+        group.MapPost("/reset-password", ResetPassword).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.AuthTry);  // LINK는 화면을 열고, 재설정은 화면이 POST로
         return group;
     }
 
