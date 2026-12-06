@@ -1,47 +1,48 @@
 <div class="min-h-dvh lg:grid lg:grid-cols-[1.2fr_1fr]">
-  <aside
-    class="px-6 pt-6 lg:flex lg:flex-col lg:border-r lg:border-border lg:bg-card lg:px-14 lg:py-12"
-  >
-    <p class="flex items-center gap-2.5 font-serif text-heading font-black">
-      <span class="size-3.5 rounded-[4px] bg-primary" aria-hidden="true"></span>DejaDue
-    </p>
-
-    <!-- 큰 문장은 PC만 -->
-    <div class="hidden lg:mt-auto lg:mb-7 lg:block">
-      <p class="text-[2.125rem] leading-tight font-bold">
-        돌아오는 결제일을<br />먼저 알려 드립니다
+  <aside class="px-6 pt-6 lg:border-r lg:border-border lg:bg-card lg:px-14 lg:py-12">
+    <!-- 넓은 화면에서 왼쪽에 붙지 않게 ─ 안쪽 칸을 가운데로 -->
+    <div class="lg:mx-auto lg:flex lg:h-full lg:max-w-110 lg:flex-col">
+      <p class="flex items-center gap-2.5 font-serif text-heading font-black">
+        <span class="size-3.5 rounded-[4px] bg-primary" aria-hidden="true"></span>DejaDue
       </p>
-      <p class="mt-2.5 text-body text-muted-foreground">잊고 있던 내 구독, 스마트하게 관리하자</p>
-    </div>
 
-    <!-- 장식 ─ 화면 읽기 프로그램에는 숨긴다. 폰은 앞 2줄만 -->
-    <ol
-      aria-hidden="true"
-      class="relative mt-4 space-y-2.5 pl-6.5 before:absolute before:top-2 before:bottom-2 before:left-1.75 before:w-0.5 before:rounded-full before:bg-linear-to-b before:from-primary before:to-border max-lg:[&>li:nth-child(n+3)]:hidden lg:mt-0 lg:mb-auto lg:max-w-110"
-    >
-      @for (row of rows; track row.name) {
-        <li
-          class="relative flex items-center gap-3.5 rounded-card border bg-background px-3.5 py-2.5 max-lg:bg-card"
-          [class]="border[row.tone]"
-        >
-          <span
-            class="absolute top-1/2 -left-6.25 -mt-1.5 size-3 rounded-full"
-            [class]="dot[row.tone]"
-          ></span>
-          <span class="w-14 text-center whitespace-nowrap">
-            <b class="block font-serif text-day font-black" [class]="day[row.tone]">{{
-              row.day
-            }}</b>
-            <small class="text-caption text-muted-foreground">{{ row.left }}</small>
-          </span>
-          <span class="flex-1">
-            {{ row.name }}
-            <small class="block text-caption text-muted-foreground">{{ row.cat }}</small>
-          </span>
-          <span class="font-semibold tabular-nums">{{ row.amount }}</span>
-        </li>
-      }
-    </ol>
+      <!-- 큰 문장은 PC만 -->
+      <div class="hidden lg:mt-auto lg:mb-7 lg:block">
+        <p class="text-[2.125rem] leading-tight font-bold">
+          돌아오는 결제일을<br />먼저 알려 드립니다
+        </p>
+        <p class="mt-2.5 text-body text-muted-foreground">잊고 있던 내 구독, 스마트하게 관리하자</p>
+      </div>
+
+      <!-- 장식 ─ 화면 읽기 프로그램에는 숨긴다. 폰은 앞 2줄만 -->
+      <ol
+        aria-hidden="true"
+        class="relative mt-4 space-y-2.5 pl-6.5 before:absolute before:top-2 before:bottom-2 before:left-1.75 before:w-0.5 before:rounded-full before:bg-linear-to-b before:from-primary before:to-border max-lg:[&>li:nth-child(n+3)]:hidden lg:mt-0 lg:mb-auto"
+      >
+        @for (row of rows; track row.name) {
+          <li
+            class="relative flex items-center gap-3.5 rounded-card border bg-background px-3.5 py-2.5 max-lg:bg-card"
+            [class]="border[row.tone]"
+          >
+            <span
+              class="absolute top-1/2 -left-6.25 -mt-1.5 size-3 rounded-full"
+              [class]="dot[row.tone]"
+            ></span>
+            <span class="w-14 text-center whitespace-nowrap">
+              <b class="block font-serif text-day font-black" [class]="day[row.tone]">{{
+                row.day
+              }}</b>
+              <small class="text-caption text-muted-foreground">{{ row.left }}</small>
+            </span>
+            <span class="flex-1">
+              {{ row.name }}
+              <small class="block text-caption text-muted-foreground">{{ row.cat }}</small>
+            </span>
+            <span class="font-semibold tabular-nums">{{ row.amount }}</span>
+          </li>
+        }
+      </ol>
+    </div>
   </aside>
 
   <main
