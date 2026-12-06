@@ -104,3 +104,61 @@ body[data-device="phone"] .v-C .col { min-height: 0; justify-content: flex-start
 .memo { position: relative; z-index: 2; background: #FFF3B0; color: #3A3000; font-size: 12px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; margin: 12px 16px; }
 body[data-device="desktop"] .memo { position: fixed; right: 16px; bottom: 16px; max-width: 360px; margin: 0; }
 [data-memo="0"] .memo { display: none; }
+
+/* D · F — 카드 없이. 밝게 입력칸 테두리를 진하게(바탕 위 3.33) */
+.bare { padding: 0; }
+[data-light="1"][data-v="D"], [data-light="1"][data-v="F"] { --input: #7A8496; }
+
+/* E — 유리 카드 + 민트 빛 */
+.aurora { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(80px); background: var(--accent); }
+.aurora i:nth-child(1) { width: 420px; height: 420px; left: 50%; top: 18%; margin-left: -330px; opacity: .28; }
+.aurora i:nth-child(2) { width: 320px; height: 320px; left: 50%; top: 52%; margin-left: 20px; opacity: .16; }
+[data-light="1"] .aurora i:nth-child(1) { opacity: .22; } [data-light="1"] .aurora i:nth-child(2) { opacity: .14; }
+.glass { background: color-mix(in srgb, var(--surface) 55%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); border-radius: 18px; padding: 24px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+[data-light="1"] .glass { background: rgba(255,255,255,.6); box-shadow: 0 20px 60px rgba(20,30,50,.10); }
+
+/* F — 미니멀 · 왼쪽 정렬 */
+.grid { position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 70%); }
+[data-v="F"] .frame::before { content: ""; position: absolute; left: 50%; top: 0; width: 520px; margin-left: -260px; height: 1px; z-index: 1;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent); box-shadow: 0 0 40px 6px color-mix(in srgb, var(--accent) 35%, transparent); }
+.corner { position: absolute; z-index: 2; left: 24px; top: 20px; font-family: var(--serif); font-weight: 900; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.corner i { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+body[data-device="phone"] .corner { left: 16px; }
+.col.left .links { justify-content: flex-start; }
+.lefthead { margin-bottom: 28px; }
+.lefthead h1 { font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; }
+.lefthead .sub { color: var(--muted); margin-top: 6px; }
+
+/* G — 아래 시트 */
+.gwrap { min-height: 100vh; display: flex; flex-direction: column; }
+body[data-device="desktop"] .gwrap { max-width: 420px; margin: 0 auto; padding: 40px 0; min-height: 100vh; justify-content: center; }
+.gtop { position: relative; flex: 1; min-height: 260px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+body[data-device="desktop"] .gtop { flex: none; height: 280px; border-radius: 24px 24px 0 0; border: 1px solid var(--line); border-bottom: 0; }
+.gbrand { position: relative; z-index: 1; text-align: center; }
+.gbrand h1 { font-size: 40px; line-height: 1.1; }
+.gbrand .sub { color: var(--muted); margin-top: 6px; }
+.sheet { position: relative; z-index: 1; background: var(--surface); border-radius: 24px 24px 0 0; border-top: 1px solid var(--line); padding: 12px 16px 28px; box-shadow: 0 -12px 40px rgba(0,0,0,.25); }
+.sheet::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 16px; }
+body[data-device="desktop"] .sheet { border-radius: 0 0 24px 24px; border: 1px solid var(--line); border-top: 0; box-shadow: none; padding: 24px 24px 28px; }
+body[data-device="desktop"] .sheet::before { display: none; }
+.sheet .title { margin-top: 0; }
+h1.serif { font-family: var(--serif); font-weight: 900; letter-spacing: -.01em; }
+
+/* H — 정석: 카드 안 제목, 체크박스 + 비밀번호 찾기 한 줄, 아래 "계정이 없으신가요?" */
+.hhead { text-align: center; margin-bottom: 24px; }
+.hhead .logo { font-family: var(--serif); font-weight: 900; font-size: 22px; display: inline-flex; align-items: center; gap: 8px; }
+.hhead .logo i { width: 14px; height: 14px; border-radius: 4px; background: var(--accent); }
+.card .ctitle { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.card .csub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+.rowline { display: flex; align-items: center; justify-content: space-between; height: 44px; margin-top: 8px; font-size: 13px; }
+.rowline label { display: flex; align-items: center; gap: 8px; }
+.cb { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); position: relative; flex: none; }
+.cb::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.rowline a { color: var(--accent); font-weight: 600; }
+.below { text-align: center; margin-top: 20px; font-size: 13px; color: var(--muted); }
+.below a { color: var(--accent); font-weight: 600; margin-left: 6px; }
+.below .small { display: block; margin-top: 8px; }
