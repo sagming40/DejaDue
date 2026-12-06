@@ -168,3 +168,10 @@ h1.serif { font-family: var(--serif); font-weight: 900; letter-spacing: -.01em; 
 .lrow label { margin-bottom: 0; }
 .lrow a { font-size: 13px; color: var(--accent); font-weight: 600; padding: 12px 0 12px 12px; margin: -12px 0; }
 .v-I .title { margin-bottom: 24px; }
+/* I 폰 — 여백을 넓혀 덜 빽빽하게: 좌우 16 → 24, 칸 사이 16 → 20, 피드와 폼 사이 띄움 */
+body[data-device="phone"] .v-I .strip { padding: 24px 24px 0; }
+body[data-device="phone"] .v-I .col { padding: 32px 24px 40px; }
+.v-I .field + .field { margin-top: 20px; }
+.v-I .keep { margin-top: 16px; }
+.v-I .btn.primary { margin-top: 16px; }
+.v-I .links { margin-top: 20px; }
