@@ -106,6 +106,17 @@ public class SignupTests(ApiFactory factory)
     }
 
     [Theory]
+    [InlineData("abcdefghij!", HttpStatusCode.BadRequest)]  // 11자 ─ 1자 모자람
+    [InlineData("abcdefghijk!", HttpStatusCode.Accepted)]   // 12자 ─ 딱 최소
+    public async Task Password_needs_12_chars(string password, HttpStatusCode expected)
+    {
+        var name = NewName();
+        var res  = await Signup(factory.CreateClient(), name, $"{name}@example.com", password);
+
+        Assert.Equal(expected, res.StatusCode);
+    }
+
+    [Theory]
     [InlineData("{}")]  // 칸이 다 비었다
     [InlineData("""{"userName":"AB","email":"nope","password":"short"}""")]  // 칸마다 형식이 틀렸다
     public async Task Bad_body_is_400_on_each_field(string json)

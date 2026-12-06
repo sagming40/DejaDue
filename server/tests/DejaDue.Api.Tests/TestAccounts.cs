@@ -11,7 +11,7 @@ namespace DejaDue.Api.Tests;
 
 public static class TestAccounts
 {
-    public const string GoodPassword = "correct horse battery!";            // 15자 이상 + 기호
+    public const string GoodPassword = "correct horse battery!";            // 12자 이상 + 기호
     public const string NoSymbolPassword = "correct horse battery staple";  // 길이✅, But 기호가 없다
     static CancellationToken Ct => TestContext.Current.CancellationToken;
 

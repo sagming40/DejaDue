@@ -82,5 +82,5 @@ public record ResetPasswordRequest(
     [Required(ErrorMessage = "재설정 링크가 올바르지 않습니다.")] string UserId,
     [Required(ErrorMessage = "재설정 링크가 올바르지 않습니다.")] string Code,
     [Required(ErrorMessage = "비밀번호를 입력해 주세요.")]
-    [StringLength(128, MinimumLength = 15, ErrorMessage = "비밀번호는 15 ~ 128자로 입력해 주세요.")]
+    [StringLength(128, MinimumLength = 12, ErrorMessage = "비밀번호는 12 ~ 128자로 입력해 주세요.")]
     string NewPassword);

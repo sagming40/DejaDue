@@ -14,7 +14,7 @@ public class LoginTests(ApiFactory factory)
 {
     const string WrongTitle = "ID 또는 비밀번호가 올바르지 않습니다.";
     const string LockedTitle = "로그인 시도가 너무 많습니다. 5분 뒤에 다시 시도해 주세요.";
-    const string WrongPassword = "wrong password!!!!";  // 규칙은 맞지만(15자 · 기호) 틀린 비밀번호
+    const string WrongPassword = "wrong password!!!!";  // 규칙은 맞지만(12자 · 기호) 틀린 비밀번호
     static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     static Task<HttpResponseMessage> Me(HttpClient client) => client.GetAsync("/api/auth/me", Ct);

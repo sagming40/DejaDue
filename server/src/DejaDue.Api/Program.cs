@@ -32,7 +32,7 @@ builder.Services.AddIdentityCore<AppUser>(o =>
 {
     o.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyz0123456789";
     o.User.RequireUniqueEmail = true;                      // 가입 전에 따로 걸러도, 마지막 안전망
-    o.Password.RequiredLength = 15;                        // NIST 800-63B rev4: 15자 이상
+    o.Password.RequiredLength = 12;                        // 0022: 12자 이상(2단계 인증 전까지)
     o.Password.RequireDigit = false;
     o.Password.RequireLowercase = false;
     o.Password.RequireUppercase = false;

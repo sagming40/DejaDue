@@ -11,7 +11,7 @@ public record SignupRequest(
     [StringLength(256, ErrorMessage = "이메일 주소가 너무 깁니다.")]  // users.email 칸 길이
     string Email,
     [Required(ErrorMessage = "비밀번호를 입력해 주세요.")]
-    [StringLength(128, MinimumLength = 15, ErrorMessage = "비밀번호는 15 ~ 128자로 입력해 주세요.")]
+    [StringLength(128, MinimumLength = 12, ErrorMessage = "비밀번호는 12 ~ 128자로 입력해 주세요.")]
     string Password);
 
 public record SignupStatus(bool Open);
