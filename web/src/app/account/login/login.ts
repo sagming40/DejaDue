@@ -12,7 +12,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleAlert, lucideEye, lucideEyeOff, lucideInfo } from '@ng-icons/lucide';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmCardImports } from '@spartan-ng/helm/card';
+import { AuthLayout } from '../auth-layout/auth-layout';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
@@ -38,7 +38,7 @@ const NOTICES: Record<LoginNotice, string> = {
     NgIcon,
     HlmAlertImports,
     HlmButtonImports,
-    HlmCardImports,
+    AuthLayout,
     HlmFieldImports,
     HlmInputImports,
     HlmSwitchImports,

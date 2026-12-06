@@ -76,7 +76,7 @@
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
   --border: #dde2ea;
-  --input: #858fa0;
+  --input: #7a8496; /* 회색 바탕 위 입력칸 테두리 3.33 (카드 없는 로그인 틀) */
   --ring: #0a7a6e;
 
   --missed: #b54708;

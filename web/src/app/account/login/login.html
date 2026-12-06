@@ -1,10 +1,8 @@
-<main class="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-4 py-10">
-  <header class="mb-8 text-center">
-    <div class="bg-primary mx-auto mb-3 size-16 rounded-card"></div>
-    <h1 class="text-heading font-bold">DejaDue</h1>
-    <p class="text-body text-muted-foreground">잊고 있던 내 구독, 스마트하게 관리하자</p>
-  </header>
-
+<app-auth-layout>
+  <!-- 폰에서는 숨기지만 화면 읽기 프로그램은 읽는다 -->
+  <h1 class="sr-only lg:not-sr-only lg:mb-8 lg:text-[1.625rem] lg:leading-tight lg:font-bold">
+    로그인
+  </h1>
   <div class="mb-4 space-y-3 empty:hidden">
     @if (notice(); as text) {
       <div hlmAlert>
@@ -44,76 +42,84 @@
     }
   </div>
 
-  <div hlmCard>
-    <form hlmCardContent [formRoot]="loginForm" class="space-y-4">
-      @let idError = errorOf(loginForm.userName);
-      <div hlmField>
-        <label hlmFieldLabel for="userName">ID</label>
-        <!-- 자동 대문자를 끄지 않으면 Android가 첫 글자를 대문자로 바꾼다 -->
+  <form [formRoot]="loginForm" class="space-y-5">
+    @let idError = errorOf(loginForm.userName);
+    <div hlmField>
+      <label hlmFieldLabel for="userName">ID</label>
+      <!-- 자동 대문자를 끄지 않으면 Android가 첫 글자를 대문자로 바꾼다 -->
+      <input
+        hlmInput
+        id="userName"
+        [formField]="loginForm.userName"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        [forceInvalid]="!!idError"
+      />
+      @if (idError) {
+        <p class="text-small text-destructive">{{ idError }}</p>
+      }
+    </div>
+
+    @let pwError = errorOf(loginForm.password);
+    <div hlmField>
+      <!-- web.dev 지침 ─ 비밀번호 찾기는 비밀번호 칸 바로 옆에 -->
+      <div class="flex items-baseline justify-between">
+        <label hlmFieldLabel for="password">비밀번호</label>
+        <a
+          routerLink="/forgot-password"
+          class="-my-3 py-3 pl-3 text-small font-semibold text-primary"
+          >비밀번호 찾기</a
+        >
+      </div>
+      <div class="relative">
         <input
           hlmInput
-          id="userName"
-          [formField]="loginForm.userName"
-          autocomplete="username"
-          autocapitalize="none"
-          spellcheck="false"
-          [forceInvalid]="!!idError"
+          id="password"
+          class="pr-11"
+          [type]="showPassword() ? 'text' : 'password'"
+          [formField]="loginForm.password"
+          autocomplete="current-password"
+          [forceInvalid]="!!pwError"
         />
-        @if (idError) {
-          <p class="text-small text-destructive">{{ idError }}</p>
-        }
+        <button
+          type="button"
+          class="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground"
+          [attr.aria-label]="showPassword() ? '비밀번호 숨기기' : '비밀번호 보기'"
+          [attr.aria-pressed]="showPassword()"
+          (click)="showPassword.set(!showPassword())"
+        >
+          <ng-icon [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'" />
+        </button>
       </div>
+      @if (pwError) {
+        <p class="text-small text-destructive">{{ pwError }}</p>
+      }
+    </div>
 
-      @let pwError = errorOf(loginForm.password);
-      <div hlmField>
-        <label hlmFieldLabel for="password">비밀번호</label>
-        <div class="relative">
-          <input
-            hlmInput
-            id="password"
-            class="pr-11"
-            [type]="showPassword() ? 'text' : 'password'"
-            [formField]="loginForm.password"
-            autocomplete="current-password"
-            [forceInvalid]="!!pwError"
-          />
-          <button
-            type="button"
-            class="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground"
-            [attr.aria-label]="showPassword() ? '비밀번호 숨기기' : '비밀번호 보기'"
-            [attr.aria-pressed]="showPassword()"
-            (click)="showPassword.set(!showPassword())"
-          >
-            <ng-icon [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'" />
-          </button>
-        </div>
-        @if (pwError) {
-          <p class="text-small text-destructive">{{ pwError }}</p>
-        }
-      </div>
-
+    <div>
       <!-- 줄 전체가 label ─ 작은 switch 대신 44px 줄을 누른다 -->
       <label class="flex h-11 cursor-pointer items-center gap-3 text-body">
         <hlm-switch [formField]="loginForm.rememberMe" />
         이 기기에서 로그인 유지
       </label>
+      <!-- switch 폭 32 + 간격 12 = 44px 만큼 들여서 글자 밑에 맞춘다 -->
+      <p class="-mt-1 ml-11 text-caption text-muted-foreground">공용 기기에서는 해제해 주세요.</p>
+    </div>
 
-      <button
-        hlmBtn
-        type="submit"
-        class="w-full"
-        [disabled]="loginForm().submitting() || loginWait.active()"
-      >
-        {{ loginWait.active() ? '로그인 (' + loginWait.left() + '초)' : '로그인' }}
-      </button>
-    </form>
-  </div>
+    <button
+      hlmBtn
+      type="submit"
+      class="w-full"
+      [disabled]="loginForm().submitting() || loginWait.active()"
+    >
+      {{ loginWait.active() ? '로그인 (' + loginWait.left() + '초)' : '로그인' }}
+    </button>
+  </form>
 
-  <nav class="mt-4 flex justify-center gap-3 text-small text-muted-foreground">
+  <nav class="mt-5 flex justify-center gap-3 text-small text-muted-foreground">
     <a routerLink="/find-id">ID 찾기</a>
-    <span aria-hidden="true">|</span>
-    <a routerLink="/forgot-password">비밀번호 찾기</a>
     <span aria-hidden="true">|</span>
     <a routerLink="/signup">가입하기</a>
   </nav>
-</main>
+</app-auth-layout>
