@@ -40,7 +40,7 @@
       <div class="field">${pwLink ? '<div class="lrow"><label>비밀번호</label><a>비밀번호 찾기</a></div>' : '<label>비밀번호</label>'}${empty ? input('', { bad: true, pw: true }) : input('••••••••••••••••', { pw: true })}
         ${empty ? '<div class="err">비밀번호를 입력해 주세요.</div>' : ''}</div>
       <div class="keep"><span class="sw"></span>이 기기에서 로그인 유지</div>
-      ${note ? '<div class="keep-note">공용 기기에서는 꺼 주세요.</div>' : ''}
+      ${note ? '<div class="keep-note">공용 기기에서는 해제해 주세요.</div>' : ''}
       <button class="btn primary"${sending ? ' disabled' : ''}>${sending ? '<span class="spin"></span>로그인하는 중…' : '로그인'}</button>`;
   }
   const loginLinks = pwLink
@@ -53,12 +53,12 @@
     return `
       <div class="field"><label>ID</label>${input('sagmin')}<div class="help">영문 소문자 · 숫자 4 ~ 20자, 나중에 변경할 수 없습니다</div></div>
       <div class="field"><label>메일</label>${input('me@example.com')}<div class="help">확인 메일과 ID · 비밀번호 찾기에 사용합니다</div></div>
-      <div class="field"><label>비밀번호</label>${input('••••••••••••••••', { pw: true })}<div class="help">15자 이상, 기호 1자 이상</div></div>
+      <div class="field"><label>비밀번호</label>${input('••••••••••••••••', { pw: true })}<div class="help">15자 이상, 특수문자 1자 이상</div></div>
       <div class="field"><label>비밀번호 확인</label>${input('••••••••••••••••', { pw: true, bad: mm })}
         ${mm ? '<div class="err">비밀번호가 일치하지 않습니다.</div>' : ''}</div>
       <button class="btn primary">가입하고 확인 메일 받기</button>`;
   }
-  const signupLinks = `<nav class="links one"><span>계정이 있으면</span><a><b>로그인</b></a></nav>`;
+  const signupLinks = `<nav class="links one"><span>계정이 있으신가요?</span><a><b>로그인</b></a></nav>`;
   const sent = `
     <div class="done">
       <div class="mark"></div>
@@ -106,10 +106,10 @@
     E: 'E · 유리 카드 — 바탕에 민트 빛을 크게 흐리게 깔고, 카드를 반투명 + 뒤 흐림(backdrop-filter)으로 띄운다(요즘 많이 보이는 유리 느낌 *(판단)*). 색은 민트 하나만 — DESIGN "그 밖에는 색을 더하지 않는다". 입력칸은 칠한 면이라 대비는 A와 같다.',
     F: 'F · 미니멀 · 왼쪽 정렬 — 개발 도구 서비스에서 흔한 모양 *(판단)*: 화면 왼쪽 위 로고, 카드 없이 왼쪽 정렬 큰 제목, 바탕에 흐린 점 격자 + 위쪽 민트 빛 한 줄. 입력칸 테두리는 D와 같이 진하게.',
     H: 'H · 정석 — 로그인 화면에서 가장 흔한 짜임 *(판단)*: 위 로고 → 카드 안 제목 "로그인" + 안내 한 줄 → 칸 둘 → [로그인 유지 체크박스 | 비밀번호 찾기] 한 줄 → 버튼 → 카드 아래 "계정이 없으신가요? 가입하기". 소셜 로그인 · "또는" 구분선은 이 앱 범위 밖이라 뺐다. 체크박스는 helm checkbox를 새로 만들어야 한다(지금은 switch).',
-    I: 'I · 섞기 — C의 두 칸(PC 왼쪽 피드 모형, 폰 위 띠) + D처럼 오른쪽 폼에 카드 없이 + H처럼 "비밀번호 찾기"를 비밀번호 칸 바로 위 오른쪽에(web.dev 지침). 아래 링크는 ID 찾기 · 가입하기 둘. 로그인 유지는 지금 구현대로 switch. 밝게 입력칸 테두리는 D와 같이 #7A8496. 폰 여백을 넓혔다 — 좌우 16 → 24px, 칸 사이 16 → 20px, 피드와 폼 사이 32px(DESIGN 4장 간격이 바뀐다).',
+    I: 'I · 섞기 — C의 두 칸(PC 왼쪽 피드 모형, 폰 위 띠) + D처럼 오른쪽 폼에 카드 없이 + H처럼 "비밀번호 찾기"를 비밀번호 칸 바로 위 오른쪽에(web.dev 지침). 아래 링크는 ID 찾기 · 가입하기 둘. 로그인 유지는 지금 구현대로 switch. 밝게 입력칸 테두리는 D와 같이 #7A8496. 폰 여백을 넓혔다 — 좌우 16 → 24px, 칸 사이 16 → 20px, 피드와 폼 사이 32px. PC 오른쪽 폼 칸은 좌우 48px · 제목 26px(DESIGN 4장 간격이 바뀐다).',
     G: 'G · 아래 시트 — 폰 앱에서 흔한 모양 *(판단)*: 위 절반은 밤하늘 날짜(B의 숫자) + 로고, 아래에서 올라온 시트(위 모서리 24px)에 폼. PC는 같은 판을 가운데 420px로. 시트가 엄지 닿는 아래쪽에 있다.',
   });
-  const NOTE = '문구 후보: "공용 기기에서는 꺼 주세요."(로그인 유지 아래, A · H 빼고) · "로그인하는 중…"(?state=sending) · 가입 아래 "계정이 있으면 로그인" · C 왼쪽 문장 · H의 "ID와 비밀번호를 입력해 주세요." · "계정이 없으신가요?" · "ID를 잊으셨나요?" · "몇 가지만 입력하면 됩니다.".';
+  const NOTE = '문구 후보: "공용 기기에서는 해제해 주세요."(로그인 유지 아래, A · H 빼고) · "로그인하는 중…"(?state=sending) · 가입 아래 "계정이 있으신가요? 로그인" · C 왼쪽 문장 · H의 "ID와 비밀번호를 입력해 주세요." · "계정이 없으신가요?" · "ID를 잊으셨나요?" · "몇 가지만 입력하면 됩니다.".';
 
   let html;
   const box = v === 'I' ? 'bare' : 'card';
