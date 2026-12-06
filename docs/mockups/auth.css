@@ -1,5 +1,5 @@
 /* 로그인 · 가입 디자인 시안(AuthStyled · AuthStyles). 값은 DESIGN 4장 G1 — 어둡게가 기본, ?light=1이 밝게.
-   시안 A 지금 구현 · B 밤하늘 날짜 · C 두 칸(다가오는 결제). 고른 뒤 DESIGN 3 · 4장이 원본이 된다. */
+   시안 A ~ H, I(C + D + H 섞기). 고른 뒤 DESIGN 3 · 4장이 원본이 된다. */
 * { box-sizing: border-box; margin: 0; }
 :root {
   --bg: #090C12; --surface: #121722; --ink: #E8ECF4; --muted: #8A93A6; --line: #232A39;
@@ -107,7 +107,7 @@ body[data-device="desktop"] .memo { position: fixed; right: 16px; bottom: 16px; 
 
 /* D · F — 카드 없이. 밝게 입력칸 테두리를 진하게(바탕 위 3.33) */
 .bare { padding: 0; }
-[data-light="1"][data-v="D"], [data-light="1"][data-v="F"] { --input: #7A8496; }
+[data-light="1"][data-v="D"], [data-light="1"][data-v="F"], [data-light="1"][data-v="I"] { --input: #7A8496; }
 
 /* E — 유리 카드 + 민트 빛 */
 .aurora { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -162,3 +162,9 @@ h1.serif { font-family: var(--serif); font-weight: 900; letter-spacing: -.01em; 
 .below { text-align: center; margin-top: 20px; font-size: 13px; color: var(--muted); }
 .below a { color: var(--accent); font-weight: 600; margin-left: 6px; }
 .below .small { display: block; margin-top: 8px; }
+
+/* I — C 두 칸 + 카드 없이 + 비밀번호 찾기를 라벨 줄 오른쪽에 */
+.lrow { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.lrow label { margin-bottom: 0; }
+.lrow a { font-size: 13px; color: var(--accent); font-weight: 600; padding: 12px 0 12px 12px; margin: -12px 0; }
+.v-I .title { margin-bottom: 24px; }

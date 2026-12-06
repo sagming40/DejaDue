@@ -1,5 +1,5 @@
 /* 로그인 · 가입 디자인 시안. 주소 파라미터:
-   ?v=A(지금 구현) | B(밤하늘 날짜) | C(두 칸 · 다가오는 결제) | D(카드 없이) | E(유리 카드) | F(미니멀 · 왼쪽 정렬) | G(아래 시트) | H(정석)
+   ?v=A(지금 구현) | B(밤하늘 날짜) | C(두 칸 · 다가오는 결제) | D(카드 없이) | E(유리 카드) | F(미니멀 · 왼쪽 정렬) | G(아래 시트) | H(정석) | I(C 두 칸 + D 카드 없이 + H 비밀번호 찾기 자리)
    ?screen=login | signup
    ?state= login: failed · unconfirmed · sending · empty / signup: mismatch · sent
    ?light=1 밝게, ?memo=0 메모 숨김. 값은 DESIGN 4장 G1, 예시 데이터는 지어낸 것(month.js와 같은 이름). */
@@ -12,6 +12,7 @@
   document.documentElement.dataset.light = q.get('light') || '0';
   document.documentElement.dataset.memo = q.get('memo') || '1';
   document.documentElement.dataset.v = v;
+  const pwLink = v === 'I'; // 비밀번호 찾기를 비밀번호 라벨 줄 오른쪽에
 
   const eye = '<span class="eye" aria-hidden="true">👁</span>';
   const input = (value, { ph = false, bad = false, pw = false } = {}) =>
@@ -36,13 +37,15 @@
     return `
       <div class="field"><label>ID</label>${empty ? input('', { bad: true }) : input('sagmin')}
         ${empty ? '<div class="err">ID를 입력해 주세요.</div>' : ''}</div>
-      <div class="field"><label>비밀번호</label>${empty ? input('', { bad: true, pw: true }) : input('••••••••••••••••', { pw: true })}
+      <div class="field">${pwLink ? '<div class="lrow"><label>비밀번호</label><a>비밀번호 찾기</a></div>' : '<label>비밀번호</label>'}${empty ? input('', { bad: true, pw: true }) : input('••••••••••••••••', { pw: true })}
         ${empty ? '<div class="err">비밀번호를 입력해 주세요.</div>' : ''}</div>
       <div class="keep"><span class="sw"></span>이 기기에서 로그인 유지</div>
       ${note ? '<div class="keep-note">공용 기기에서는 꺼 주세요.</div>' : ''}
       <button class="btn primary"${sending ? ' disabled' : ''}>${sending ? '<span class="spin"></span>로그인하는 중…' : '로그인'}</button>`;
   }
-  const loginLinks = `<nav class="links"><a>ID 찾기</a><span>|</span><a>비밀번호 찾기</a><span>|</span><a>가입하기</a></nav>`;
+  const loginLinks = pwLink
+    ? `<nav class="links"><a>ID 찾기</a><span>|</span><a>가입하기</a></nav>`
+    : `<nav class="links"><a>ID 찾기</a><span>|</span><a>비밀번호 찾기</a><span>|</span><a>가입하기</a></nav>`;
 
   // ── 가입 폼 · 보냄 화면
   function signupForm() {
@@ -103,24 +106,26 @@
     E: 'E · 유리 카드 — 바탕에 민트 빛을 크게 흐리게 깔고, 카드를 반투명 + 뒤 흐림(backdrop-filter)으로 띄운다(요즘 많이 보이는 유리 느낌 *(판단)*). 색은 민트 하나만 — DESIGN "그 밖에는 색을 더하지 않는다". 입력칸은 칠한 면이라 대비는 A와 같다.',
     F: 'F · 미니멀 · 왼쪽 정렬 — 개발 도구 서비스에서 흔한 모양 *(판단)*: 화면 왼쪽 위 로고, 카드 없이 왼쪽 정렬 큰 제목, 바탕에 흐린 점 격자 + 위쪽 민트 빛 한 줄. 입력칸 테두리는 D와 같이 진하게.',
     H: 'H · 정석 — 로그인 화면에서 가장 흔한 짜임 *(판단)*: 위 로고 → 카드 안 제목 "로그인" + 안내 한 줄 → 칸 둘 → [로그인 유지 체크박스 | 비밀번호 찾기] 한 줄 → 버튼 → 카드 아래 "계정이 없으신가요? 가입하기". 소셜 로그인 · "또는" 구분선은 이 앱 범위 밖이라 뺐다. 체크박스는 helm checkbox를 새로 만들어야 한다(지금은 switch).',
+    I: 'I · 섞기 — C의 두 칸(PC 왼쪽 피드 모형, 폰 위 띠) + D처럼 오른쪽 폼에 카드 없이 + H처럼 "비밀번호 찾기"를 비밀번호 칸 바로 위 오른쪽에(web.dev 지침). 아래 링크는 ID 찾기 · 가입하기 둘. 로그인 유지는 지금 구현대로 switch. 밝게 입력칸 테두리는 D와 같이 #7A8496.',
     G: 'G · 아래 시트 — 폰 앱에서 흔한 모양 *(판단)*: 위 절반은 밤하늘 날짜(B의 숫자) + 로고, 아래에서 올라온 시트(위 모서리 24px)에 폼. PC는 같은 판을 가운데 420px로. 시트가 엄지 닿는 아래쪽에 있다.',
   });
   const NOTE = '문구 후보: "공용 기기에서는 꺼 주세요."(로그인 유지 아래, A · H 빼고) · "로그인하는 중…"(?state=sending) · 가입 아래 "계정이 있으면 로그인" · C 왼쪽 문장 · H의 "ID와 비밀번호를 입력해 주세요." · "계정이 없으신가요?" · "ID를 잊으셨나요?" · "몇 가지만 입력하면 됩니다.".';
 
   let html;
-  if (v === 'C' && !phone) {
-    html = `<div class="split v-C">
+  const box = v === 'I' ? 'bare' : 'card';
+  if ((v === 'C' || v === 'I') && !phone) {
+    html = `<div class="split v-C${v === 'I' ? ' v-I' : ''}">
       <aside class="pane">
         <div class="logo"><i></i>DejaDue</div>
         <div class="say"><p>돌아오는 결제일을<br>먼저 알려 드립니다</p>
           <small>잊고 있던 내 구독, 스마트하게 관리하자</small></div>
         ${mini(4)}
       </aside>
-      <div class="col">${body({ note: true, title: screen === 'signup' ? (state === 'sent' ? '' : '가입하기') : '로그인' })}</div>
+      <div class="col">${body({ note: true, box, title: screen === 'signup' ? (state === 'sent' ? '' : '가입하기') : '로그인' })}</div>
     </div>`;
-  } else if (v === 'C') {
+  } else if (v === 'C' || v === 'I') {
     html = `<div class="v-C"><div class="strip"><div class="logo"><i></i>DejaDue</div>${screen === 'signup' && state === 'sent' ? '' : mini(2)}</div>
-      <div class="col">${body({ note: true, title: screen === 'signup' ? (state === 'sent' ? '' : '가입하기') : '' })}</div></div>`;
+      <div class="col">${body({ note: true, box, title: screen === 'signup' ? (state === 'sent' ? '' : '가입하기') : '' })}</div></div>`;
   } else if (v === 'D' || v === 'F') {
     const left = v === 'F';
     const head = left

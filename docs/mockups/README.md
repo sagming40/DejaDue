@@ -33,7 +33,7 @@
 | `?dark=1` | 어두운 테마(`HomeStyled`만) |
 | `?accent=mint` · `violet` | 포인트 색만 바꾸기(`HomeStyled`만) |
 | `?day=serif` · `bold` | 궤도 시안에 큰 날짜 칸 세우기 — G안(`?style=orbit`과 같이) |
-| `?v=A` ~ `H` · `&screen=login` · `signup` · `&light=1` | 로그인 · 가입 시안 고르기 · 화면 · 밝게(`AuthStyled`만, [auth.js](auth.js)). 상태는 `?state=failed` · `unconfirmed` · `sending` · `empty`(로그인) · `mismatch` · `sent`(가입) |
+| `?v=A` ~ `I` · `&screen=login` · `signup` · `&light=1` | 로그인 · 가입 시안 고르기 · 화면 · 밝게(`AuthStyled`만, [auth.js](auth.js)). 상태는 `?state=failed` · `unconfirmed` · `sending` · `empty`(로그인) · `mismatch` · `sent`(가입) |
 
 ## 파일
 
@@ -56,7 +56,7 @@
 | [LayoutB2](desktop/LayoutB2.desktop.html) · [HomeB2.mobile.html](mobile/HomeB2.mobile.html) | B2 — B + 문장 한 줄 (PC · 폰 홈) | | 2장 |
 | [LayoutD](desktop/LayoutD.desktop.html) · [LayoutF](desktop/LayoutF.desktop.html) · 폰 [D](mobile/HomeD.mobile.html) · [F](mobile/HomeF.mobile.html) | D 달력 칸 · F 원형 시계 (같은 데이터 [month.js](month.js)). E는 채택해 홈이 됐다 | | 2장 |
 | [Login.mobile.html](mobile/Login.mobile.html) | 로그인(아이디 + 비밀번호, 0013) — 아이디 찾기 · 비밀번호 찾기 · 가입 링크. `?state=failed` · `unconfirmed` | | 1 · 3장 |
-| [AuthStyles.html](AuthStyles.html) | 보드 — 로그인 · 가입 디자인 시안 비교(2026-12-06): H 정석 · A 지금 구현 · B 밤하늘 날짜 · C 두 칸(다가오는 결제) · D 카드 없이 · E 유리 카드 · F 미니멀 · 왼쪽 정렬 · G 아래 시트, 폰 로그인 · 폰 가입 · PC 로그인, 위 단추로 밝게 · 상태. 정적 서버로 연다(틀 안에 화면을 넣는다). 고르기 전 조사는 [research/login-screens.md](../research/login-screens.md) | | 3 · 4장 |
+| [AuthStyles.html](AuthStyles.html) | 보드 — 로그인 · 가입 디자인 시안 비교(2026-12-06): H 정석 · A 지금 구현 · B 밤하늘 날짜 · C 두 칸(다가오는 결제) · D 카드 없이 · E 유리 카드 · F 미니멀 · 왼쪽 정렬 · G 아래 시트 · I 섞기(C 두 칸 + D 카드 없이 + H 비밀번호 찾기 자리, 2026-12-06 사용자 제안), 폰 로그인 · 폰 가입 · PC 로그인, 위 단추로 밝게 · 상태. 정적 서버로 연다(틀 안에 화면을 넣는다). 고르기 전 조사는 [research/login-screens.md](../research/login-screens.md) | | 3 · 4장 |
 | [AuthStyled.mobile.html](mobile/AuthStyled.mobile.html) · [desktop](desktop/AuthStyled.desktop.html) | 로그인 · 가입에 G1을 입힌 것(공용 [auth.css](auth.css) · [auth.js](auth.js)). 글꼴은 CDN에서 받는다 | | 3 · 4장 |
 | [Signup.mobile.html](mobile/Signup.mobile.html) | 회원가입. `?state=closed`(가입 닫힘) · `sent` · `confirmed` · `badlink` | | 1 · 3장 |
 | [ForgotPassword.mobile.html](mobile/ForgotPassword.mobile.html) | 아이디 찾기 · 비밀번호 찾기 · 재설정. `?state=findid` · `findid-sent` · `sent` · `reset` · `expired` | | 1 · 3장 |

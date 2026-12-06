@@ -17,7 +17,7 @@
 </style></head>
 <body>
 <h1>로그인 · 가입 디자인 시안</h1>
-<p class="lead">H 정석 · A 지금 구현 · B 밤하늘 날짜 · C 두 칸(다가오는 결제) · D 카드 없이 · E 유리 카드 · F 미니멀 · 왼쪽 정렬 · G 아래 시트. 값은 DESIGN 4장 G1. 한 장씩 크게 보려면 아래 그림 이름을 누른다. 예시 데이터는 지어낸 것.</p>
+<p class="lead">H 정석 · A 지금 구현 · B 밤하늘 날짜 · C 두 칸(다가오는 결제) · D 카드 없이 · E 유리 카드 · F 미니멀 · 왼쪽 정렬 · G 아래 시트 · I 섞기(C 두 칸 + D 카드 없이 + H 비밀번호 찾기 자리). 값은 DESIGN 4장 G1. 한 장씩 크게 보려면 아래 그림 이름을 누른다. 예시 데이터는 지어낸 것.</p>
 <div class="bar" id="bar"></div>
 <div id="boards"></div>
 <script>
@@ -30,12 +30,12 @@
     return `<a href="?${p}" class="${on ? 'on' : ''}">${n}</a>`;
   }).join('');
   const extra = (light ? '&light=1' : '') + (state ? '&state=' + state : '');
-  const NAMES = { A: 'A · 지금 구현', B: 'B · 밤하늘 날짜', C: 'C · 두 칸 · 다가오는 결제', D: 'D · 카드 없이', E: 'E · 유리 카드', F: 'F · 미니멀 · 왼쪽 정렬', G: 'G · 아래 시트', H: 'H · 정석' };
+  const NAMES = { A: 'A · 지금 구현', B: 'B · 밤하늘 날짜', C: 'C · 두 칸 · 다가오는 결제', D: 'D · 카드 없이', E: 'E · 유리 카드', F: 'F · 미니멀 · 왼쪽 정렬', G: 'G · 아래 시트', H: 'H · 정석', I: 'I · 섞기 — C + D + H' };
   const fig = (cls, file, params, cap) => {
     const url = `${file}?${params}${extra}&memo=0`;
     return `<figure><div class="${cls}"><iframe src="${url}" loading="lazy" title="${cap}"></iframe></div><figcaption><a href="${url.replace('&memo=0', '')}" style="color:inherit">${cap}</a></figcaption></figure>`;
   };
-  document.getElementById('boards').innerHTML = ['H', 'A', 'B', 'C', 'D', 'E', 'F', 'G'].map(v => `
+  document.getElementById('boards').innerHTML = ['I', 'H', 'A', 'B', 'C', 'D', 'E', 'F', 'G'].map(v => `
     <section><h2>${NAMES[v]}</h2><div class="row">
       ${fig('ph', 'mobile/AuthStyled.mobile.html', `v=${v}&screen=login`, '폰 · 로그인')}
       ${fig('ph', 'mobile/AuthStyled.mobile.html', `v=${v}&screen=signup${state ? '' : ''}`, '폰 · 가입')}
