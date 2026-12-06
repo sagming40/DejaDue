@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>보드 — 로그인 · 가입 디자인 시안</title>
+<style>
+  body { margin: 0; padding: 24px 32px 48px; font: 14px/1.5 "Pretendard Variable", "Malgun Gothic", sans-serif; background: #1B1F27; color: #E8ECF4; }
+  h1 { font-size: 20px; margin: 0 0 4px; } .lead { color: #8A93A6; margin: 0 0 16px; }
+  .bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .bar a { padding: 6px 12px; border: 1px solid #3A4152; border-radius: 8px; color: inherit; text-decoration: none; }
+  .bar a.on { background: #5EEAD4; color: #06231F; border-color: #5EEAD4; }
+  section { margin-bottom: 40px; } h2 { font-size: 16px; margin: 0 0 12px; }
+  .row { display: flex; gap: 20px; align-items: flex-start; }
+  figure { margin: 0; } figcaption { color: #8A93A6; font-size: 12px; margin-top: 6px; }
+  .ph { width: 273px; height: 591px; overflow: hidden; border-radius: 18px; border: 1px solid #3A4152; }
+  .ph iframe { width: 390px; height: 844px; border: 0; transform: scale(.7); transform-origin: 0 0; }
+  .pc { width: 704px; height: 440px; overflow: hidden; border-radius: 10px; border: 1px solid #3A4152; }
+  .pc iframe { width: 1280px; height: 800px; border: 0; transform: scale(.55); transform-origin: 0 0; }
+</style></head>
+<body>
+<h1>로그인 · 가입 디자인 시안</h1>
+<p class="lead">A 지금 구현 · B 밤하늘 날짜 · C 두 칸(다가오는 결제). 값은 DESIGN 4장 G1. 한 장씩 크게 보려면 아래 그림 이름을 누른다. 예시 데이터는 지어낸 것.</p>
+<div class="bar" id="bar"></div>
+<div id="boards"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const light = q.get('light') === '1';
+  const state = q.get('state') || '';
+  const opts = [['', '어둡게'], ['light=1', '밝게'], ['state=failed', '로그인 실패'], ['state=unconfirmed', '확인 전'], ['state=sending', '보내는 중'], ['state=empty', '빈 칸']];
+  document.getElementById('bar').innerHTML = opts.map(([p, n]) => {
+    const on = p === '' ? !light && !state : location.search.includes(p);
+    return `<a href="?${p}" class="${on ? 'on' : ''}">${n}</a>`;
+  }).join('');
+  const extra = (light ? '&light=1' : '') + (state ? '&state=' + state : '');
+  const NAMES = { A: 'A · 지금 구현', B: 'B · 밤하늘 날짜', C: 'C · 두 칸 · 다가오는 결제' };
+  const fig = (cls, file, params, cap) => {
+    const url = `${file}?${params}${extra}&memo=0`;
+    return `<figure><div class="${cls}"><iframe src="${url}" loading="lazy" title="${cap}"></iframe></div><figcaption><a href="${url.replace('&memo=0', '')}" style="color:inherit">${cap}</a></figcaption></figure>`;
+  };
+  document.getElementById('boards').innerHTML = ['A', 'B', 'C'].map(v => `
+    <section><h2>${NAMES[v]}</h2><div class="row">
+      ${fig('ph', 'mobile/AuthStyled.mobile.html', `v=${v}&screen=login`, '폰 · 로그인')}
+      ${fig('ph', 'mobile/AuthStyled.mobile.html', `v=${v}&screen=signup${state ? '' : ''}`, '폰 · 가입')}
+      ${fig('pc', 'desktop/AuthStyled.desktop.html', `v=${v}&screen=login`, 'PC · 로그인')}
+    </div></section>`).join('');
+</script>
+</body></html>

@@ -1,0 +1,106 @@
+/* 로그인 · 가입 디자인 시안(AuthStyled · AuthStyles). 값은 DESIGN 4장 G1 — 어둡게가 기본, ?light=1이 밝게.
+   시안 A 지금 구현 · B 밤하늘 날짜 · C 두 칸(다가오는 결제). 고른 뒤 DESIGN 3 · 4장이 원본이 된다. */
+* { box-sizing: border-box; margin: 0; }
+:root {
+  --bg: #090C12; --surface: #121722; --ink: #E8ECF4; --muted: #8A93A6; --line: #232A39;
+  --input: #5E6880; --field: #171D2A; --accent: #5EEAD4; --on-accent: #06231F;
+  --warn: #FBBF24; --danger: #F87171; --faint: #343C4E;
+  --sans: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+  --serif: "Noto Serif KR", serif;
+}
+[data-light="1"] {
+  --bg: #EEF1F6; --surface: #FFFFFF; --ink: #131824; --muted: #5F6879; --line: #DDE2EA;
+  --input: #858FA0; --field: #F5F7FA; --accent: #0A7A6E; --on-accent: #FFFFFF;
+  --warn: #B54708; --danger: #B42318; --faint: #C9D0DB;
+}
+html, body { height: 100%; }
+body { font: 15px/1.5 var(--sans); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+.num { font-family: var(--serif); font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* 바깥 틀 — 폰 390 · PC 1280 */
+.frame { position: relative; min-height: 100vh; overflow: hidden; background: var(--bg); }
+body[data-device="phone"] .frame { max-width: 390px; margin: 0 auto; }
+
+/* 공통 폼 */
+.col { position: relative; z-index: 1; width: 100%; max-width: 384px; margin: 0 auto; padding: 48px 16px; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; }
+.brand { text-align: center; margin-bottom: 32px; }
+.brand .mark { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); margin: 0 auto 12px; }
+.brand h1 { font-size: 22px; line-height: 1.3; font-weight: 700; }
+.brand h1.serif { font-family: var(--serif); font-weight: 900; letter-spacing: -.01em; }
+.brand .sub { color: var(--muted); }
+.title { font-size: 22px; line-height: 1.3; font-weight: 700; margin-bottom: 4px; }
+.lead { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px; }
+.field + .field { margin-top: 16px; }
+.field label { display: block; font-weight: 600; margin-bottom: 8px; }
+.input { position: relative; height: 44px; border-radius: 12px; border: 1px solid var(--input); background: var(--field); padding: 0 12px; display: flex; align-items: center; color: var(--ink); }
+.input.ph { color: var(--muted); }
+.input.bad { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent); }
+.input .eye { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); }
+.help { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.err { font-size: 13px; color: var(--danger); margin-top: 6px; }
+.keep { display: flex; align-items: center; gap: 12px; height: 44px; margin-top: 12px; }
+.sw { width: 32px; height: 18px; border-radius: 9px; background: var(--accent); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--on-accent); }
+.keep-note { font-size: 12px; color: var(--muted); margin: -6px 0 0 44px; }
+.btn { height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; font-weight: 600; }
+.btn.primary { background: var(--accent); color: var(--on-accent); margin-top: 12px; }
+.btn.primary[disabled] { opacity: .5; }
+.btn.outline { border: 1px solid var(--input); height: 36px; width: auto; padding: 0 12px; font-size: 13px; }
+.links { display: flex; justify-content: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--muted); }
+.links.one a b { color: var(--accent); font-weight: 600; }
+.alert { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px 16px; font-size: 13px; margin-bottom: 12px; }
+.alert .ic { grid-row: span 3; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor; margin-top: 2px; }
+.alert b { font-weight: 600; }
+.alert.bad { color: var(--danger); }
+.alert .act { margin-top: 8px; }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+
+/* 가입 끝 화면 */
+.done { text-align: center; }
+.done .mark { width: 48px; height: 48px; border-radius: 14px; margin: 0 auto 16px; background: var(--accent); }
+.done h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.done p { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+.done .btn.outline { width: 100%; height: 44px; font-size: 15px; }
+
+/* B — 밤하늘 날짜: 바탕에 명조 날짜 숫자를 흩뿌리고, 가까운 날만 민트로 빛난다 */
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.sky span { position: absolute; font-family: var(--serif); font-weight: 900; color: var(--faint); line-height: 1; opacity: .55; }
+.sky span.near { color: var(--accent); opacity: var(--glow, .5); text-shadow: 0 0 calc(var(--glow, .5) * 24px) color-mix(in srgb, var(--accent) 60%, transparent); }
+.sky span.miss { color: var(--warn); opacity: .6; }
+[data-light="1"] .sky span { opacity: .45; }
+[data-light="1"] .sky span.near { text-shadow: none; }
+
+/* C — 두 칸: 왼쪽에 "다가오는 결제" 피드 모형 */
+.split { display: grid; grid-template-columns: 1.2fr 1fr; min-height: 100vh; }
+.pane { background: var(--surface); border-right: 1px solid var(--line); padding: 48px 56px; display: flex; flex-direction: column; }
+.pane .logo { font-family: var(--serif); font-weight: 900; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+.pane .logo i { width: 14px; height: 14px; border-radius: 4px; background: var(--accent); }
+.pane .say { margin: auto 0 28px; }
+.pane .say p { font-size: 34px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; }
+.pane .say small { display: block; margin-top: 10px; color: var(--muted); font-size: 15px; }
+.mini { position: relative; padding-left: 26px; margin-bottom: auto; max-width: 440px; }
+.mini::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: linear-gradient(var(--accent), var(--line)); }
+.mrow { position: relative; display: flex; align-items: center; gap: 14px; background: var(--bg); border: 1px solid color-mix(in srgb, var(--accent) calc(var(--near, .3) * 60%), var(--line)); border-radius: 18px; padding: 10px 14px; margin-bottom: 10px; }
+.mrow::before { content: ""; position: absolute; left: -25px; top: 50%; margin-top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); opacity: var(--near, .4); box-shadow: 0 0 0 calc(var(--near, .3) * 8px) color-mix(in srgb, var(--accent) 18%, transparent); }
+.mrow .d { width: 56px; text-align: center; white-space: nowrap; }
+.mrow .d b { display: block; font-size: 28px; line-height: 1.05; color: color-mix(in srgb, var(--accent) calc(var(--near, .3) * 100%), var(--muted)); }
+.mrow .d small { font-size: 12px; color: var(--muted); }
+.mrow .nm { flex: 1; }
+.mrow .nm small { display: block; font-size: 12px; color: var(--muted); }
+.mrow .amt { font-variant-numeric: tabular-nums; font-weight: 600; }
+.mrow.miss { border-color: var(--warn); } .mrow.miss::before { background: var(--warn); opacity: 1; box-shadow: none; } .mrow.miss .d b { color: var(--warn); }
+/* 폰에서는 위 띠로 두 줄만 */
+.strip { position: relative; z-index: 1; padding: 20px 16px 0; }
+.strip .logo { font-family: var(--serif); font-weight: 900; font-size: 22px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.strip .logo i { width: 14px; height: 14px; border-radius: 4px; background: var(--accent); }
+.strip .mini { max-width: none; }
+.strip .mrow { background: var(--surface); }
+body[data-device="phone"] .v-C .col { min-height: 0; justify-content: flex-start; padding-top: 20px; }
+
+/* 노란 메모 — ?memo=0이면 숨김 */
+.memo { position: relative; z-index: 2; background: #FFF3B0; color: #3A3000; font-size: 12px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; margin: 12px 16px; }
+body[data-device="desktop"] .memo { position: fixed; right: 16px; bottom: 16px; max-width: 360px; margin: 0; }
+[data-memo="0"] .memo { display: none; }
