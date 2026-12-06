@@ -29,3 +29,4 @@
 | [0019](0019-theme-css-system-red-fonts.md) | G1 테마 — Spartan 변수에 꽂고 어둡게는 CSS 미디어 쿼리, 빨강은 오류 · 되돌릴 수 없는 버튼에만, 글꼴은 npm 조각 | 채택 |
 | [0020](0020-openapi-build-time-orval.md) | OpenAPI 문서는 빌드할 때 만들어 커밋(`server/openapi/`), 이름은 `WithName` · 태그는 묶음마다, Orval `httpClient` 모드로 `web/src/app/api/` | 채택 |
 | [0021](0021-account-screens-signal-forms-session.md) | 계정 화면 — Signal Forms, 세션 하나 · 가드 둘 · 401 인터셉터, 오류 문구는 서버 것을 그대로, 시트는 폰 Drawer · PC Dialog | 채택 |
+| [0022](0022-password-12-chars.md) | 비밀번호는 12 ~ 128자 + 특수문자 1자 이상(15자에서 내림, 2단계 인증 전까지) | 채택 |

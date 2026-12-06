@@ -53,7 +53,7 @@
     return `
       <div class="field"><label>ID</label>${input('sagmin')}<div class="help">영문 소문자 · 숫자 4 ~ 20자, 나중에 변경할 수 없습니다</div></div>
       <div class="field"><label>메일</label>${input('me@example.com')}<div class="help">확인 메일과 ID · 비밀번호 찾기에 사용합니다</div></div>
-      <div class="field"><label>비밀번호</label>${input('••••••••••••••••', { pw: true })}<div class="help">15자 이상, 특수문자 1자 이상</div></div>
+      <div class="field"><label>비밀번호</label>${input('••••••••••••••••', { pw: true })}<div class="help">12자 이상, 특수문자 1자 이상</div></div>
       <div class="field"><label>비밀번호 확인</label>${input('••••••••••••••••', { pw: true, bad: mm })}
         ${mm ? '<div class="err">비밀번호가 일치하지 않습니다.</div>' : ''}</div>
       <button class="btn primary">가입하고 확인 메일 받기</button>`;
