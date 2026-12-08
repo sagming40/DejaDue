@@ -138,6 +138,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    /* 한국어는 낱말 단위로 줄바꿈 ─ "않 / 으면"처럼 낱말 가운데서 끊기지 않게 */
+    @apply bg-background text-foreground break-keep;
   }
 }
