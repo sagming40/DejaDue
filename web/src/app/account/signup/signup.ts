@@ -6,11 +6,8 @@ import {
   type TreeValidationResult,
   email,
   form,
-  maxLength,
-  minLength,
   pattern,
   required,
-  validate,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -23,14 +20,12 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../api/auth/auth.service';
 import type { SignupRequest } from '../../api/model';
 import { cooldown } from '../../core/auth/cooldown';
+import { newPasswordRules } from '../../core/auth/password-rules';
 import { readProblem } from '../../core/auth/problem';
 import { AuthLayout } from '../auth-layout/auth-layout';
 
 // 서버로 보내는 세 칸 + 화면에만 있는 확인 칸
 type SignupModel = SignupRequest & { confirm: string };
-
-// 서버 SpecialCharPasswordValidator와 같은 범위 ─ 공백을 뺀 ASCII 기호
-const SPECIAL = /[!-\/:-@\[-`{-~]/;
 
 @Component({
   imports: [
@@ -73,16 +68,7 @@ export class Signup {
       });
       required(p.email, { message: '이메일 주소를 입력해 주세요.' });
       email(p.email, { message: '이메일 형식이 올바르지 않습니다.' });
-      required(p.password, { message: '비밀번호를 입력해 주세요.' });
-      minLength(p.password, 12, { message: '비밀번호는 12 ~ 128자로 입력해 주세요.' });
-      maxLength(p.password, 128, { message: '비밀번호는 12 ~ 128자로 입력해 주세요.' });
-      pattern(p.password, SPECIAL, { message: '특수문자(!@#$ 등)를 1자 이상 넣어 주세요.' });
-      // 두 칸 비교 ─ 비어 있어도 "일치하지 않습니다"
-      validate(p.confirm, ({ value, valueOf }) =>
-        value() === valueOf(p.password)
-          ? undefined
-          : { kind: 'mismatch', message: '비밀번호가 일치하지 않습니다.' },
-      );
+      newPasswordRules(p.password, p.confirm); // 재설정 · 변경과 같은 규칙
     },
     { submission: { action: (f) => this.signup(f) } },
   );
