@@ -8,8 +8,8 @@
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
 | 진행 중 | M2 — PLAN M2 작업 8개 중 6개 끝. 계정 화면 🔄: 로그인 · 가입 · 가입 보냄 · 메일 확인 · 찾기 둘 · 재설정 끝. 남은 화면: 메일 변경 · 설정 > 계정 |
-| 다음에 할 일 | PC에서 실제 서버 · Mailpit으로 가입 → `/signup/sent` 다시 보내기 → 메일 링크 → `/confirm-email`, ID · 비밀번호 찾기 메일, 재설정 링크까지 한 번 보기 → 열린 질문 둘(재설정 링크 유효 시간 · 로그인한 채 재설정 링크) → 찾기 · 재설정 → 설정 > 계정 → 테스트 · 브라우저 확인 → README 첫 문단. 가입 닫힌 화면 · 실제 폰 확인이 남음. 열린 질문: 확인 안 된 계정을 지울지 |
-| 기기별로 할 일 | 회사 PC: `git pull` 뒤 `web/`에서 `npm ci`, `npm install -g @angular/cli@22.3.0`, `dotnet tool restore`(노트북 · 집 PC는 됨). 그 뒤로는 루트에서 `dotnet scripts/dev.cs` 한 줄. `dotnet test`는 Docker Desktop이 켜져 있어야 한다 |
+| 다음에 할 일 | **회사 PC에서 이어 함**(사용자, 2026-12-08). ① 실제 서버 · Mailpit으로 한 줄 확인: 가입 → `/signup/sent` 다시 보내기 → 메일 링크 → `/confirm-email` → ID 찾기 · 비밀번호 찾기(가입 안 한 주소도 같은 화면) → 재설정 링크 → 로그인 한 번 안내. ② 열린 질문 둘 답하기 — 재설정 링크 유효 시간(지금 1일, Claude 의견: 그대로) · 로그인한 채 재설정 링크를 열면 홈으로 튕김(Claude 의견: `/confirm-email`처럼 가드 빼기). ③ 설정 > 계정(메일 변경 · 비밀번호 변경 시트 · 탈퇴 대화상자) → `/change-email` → 테스트 · 브라우저 확인 → README 첫 문단. 남은 것: 가입 닫힌 화면 · 실제 폰 확인 · 초기 묶음 예산(567.69 kB > 500) · 열린 질문 "확인 안 된 계정을 지울지" |
+| 기기별로 할 일 | 회사 PC: **2026-12-08 작업은 브랜치 `ccr-2f440475-6vbaht`에 있다(main 아님)** — `git fetch origin` 뒤 `git merge origin/ccr-2f440475-6vbaht`(main이 그사이 안 움직였으면 fast-forward), 그다음 `git push`로 main에 올린다. 새 의존성은 없다(`package-lock.json` 그대로). 처음이면 `web/`에서 `npm ci`, `npm install -g @angular/cli@22.3.0`, `dotnet tool restore`(노트북 · 집 PC는 됨). 그 뒤로는 루트에서 `dotnet scripts/dev.cs` 한 줄. `dotnet test`는 Docker Desktop이 켜져 있어야 한다 |
 
 ---
 
