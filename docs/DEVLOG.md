@@ -7,9 +7,37 @@
 | 항목 | 내용 |
 |---|---|
 | 단계 | M2 · 뼈대 + 계정 (M1 ✅ 2026-12-02) |
-| 진행 중 | M2 — PLAN M2 작업 8개 중 6개 끝. 계정 화면 🔄: 로그인 · 가입 화면 끝(시안 I · 로그인 전 틀 `auth-layout`). 남은 화면: 가입 보냄 · 메일 확인 · 찾기 둘 · 재설정 · 메일 변경 · 설정 > 계정 |
-| 다음에 할 일 | `/signup/sent` → 메일 확인 결과 → 찾기 · 재설정 → 설정 > 계정 → 테스트 · 브라우저 확인 → README 첫 문단. 가입 닫힌 화면 · 실제 폰 확인이 남음. 열린 질문: 확인 안 된 계정을 지울지 |
+| 진행 중 | M2 — PLAN M2 작업 8개 중 6개 끝. 계정 화면 🔄: 로그인 · 가입 · 가입 보냄(`/signup/sent`) 끝. 남은 화면: 메일 확인 · 찾기 둘 · 재설정 · 메일 변경 · 설정 > 계정 |
+| 다음에 할 일 | PC에서 `/signup/sent`를 실제 서버 · Mailpit으로 한 번 보기 → 메일 확인 결과(`/confirm-email`) → 찾기 · 재설정 → 설정 > 계정 → 테스트 · 브라우저 확인 → README 첫 문단. 가입 닫힌 화면 · 실제 폰 확인이 남음. 열린 질문: 확인 안 된 계정을 지울지 |
 | 기기별로 할 일 | 회사 PC: `git pull` 뒤 `web/`에서 `npm ci`, `npm install -g @angular/cli@22.3.0`, `dotnet tool restore`(노트북 · 집 PC는 됨). 그 뒤로는 루트에서 `dotnet scripts/dev.cs` 한 줄. `dotnet test`는 Docker Desktop이 켜져 있어야 한다 |
+
+---
+
+## 2026-12-08 (1) · `/signup/sent` — 다시 보내기 60초부터, 이동 상태는 새로고침에 남음 (클라우드 세션)
+
+### 한 일
+- **사전 검증에서 둘 발견**(문서 먼저 고침, `598ef7b`):
+  - 가입하면서 확인 메일이 방금 나갔는데, 1분 안에 같은 주소로 다시 보내면 서버는 **조용히 안 보내고 202**(0018) → 화면이 "다시 보냈습니다"라고 하고 메일은 안 간다. 들어올 때부터 다시 보내기를 60초 막는다(DESIGN 3장).
+  - "새로고침하면 주소가 없다"(DESIGN · 0021)는 틀림 — router 22.3 `initialNavigation`이 `location.getState()`(=`history.state`)를 꺼내 `navigationId` · `ɵrouterPageId`를 뺀 나머지를 `extras.state`로 다시 넘긴다(`_router-chunk.mjs` 소스). 주소가 없는 것은 주소를 직접 열 때뿐. DESIGN 3장 · 0021 "감수할 것"을 바로잡음.
+- **`/signup/sent`**(사용자가 폰이라 요청으로 Claude) — `router.currentNavigation()?.extras.state`에서 두 칸이 문자열일 때만 받음(`getCurrentNavigation()`은 20.2부터 deprecated), 메일 주소 굵게 · `break-all`, 다시 보내기(outline) · `role="status"` 결과 문장 · 오류 알림 · 아래 "로그인으로" 링크 *(판단)*. 주소를 모르면 "로그인하면 확인 메일을 다시 받을 수 있습니다." + [로그인으로].
+- **확인**(이 컨테이너엔 .NET · DB가 없어 API는 Playwright `route`로 흉내, 시계는 `page.clock`): 가입 → `/signup/sent` 버튼 "다시 보내기 (60초)" 막힘 → +30초 "(30초)" → +61초 풀림 → 누름: 요청 본문 `{"userName":"tester01"}` · "확인 메일을 다시 보냈습니다." · 다시 60초 → 429(`Retry-After: 90`) → "(90초)" + 서버 문장 알림. **새로고침 · 뒤로 → 앞으로에도 주소가 남음**(소스 읽은 것과 같음). 새 탭에서 주소 직접 → 로그인 안내. 폰 390px 가로 넘침 없음(scrollWidth 390). `tsc` 0 · `ng test` 1/1 · `ng build` 통과 · Prettier 통과.
+- 확인하다 고친 것: 성공 뒤 429가 나면 "다시 보냈습니다"와 오류가 같이 보임 → 누를 때 성공 문장을 먼저 지운다.
+
+### 막힌 것
+- 이 컨테이너의 npm 10.9로 `npm ci`가 "Missing: chokidar@5.0.0 from lock file"로 실패 — 잠금 파일은 `packageManager` npm 11.12.1이 만든 것. `npx npm@11 ci`로 됨. 기기에서는 npm 11이라 상관없다.
+- `ng build`가 초기 묶음 예산 500 kB를 넘었다는 경고(567.8 kB) — 이번 변경 전 커밋도 567.73 kB라 이번 것이 아니다. 화면 조각은 `loadComponent`라 초기 묶음에 안 들어간다. 언제부터 넘었는지 · 예산을 올릴지 줄일지는 나중에.
+
+### 열린 질문
+- 한국어 줄바꿈이 낱말 가운데서 끊긴다("않 / 으면") — 전역 `word-break: keep-all`(Tailwind `break-keep`)을 둘지. 가입 · 로그인 화면도 같다.
+- 새로고침하면 60초 막기가 다시 처음부터 — 그대로 둠 *(판단: 넘쳐도 기다리는 쪽이 안전)*.
+
+### 이번 세션 커밋
+- `598ef7b` docs: /signup/sent — 들어올 때 60초 막기, 이동 상태는 새로고침에 남음(바로잡음)
+- `baef8fc` feat(web): /signup/sent
+
+### 다음에 할 일
+- PC에서 `git pull` 뒤 실제 서버로 `/signup/sent` 한 번(Mailpit에 두 번째 메일이 오는지).
+- `/confirm-email` — "확인하고 있습니다…" → 성공 · 실패, 로그인해 있으면 [홈으로].
 
 ---
 
