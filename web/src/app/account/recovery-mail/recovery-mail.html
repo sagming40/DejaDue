@@ -1,0 +1,93 @@
+<app-auth-layout>
+  @if (sentTo(); as address) {
+    <h1 class="mb-3 text-heading font-bold lg:text-[1.625rem] lg:leading-tight">
+      메일을 보냈습니다
+    </h1>
+    <p class="text-body text-muted-foreground">
+      <span class="font-semibold break-all text-foreground">{{ address }}</span>
+      {{ text().arrive }} 보이지 않으면 스팸함도 확인해 주세요.
+    </p>
+
+    <!-- 글자가 바뀌면 화면 읽기 프로그램이 읽는다 ─ 칸은 늘 둔다 -->
+    <p role="status" class="mt-3 text-small text-primary">
+      {{ resent() ? '메일을 다시 보냈습니다.' : '' }}
+    </p>
+
+    @if (error(); as message) {
+      <div hlmAlert variant="destructive" class="mt-3">
+        <ng-icon name="lucideCircleAlert" />
+        <p hlmAlertTitle>{{ message }}</p>
+      </div>
+    }
+
+    <a hlmBtn routerLink="/login" class="mt-6 w-full">로그인으로</a>
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      class="mt-3 w-full"
+      [disabled]="waitLeft() > 0"
+      (click)="resend()"
+    >
+      {{ waitLeft() ? '다시 보내기 (' + waitLeft() + '초)' : '다시 보내기' }}
+    </button>
+
+    <p class="mt-5 text-center text-small">
+      <!-- 누르는 곳을 44px로 ─ 줄 높이는 그대로 -->
+      <button
+        type="button"
+        class="-my-3 inline-block py-3 font-semibold text-primary"
+        (click)="editAddress()"
+      >
+        메일 주소 다시 입력
+      </button>
+    </p>
+  } @else {
+    <h1 class="mb-3 text-heading font-bold lg:text-[1.625rem] lg:leading-tight">
+      {{ text().title }}
+    </h1>
+    <p class="mb-6 text-body text-muted-foreground lg:mb-8">{{ text().lead }}</p>
+
+    @if (error(); as message) {
+      <div hlmAlert variant="destructive" class="mb-4">
+        <ng-icon name="lucideCircleAlert" />
+        <p hlmAlertTitle>{{ message }}</p>
+      </div>
+    }
+
+    <form [formRoot]="mailForm" class="space-y-5">
+      @let mailError = errorOf(mailForm.email);
+      <div hlmField>
+        <label hlmFieldLabel for="email">메일</label>
+        <input
+          hlmInput
+          id="email"
+          type="email"
+          [formField]="mailForm.email"
+          autocomplete="email"
+          autocapitalize="none"
+          spellcheck="false"
+          [forceInvalid]="!!mailError"
+        />
+        @if (mailError) {
+          <p class="text-small text-destructive">{{ mailError }}</p>
+        }
+      </div>
+
+      <button
+        hlmBtn
+        type="submit"
+        class="w-full"
+        [disabled]="mailForm().submitting() || waitLeft() > 0"
+      >
+        {{ waitLeft() ? text().button + ' (' + waitLeft() + '초)' : text().button }}
+      </button>
+    </form>
+
+    <nav class="mt-5 flex justify-center gap-3 text-small text-muted-foreground">
+      <a routerLink="/login">로그인</a>
+      <span aria-hidden="true">|</span>
+      <a [routerLink]="text().other.link">{{ text().other.label }}</a>
+    </nav>
+  }
+</app-auth-layout>
