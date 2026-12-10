@@ -28,7 +28,7 @@
 
 ### 이번 세션 커밋
 - `0cfabda` docs: DEVLOG 꼬인 곳 · CLAUDE.md 함정
-- 이 블록 커밋: feat(web) /reset-password 가드 빼기 + 문서
+- `28c03a7` feat(web): /reset-password는 로그인해도 연다 + 문서(ARCHITECTURE · DESIGN · DEVLOG · PLAN)
 
 ### 다음에 할 일
 - 설정 > 계정 → 메일 변경 · 비밀번호 변경 시트 · 탈퇴 대화상자 → `/change-email`.
