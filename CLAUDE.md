@@ -57,6 +57,7 @@
 - **TypeScript는 6.0**: Angular 22.3의 `@angular/compiler-cli` · `@angular/build` peer가 `>=6.0 <6.1`이다. TS 7을 넣지 않는다.
 - **Python은 PATH에 없다**(전역). 스크립트는 node 또는 C# 파일 스크립트로.
 - **수출입은행 사이트**: 쿠키 없이 부르면 리다이렉트를 계속 돈다(curl 50번). `curl -c jar -b jar`로 받는다. 환율 API 키는 2년 지나면 파기된다(REQUIREMENTS 5장).
+- **폰(클라우드 세션)에서 작업하면 `ccr-…` 브랜치에 커밋된다**(main 아님, 2026-12-08에 겪음). 다음 기기에서 시작할 때 `git branch -r`로 보고 main에 fast-forward로 합친 뒤 push하고, 다 합친 브랜치는 지운다.
 - **비밀값**(환율 API 키 · VAPID 키 · SMTP 비밀번호 · Aceternity UI Pro 키)은 저장소 · 문서에 적지 않는다. 위치만 적는다 — Bitwarden.
 
 ## 시작할 때 · 끝날 때
