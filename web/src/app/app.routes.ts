@@ -42,11 +42,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./account/forgot-password/forgot-password').then((m) => m.ForgotPassword),
       },
-      {
-        path: 'reset-password',
-        loadComponent: () =>
-          import('./account/reset-password/reset-password').then((m) => m.ResetPassword),
-      },
     ],
   },
 
@@ -55,6 +50,12 @@ export const routes: Routes = [
     path: 'confirm-email',
     loadComponent: () =>
       import('./account/confirm-email/confirm-email').then((m) => m.ConfirmEmail),
+  },
+  {
+    // LOGIN한 채 열어도 LINK를 잃지 않게 (1시간 짜리라 다시 받기엔 너무 번거롭다)
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./account/reset-password/reset-password').then((m) => m.ResetPassword),
   },
   {
     path: 'change-email',
